@@ -1160,6 +1160,7 @@ SUMMARY_TRAIN_CSS = r"""
       align-items:stretch;
       gap:10px;
       margin-top:0;
+      margin-inline-start:30px;
       overflow-x:auto;
       overflow-y:hidden;
       overscroll-behavior-x:contain;
@@ -1232,7 +1233,7 @@ SUMMARY_TRAIN_CSS = r"""
     a.summaryChip.gamesChip .chipVal { color:#16a34a; }
     a.summaryChip.gamesChip:hover { box-shadow:0 8px 20px rgba(22,163,74,.18); }
     button.summaryChip.statsChip {
-      order:-1; background:#E1F5FE; border-color:rgba(14,127,168,.32); min-width:72px;
+      order:70; background:#E1F5FE; border-color:rgba(14,127,168,.32); min-width:72px;
     }
     button.summaryChip.statsChip .chipVal { color:#0B4A6F; font-size:20px; }
     button.summaryChip.statsChip .chipLabel { color:#2D6987; }
@@ -1256,7 +1257,7 @@ SUMMARY_TRAIN_CSS = r"""
     /* Keep the employee chip (or Schedule when logged out) fixed while the train scrolls. */
     .summaryRail.has-overflow .summaryBar .summaryChip.is-pinned {
       position: sticky;
-      inset-inline-start: 34px;
+      inset-inline-start: 2px;
       z-index: 9;
       background: #fff;
       box-shadow: 0 8px 18px rgba(15,23,42,.14);

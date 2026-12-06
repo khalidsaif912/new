@@ -501,6 +501,7 @@
       align-items:stretch;
       gap:10px;
       margin-top:0;
+      margin-inline-start:30px;
       overflow-x:auto;
       overflow-y:hidden;
       overscroll-behavior-x:contain;
@@ -573,7 +574,7 @@
     a.summaryChip.gamesChip .chipVal { color:#16a34a; }
     a.summaryChip.gamesChip:hover { box-shadow:0 8px 20px rgba(22,163,74,.18); }
     button.summaryChip.statsChip {
-      order:-1; background:#E1F5FE; border-color:rgba(14,127,168,.32); min-width:72px;
+      order:70; background:#E1F5FE; border-color:rgba(14,127,168,.32); min-width:72px;
     }
     button.summaryChip.statsChip .chipVal { color:#0B4A6F; font-size:20px; }
     button.summaryChip.statsChip .chipLabel { color:#2D6987; }
@@ -597,7 +598,7 @@
     /* Keep the employee chip (or Schedule when logged out) fixed while the train scrolls. */
     .summaryRail.has-overflow .summaryBar .summaryChip.is-pinned {
       position: sticky;
-      inset-inline-start: 34px;
+      inset-inline-start: 2px;
       z-index: 9;
       background: #fff;
       box-shadow: 0 8px 18px rgba(15,23,42,.14);
@@ -2279,7 +2280,7 @@
   <!-- ════ FOOTER (status panel) ════ -->
   <div class="footer qaFooter">
     <div class="qaStatusMeta">
-      <div><strong>Last Updated:</strong> <span id="siteLastUpdated" data-site-last-updated="1">6 December 2026 / 23:59</span></div>
+      <div><strong>Last Updated:</strong> <span id="siteLastUpdated" data-site-last-updated="1">7 December 2026 / 00:03</span></div>
       <div><strong>Source:</strong> <span>Export New Roster DECEMBER  2026.xlsx</span></div>
     </div>
   </div>
