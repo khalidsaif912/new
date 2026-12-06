@@ -1799,9 +1799,9 @@ CHANGE_ALERT_VER = "20261020a"
 # Ticker + banners + announce popups + visit counts (Mantle backoff/cache). Bump when those JS files change.
 MANTLE_CLIENT_VER = "20261031a"
 # Related apps launcher (docs/site-apps.js). Bump when the launcher JS/CSS changes.
-SITE_APPS_VER = "20261206a"
+SITE_APPS_VER = "20261206b"
 # Quick Actions card behaviour (docs/quick-actions.js): collapse + Add Action picker.
-QUICK_ACTIONS_VER = "20261206a"
+QUICK_ACTIONS_VER = "20261206b"
 
 LOAD_LOCAL_ENHANCEMENTS_EXPORT = """
 (function loadLocalEnhancements() {

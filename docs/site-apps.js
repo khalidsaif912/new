@@ -658,10 +658,10 @@
   // These pages already have a chip in the homepage summary rail (#summaryRail).
   // On pages that show the rail they must not be repeated in the bottom Actions
   // launcher; the Add Action picker reads the same grid and follows along.
-  // Leaves is intentionally not listed: it sat in the rail before this rule.
   var RAIL_DUPLICATE_APP_IDS = {
     share: 1,
     acceptance: 1,
+    leaves: 1,
     labels: 1,
     book: 1,
     ideas: 1,

@@ -71,7 +71,7 @@
   // Pages with the summary rail already expose these as chips, so pinning one
   // here would be a duplicate. Hidden only on rail pages; the saved list is
   // left untouched.
-  var RAIL_DUPLICATE_IDS = ['share', 'acceptance', 'labels', 'book', 'ideas', 'store'];
+  var RAIL_DUPLICATE_IDS = ['share', 'acceptance', 'leaves', 'labels', 'book', 'ideas', 'store'];
 
   function isRailDuplicate(id) {
     if (!document.getElementById('summaryRail')) return false;
