@@ -594,6 +594,14 @@
       box-shadow:0 8px 20px rgba(15,23,42,.12);
       border-color:#475569;
     }
+    /* Keep the employee chip (or Schedule when logged out) fixed while the train scrolls. */
+    .summaryRail.has-overflow .summaryBar .summaryChip.is-pinned {
+      position: sticky;
+      inset-inline-start: 34px;
+      z-index: 9;
+      background: #fff;
+      box-shadow: 0 8px 18px rgba(15,23,42,.14);
+    }
 
     /* ═══════ BLUE MONOCHROME THEME (rail toggle) ═══════ */
     button.summaryChip.blueChip { background:#EAF3FF; border-color:rgba(29,78,216,.28); }
@@ -2987,7 +2995,7 @@
   <!-- ════ FOOTER (status panel) ════ -->
   <div class="footer qaFooter">
     <div class="qaStatusMeta">
-      <div><strong>Last Updated:</strong> <span id="siteLastUpdated" data-site-last-updated="1">6 December 2026 / 23:40</span></div>
+      <div><strong>Last Updated:</strong> <span id="siteLastUpdated" data-site-last-updated="1">6 December 2026 / 23:55</span></div>
       <div><strong>Source:</strong> <span>Export New Roster DECEMBER  2026.xlsx</span></div>
     </div>
   </div>
@@ -5179,6 +5187,80 @@ function goToRosterDiff(event) {
     if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
   });
+
+  // ── keep the employee chip (or Schedule) fixed while the train scrolls ──
+  var welcomeChip = document.getElementById('welcomeChip');
+  var scheduleChip = document.getElementById('myScheduleBtn');
+  var welcomeNameEl = document.getElementById('welcomeName');
+  function syncPinnedChip() {
+    var named = false;
+    if (welcomeChip) {
+      named = welcomeChip.classList.contains('visible') ||
+        !!(welcomeNameEl && String(welcomeNameEl.textContent || '').trim());
+    }
+    var target = named ? welcomeChip : scheduleChip;
+    if (welcomeChip && welcomeChip !== target && welcomeChip.classList.contains('is-pinned')) {
+      welcomeChip.classList.remove('is-pinned');
+    }
+    if (scheduleChip && scheduleChip !== target && scheduleChip.classList.contains('is-pinned')) {
+      scheduleChip.classList.remove('is-pinned');
+    }
+    if (target && !target.classList.contains('is-pinned')) target.classList.add('is-pinned');
+  }
+  syncPinnedChip();
+  if (welcomeNameEl && window.MutationObserver) {
+    try {
+      new MutationObserver(syncPinnedChip).observe(welcomeNameEl, { childList: true, characterData: true, subtree: true });
+    } catch (e) {}
+  }
+  if (welcomeChip && window.MutationObserver) {
+    try {
+      new MutationObserver(syncPinnedChip).observe(welcomeChip, { attributes: true, attributeFilter: ['class'] });
+    } catch (e) {}
+  }
+  setTimeout(syncPinnedChip, 400);
+  setTimeout(syncPinnedChip, 1500);
+  document.addEventListener('rosterLangChanged', syncPinnedChip);
+
+  // ── soft tick while the train moves (Web Audio, no asset) ──
+  var audioCtx = null;
+  var lastTickAt = 0;
+  function ensureAudioCtx() {
+    if (audioCtx) return audioCtx;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+    } catch (e) { audioCtx = null; }
+    return audioCtx;
+  }
+  function playTick() {
+    var now = Date.now();
+    if (now - lastTickAt < 70) return;
+    lastTickAt = now;
+    var ctx = ensureAudioCtx();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+    try {
+      var t = ctx.currentTime;
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1180 + Math.random() * 360, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.02, t + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.055);
+    } catch (e) {}
+  }
+  bar.addEventListener('scroll', playTick, { passive: true });
+  bar.addEventListener('pointerdown', function () { ensureAudioCtx(); }, { passive: true });
+  bar.addEventListener('keydown', function () { ensureAudioCtx(); }, { passive: true });
+  if (prevBtn) prevBtn.addEventListener('pointerdown', function () { ensureAudioCtx(); }, { passive: true });
+  if (nextBtn) nextBtn.addEventListener('pointerdown', function () { ensureAudioCtx(); }, { passive: true });
 
   // ── drag to scroll (mouse / trackpad); touch keeps native inertia ──
   var dragging = false, moved = false, startX = 0, startLeft = 0;
