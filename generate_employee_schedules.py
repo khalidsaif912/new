@@ -617,17 +617,19 @@ def main():
         print(f"⚠️  OFF month projection skipped: {exc}")
 
     # Schedules just changed; rebuild the leaves page data from the new files.
-    # Without this the leaves page lags one roster run behind (it was rebuilt
-    # by generate_and_send before these schedules were written).
+    # This must be the last step: a failure here must fail the run, otherwise a
+    # stale leaves page would be published.
     try:
         _scripts = Path(__file__).resolve().parent / "scripts"
         if str(_scripts) not in sys.path:
             sys.path.insert(0, str(_scripts))
         from leaves_data_build import rebuild as rebuild_leaves_data
 
-        rebuild_leaves_data(Path(__file__).resolve().parent)
+        rebuilt = rebuild_leaves_data(Path(__file__).resolve().parent)
     except Exception as exc:
-        print(f"⚠️  Leaves data rebuild skipped: {exc}")
+        raise RuntimeError(f"Leaves data rebuild failed: {exc}") from exc
+    if not rebuilt:
+        raise RuntimeError("Leaves data rebuild failed; refusing to publish stale leaves data")
 
     print("\n" + "=" * 60)
     print("✅ All done!")

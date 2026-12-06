@@ -109,3 +109,7 @@ if ($ExcelFilePath) {
         Write-Host "[IMPORT] Auto diff skipped: MonthKey not provided/detected (expected YYYY-MM)."
     }
 }
+
+Write-Host "[IMPORT] Verifying leaves data matches schedules..."
+python "scripts/ci_guard_leaves_data.py"
+if ($LASTEXITCODE -ne 0) { throw "Leaves data is stale; run: python docs/leaves/generate_leaves.py" }

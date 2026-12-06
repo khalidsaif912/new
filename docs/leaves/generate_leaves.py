@@ -1,8 +1,15 @@
-"""Build leaves-data.json for the leaves page from the roster schedule JSON files."""
+"""Build leaves-data.json for the leaves page from the roster schedule JSON files.
+
+This file is a derived artifact: it must be rebuilt after *any* writer touches
+``docs/schedules`` or ``docs/import/schedules``. Run ``--check`` to verify the
+committed file still matches the schedule JSONs without rewriting it (used by
+scripts/ci_guard_leaves_data.py in the publish workflows).
+"""
 
 import calendar
 import datetime as dt
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -11,12 +18,16 @@ TYPE_ORDER = {"annual": 0, "sick": 1}
 
 DOCS_DIR = Path(__file__).resolve().parent.parent
 OUT_FILE = Path(__file__).resolve().parent / "leaves-data.json"
-SOURCES = (("export", DOCS_DIR / "schedules"), ("import", DOCS_DIR / "import" / "schedules"))
 
 
-def load_records():
+def load_records(docs_dir=DOCS_DIR):
+    docs_dir = Path(docs_dir)
+    sources = (
+        ("export", docs_dir / "schedules"),
+        ("import", docs_dir / "import" / "schedules"),
+    )
     records = []
-    for kind, folder in SOURCES:
+    for kind, folder in sources:
         for path in sorted(folder.glob("*.json")):
             if path.name == "index.json":
                 continue
@@ -45,8 +56,8 @@ def date_ranges(dates):
     return ranges
 
 
-def build():
-    records = load_records()
+def compute_payload(docs_dir=DOCS_DIR):
+    records = load_records(docs_dir)
     months = defaultdict(lambda: defaultdict(list))
     all_months = set()
     all_leave_dates = defaultdict(set)
@@ -153,17 +164,66 @@ def build():
         entries.sort(key=lambda e: (TYPE_ORDER[e["type"]], -e["days"], e["name"].lower()))
         output[month] = {"days": calendar.monthrange(year, month_no)[1], "entries": entries}
 
-    payload = {
+    return {
         "generated_at": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(),
         "months": output,
     }
-    OUT_FILE.write_text(
+
+
+def build(docs_dir=DOCS_DIR, out_file=OUT_FILE):
+    payload = compute_payload(docs_dir)
+    out_file = Path(out_file)
+    out_file.write_text(
         json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",
     )
-    total = sum(len(m["entries"]) for m in output.values())
-    print(f"Wrote {OUT_FILE} - {len(output)} months, {total} leave entries")
+    total = sum(len(m["entries"]) for m in payload["months"].values())
+    print(f"Wrote {out_file} - {len(payload['months'])} months, {total} leave entries")
+
+
+def check(docs_dir=DOCS_DIR, out_file=OUT_FILE):
+    """Return True when out_file already matches what the schedules produce.
+
+    ``generated_at`` is intentionally ignored: it changes on every build and is
+    not part of the leaves data the page displays.
+    """
+    out_file = Path(out_file)
+    if not out_file.is_file():
+        print(f"leaves data: MISSING {out_file}")
+        return False
+    try:
+        existing = json.loads(out_file.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"leaves data: UNREADABLE {out_file} ({exc})")
+        return False
+
+    fresh = compute_payload(docs_dir)
+    current_months = existing.get("months") or {}
+    fresh_months = fresh["months"]
+    if current_months == fresh_months:
+        total = sum(len(m["entries"]) for m in fresh_months.values())
+        print(f"leaves data: OK ({len(fresh_months)} months, {total} entries match schedules)")
+        return True
+
+    print("leaves data: STALE - the schedule JSON files have newer data:")
+    for month in sorted(set(current_months) | set(fresh_months)):
+        old = current_months.get(month) or {}
+        new = fresh_months.get(month) or {}
+        if old == new:
+            continue
+        old_entries = len(old.get("entries") or [])
+        new_entries = len(new.get("entries") or [])
+        print(f"  {month}: {old_entries} entries on disk, {new_entries} now in schedules")
+    return False
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--check" in argv:
+        return 0 if check() else 1
+    build()
+    return 0
 
 
 if __name__ == "__main__":
-    build()
+    raise SystemExit(main())

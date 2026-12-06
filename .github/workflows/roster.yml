@@ -116,6 +116,10 @@ jobs:
             echo "generate_employee_schedules.py not found, skipping..."
           fi
 
+      - name: Rebuild leaves data from schedules
+        if: steps.check_changes.outputs.should_process == 'true'
+        run: python docs/leaves/generate_leaves.py
+
       - name: Build export roster auto-diff (same month, previous vs current file)
         if: steps.check_changes.outputs.should_process == 'true'
         env:
@@ -183,6 +187,10 @@ jobs:
       - name: Guard - no Leaves chip counter in generated pages
         if: success()
         run: python scripts/ci_guard_leaves_chip.py
+
+      - name: Guard - leaves data matches schedules
+        if: success()
+        run: python scripts/ci_guard_leaves_data.py
 
       - name: Commit updated docs
         if: success()

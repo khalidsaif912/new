@@ -70,7 +70,8 @@ Core logic:
 5. If processing required:
    - runs `generate_and_send.py`
    - runs `generate_employee_schedules.py`
-   - commits updated `docs`, `rosters`, and state files using rebase+retry push
+   - rebuilds `docs/leaves/leaves-data.json` after the schedules are written
+   - guards that leaves data matches the schedules, then commits updated `docs`, `rosters`, and state files using rebase+retry push
 6. All docs-pushing workflows share concurrency group `docs-main` so export cannot lose a push to import/training/absence
 
 ---
@@ -90,7 +91,25 @@ Core logic:
 3. Regenerates when name or content changes (or dispatch / manual)
 4. If needed:
    - runs `generate_and_send_import.py`
-   - commits updated `docs/import` and state files (rebase+retry, same `docs-main` queue)
+   - rebuilds `docs/leaves/leaves-data.json` after the schedules are written
+   - guards that leaves data matches the schedules, then commits updated `docs/import`,
+     `docs/leaves/leaves-data.json`, and state files (rebase+retry, same `docs-main` queue)
+
+### Leaves data invariant (both workflows)
+
+`docs/leaves/leaves-data.json` is a derived artifact of **both** schedule folders
+(`docs/schedules` and `docs/import/schedules`). It must be rebuilt after the
+*last* writer of those folders:
+
+- `generate_employee_schedules.py` and `generate_and_send_import.py` rebuild it
+  as their final step and **fail the run** if the rebuild fails.
+- Both publish workflows run an explicit rebuild step and then
+  `python scripts/ci_guard_leaves_data.py`, which fails before commit if the
+  file is stale.
+- Check locally with `python docs/leaves/generate_leaves.py --check` and repair
+  with `python docs/leaves/generate_leaves.py`.
+- Never publish a roster while the guard is red: the Leaves page would show
+  "0 / no leaves" for the new month.
 
 ---
 

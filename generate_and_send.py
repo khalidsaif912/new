@@ -4489,13 +4489,9 @@ def main():
 
     write_site_last_updated_json(datetime.now(TZ))
 
-    # Schedules were rewritten above; refresh the leaves page so it matches the roster.
-    try:
-        from leaves_data_build import rebuild as rebuild_leaves_data
-
-        rebuild_leaves_data(Path(__file__).resolve().parent)
-    except Exception as e:
-        print(f"WARNING: leaves data rebuild skipped: {e}")
+    # Leaves data is rebuilt by the schedule writers (generate_employee_schedules.py
+    # and generate_and_send_import.py) after they finish; doing it here would run
+    # before those schedules are written and publish data one run behind.
 
     try:
         from mantle_overlay_snapshot import snapshot_banner_overlay, snapshot_announce_popups

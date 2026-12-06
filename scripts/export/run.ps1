@@ -30,3 +30,8 @@ if ($Date -match '^(\d{4}-\d{2})-\d{2}$') { $schedArgs += @("--month", $Matches[
 
 Write-Host "[EXPORT] Running: $($schedArgs -join ' ')"
 python @schedArgs
+if ($LASTEXITCODE -ne 0) { throw "Employee schedule generation failed." }
+
+Write-Host "[EXPORT] Verifying leaves data matches schedules..."
+python "scripts/ci_guard_leaves_data.py"
+if ($LASTEXITCODE -ne 0) { throw "Leaves data is stale; run: python docs/leaves/generate_leaves.py" }

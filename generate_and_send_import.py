@@ -2124,12 +2124,16 @@ def main() -> None:
 
     write_legacy_roster_site_import_redirect(repo_root)
     # Import schedules just changed: refresh the leaves page data from them.
+    # This must be the last schedule write; fail the run instead of publishing
+    # a stale leaves page.
     try:
         from leaves_data_build import rebuild as rebuild_leaves_data
 
-        rebuild_leaves_data(repo_root)
+        rebuilt = rebuild_leaves_data(repo_root)
     except Exception as e:
-        print(f"WARNING: leaves data rebuild skipped: {e}")
+        raise RuntimeError(f"Leaves data rebuild failed: {e}") from e
+    if not rebuilt:
+        raise RuntimeError("Leaves data rebuild failed; refusing to publish stale leaves data")
     try:
         from mantle_overlay_snapshot import snapshot_banner_overlay, snapshot_announce_popups
         snapshot_banner_overlay(repo_root / "docs")
