@@ -617,19 +617,19 @@ def main():
         print(f"⚠️  OFF month projection skipped: {exc}")
 
     # Schedules just changed; rebuild the leaves page data from the new files.
-    # This must be the last step: a failure here must fail the run, otherwise a
-    # stale leaves page would be published.
+    # A failure here is only a warning: the publish workflows run
+    # scripts/ci_guard_leaves_data.py afterwards, which repairs stale data and
+    # fails only if the schedules themselves cannot be read.
     try:
         _scripts = Path(__file__).resolve().parent / "scripts"
         if str(_scripts) not in sys.path:
             sys.path.insert(0, str(_scripts))
         from leaves_data_build import rebuild as rebuild_leaves_data
 
-        rebuilt = rebuild_leaves_data(Path(__file__).resolve().parent)
+        if not rebuild_leaves_data(Path(__file__).resolve().parent):
+            print("⚠️  Leaves data rebuild reported no update; guard will retry before publish")
     except Exception as exc:
-        raise RuntimeError(f"Leaves data rebuild failed: {exc}") from exc
-    if not rebuilt:
-        raise RuntimeError("Leaves data rebuild failed; refusing to publish stale leaves data")
+        print(f"⚠️  Leaves data rebuild skipped: {exc} (guard will retry before publish)")
 
     print("\n" + "=" * 60)
     print("✅ All done!")

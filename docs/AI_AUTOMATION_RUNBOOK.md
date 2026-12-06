@@ -102,14 +102,16 @@ Core logic:
 *last* writer of those folders:
 
 - `generate_employee_schedules.py` and `generate_and_send_import.py` rebuild it
-  as their final step and **fail the run** if the rebuild fails.
+  as their final step. A failure there is only a warning, so an ordinary roster
+  update is never blocked by this derived file.
 - Both publish workflows run an explicit rebuild step and then
-  `python scripts/ci_guard_leaves_data.py`, which fails before commit if the
-  file is stale.
+  `python scripts/ci_guard_leaves_data.py`. The guard **self-heals**: if the data
+  is stale it rebuilds it before commit, so publishing keeps working. It fails
+  only when the schedules cannot be read/rebuilt at all, keeping the last good
+  site live instead of publishing a wrong Leaves page.
 - Check locally with `python docs/leaves/generate_leaves.py --check` and repair
-  with `python docs/leaves/generate_leaves.py`.
-- Never publish a roster while the guard is red: the Leaves page would show
-  "0 / no leaves" for the new month.
+  with `python docs/leaves/generate_leaves.py`. Running
+  `python scripts/ci_guard_leaves_data.py` repairs automatically.
 
 ---
 

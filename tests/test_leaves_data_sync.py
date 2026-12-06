@@ -69,3 +69,22 @@ def test_check_flags_stale_file_then_passes_after_build(tmp_path):
 
     generate_leaves.build(docs_dir=tmp_path, out_file=out_file)
     assert generate_leaves.check(docs_dir=tmp_path, out_file=out_file) is True
+
+
+def test_ensure_self_heals_stale_file_without_failing(tmp_path):
+    _write_schedule(
+        tmp_path / "schedules" / "1.json",
+        "1",
+        "Emp",
+        "2026-12",
+        [{"date": "2026-12-01", "shift_group": "Annual Leave"}],
+    )
+    out_file = tmp_path / "leaves-data.json"
+    out_file.write_text(
+        json.dumps({"generated_at": "old", "months": {}}),
+        encoding="utf-8",
+    )
+
+    # The guard path must repair stale data instead of failing the publish.
+    assert generate_leaves.ensure(docs_dir=tmp_path, out_file=out_file) is True
+    assert generate_leaves.check(docs_dir=tmp_path, out_file=out_file) is True

@@ -217,6 +217,15 @@ def check(docs_dir=DOCS_DIR, out_file=OUT_FILE):
     return False
 
 
+def ensure(docs_dir=DOCS_DIR, out_file=OUT_FILE):
+    """Repair stale data if needed; return True only when the file now matches."""
+    if check(docs_dir, out_file):
+        return True
+    print("leaves data: rebuilding from the schedule JSON files...")
+    build(docs_dir, out_file)
+    return check(docs_dir, out_file)
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if "--check" in argv:
