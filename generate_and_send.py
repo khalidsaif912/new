@@ -1785,12 +1785,11 @@ SUMMARY_TRAIN_JS = r"""
   // ── keep the employee chip (or Schedule) fixed while the train scrolls ──
   var welcomeChip = document.getElementById('welcomeChip');
   var scheduleChip = document.getElementById('myScheduleBtn');
-  var welcomeNameEl = document.getElementById('welcomeName');
   function syncPinnedChip() {
     var named = false;
-    if (welcomeChip) {
-      named = welcomeChip.classList.contains('visible') ||
-        !!(welcomeNameEl && String(welcomeNameEl.textContent || '').trim());
+    if (welcomeChip && welcomeChip.classList.contains('visible') && !welcomeChip.hidden) {
+      try { named = getComputedStyle(welcomeChip).display !== 'none'; }
+      catch (e) { named = true; }
     }
     var target = named ? welcomeChip : scheduleChip;
     if (welcomeChip && welcomeChip !== target && welcomeChip.classList.contains('is-pinned')) {
@@ -1802,14 +1801,12 @@ SUMMARY_TRAIN_JS = r"""
     if (target && !target.classList.contains('is-pinned')) target.classList.add('is-pinned');
   }
   syncPinnedChip();
-  if (welcomeNameEl && window.MutationObserver) {
-    try {
-      new MutationObserver(syncPinnedChip).observe(welcomeNameEl, { childList: true, characterData: true, subtree: true });
-    } catch (e) {}
-  }
   if (welcomeChip && window.MutationObserver) {
     try {
-      new MutationObserver(syncPinnedChip).observe(welcomeChip, { attributes: true, attributeFilter: ['class'] });
+      new MutationObserver(syncPinnedChip).observe(welcomeChip, {
+        attributes: true,
+        attributeFilter: ['class', 'hidden', 'style']
+      });
     } catch (e) {}
   }
   setTimeout(syncPinnedChip, 400);
