@@ -21,12 +21,22 @@
     ar: { day: 'زوار اليوم', month: 'زوار الشهر', total: 'الإجمالي' }
   };
 
+  var VISIT_ICONS = {
+    day:
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="12" cy="14" r="1.4" fill="currentColor" stroke="none"/></svg>',
+    month:
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2M15 17h2"/></svg>',
+    total:
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="m7 16 3-3 3 2 4-5"/></svg>'
+  };
+
   var HOST_HTML =
-    '<span class="svPart"><span class="svLabel" id="siteVisitsDayLabel"></span><span class="svNum" id="siteVisitsDay">--</span></span>' +
-    '<span class="svDot" aria-hidden="true">·</span>' +
-    '<span class="svPart"><span class="svLabel" id="siteVisitsMonthLabel"></span><span class="svNum" id="siteVisitsMonth">--</span></span>' +
-    '<span class="svDot" aria-hidden="true">·</span>' +
-    '<span class="svPart"><span class="svLabel" id="siteVisitsTotalLabel"></span><span class="svNum" id="siteVisitsTotal">--</span></span>';
+    '<span class="svPart svPart--day"><span class="svIcon" aria-hidden="true">' + VISIT_ICONS.day + '</span>' +
+    '<span class="svText"><span class="svLabel" id="siteVisitsDayLabel"></span><span class="svNum" id="siteVisitsDay">--</span></span></span>' +
+    '<span class="svPart svPart--month"><span class="svIcon" aria-hidden="true">' + VISIT_ICONS.month + '</span>' +
+    '<span class="svText"><span class="svLabel" id="siteVisitsMonthLabel"></span><span class="svNum" id="siteVisitsMonth">--</span></span></span>' +
+    '<span class="svPart svPart--total"><span class="svIcon" aria-hidden="true">' + VISIT_ICONS.total + '</span>' +
+    '<span class="svText"><span class="svLabel" id="siteVisitsTotalLabel"></span><span class="svNum" id="siteVisitsTotal">--</span></span></span>';
 
   function lang() {
     var l = localStorage.getItem('rosterLang') || document.documentElement.getAttribute('lang') || 'en';
@@ -100,6 +110,7 @@
       '#siteVisitsHost .svLabel{font-size:11px!important;font-weight:400!important;color:#94a3b8!important;line-height:1.6!important}' +
       '#siteVisitsHost .svNum{font-size:11px!important;font-weight:700!important;color:#1e40af!important;' +
       'font-variant-numeric:tabular-nums!important;line-height:1.6!important}' +
+      '#siteVisitsHost .svIcon{display:none!important}' +
       '#siteVisitsHost .svDot{display:block!important;width:22px!important;text-align:center!important;' +
       'color:#cbd5e1!important;font-size:11px!important;line-height:1.6!important;flex-shrink:0!important}';
     document.head.appendChild(st);
@@ -237,7 +248,8 @@
     } else if (
       !host.querySelector('.svPart') ||
       host.querySelector('.svChip') ||
-      !document.getElementById('siteVisitsDay')
+      !document.getElementById('siteVisitsDay') ||
+      !host.querySelector('.svText')
     ) {
       // Upgrade legacy chip / single-line markup to pure text layout
       host.className = 'siteVisitsHost';

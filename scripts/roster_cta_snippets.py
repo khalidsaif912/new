@@ -92,6 +92,14 @@ SVG_APP_CALC = (
     '<rect x="44" y="42" width="4" height="8" rx="1.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.6"/>'
     '</svg>'
 )
+SVG_APP_CHARGE = (
+    '<svg class="siteAppsFlatSvg" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">'
+    '<rect x="20" y="8" width="24" height="48" rx="6" fill="#86efac" stroke="#0f172a" stroke-width="2.2"/>'
+    '<rect x="26" y="4" width="12" height="6" rx="2" fill="#bbf7d0" stroke="#0f172a" stroke-width="2"/>'
+    '<rect x="25" y="18" width="14" height="28" rx="3" fill="#22c55e"/>'
+    '<path d="M32 24v10M27 29h10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>'
+    '</svg>'
+)
 SVG_APP_CART = (
     '<svg class="siteAppsFlatSvg" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">'
     '<path d="M18 18h28l4 34H14l4-34z" fill="#c4b5fd" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>'
@@ -246,6 +254,16 @@ SVG_CHIP_STORE = _chip_svg(
     '<path d="M16 10a4 4 0 0 1-8 0"/>',
     stroke="#7c3aed",
 )
+SVG_CHIP_GAMES = _chip_svg(
+    '<rect x="2" y="6" width="20" height="12" rx="6"/>'
+    '<path d="M6 12h4M8 10v4"/>'
+    '<path d="M15 12h.01M18 10h.01"/>',
+    stroke="#16a34a",
+)
+SVG_CHIP_BLUE = _chip_svg(
+    '<path d="M12 2.7s6.2 6.4 6.2 10.4a6.2 6.2 0 0 1-12.4 0c0-4 6.2-10.4 6.2-10.4z"/>',
+    stroke="#1d4ed8",
+)
 SVG_CHIP_PLUS = _chip_svg(
     '<path d="M12 5v14M5 12h14"/>',
     stroke="#475569",
@@ -269,6 +287,8 @@ CHIP_READING_HTML = _chip_val(SVG_CHIP_READING)
 CHIP_LABELS_HTML = _chip_val(SVG_CHIP_LABELS)
 CHIP_IDEAS_HTML = _chip_val(SVG_CHIP_IDEAS)
 CHIP_STORE_HTML = _chip_val(SVG_CHIP_STORE)
+CHIP_GAMES_HTML = _chip_val(SVG_CHIP_GAMES)
+CHIP_BLUE_HTML = _chip_val(SVG_CHIP_BLUE)
 CHIP_PLUS_HTML = _chip_val(SVG_CHIP_PLUS)
 
 SVG_CHIP_LEAVES = _chip_svg(
@@ -640,6 +660,10 @@ QA_CARD_ICON_SVG = (
     '<rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>'
 )
 
+QA_SPARKLE_SVG = (
+    '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">'
+    '<path d="M12 2c.62 4.94 4.44 8.76 9.38 9.38C16.44 12 12.62 15.82 12 20.76 11.38 15.82 7.56 12 2.62 11.38 7.56 10.76 11.38 6.94 12 2z"/></svg>'
+)
 QA_CHEVRON_SVG = (
     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" '
     'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -692,6 +716,30 @@ QA_ICON_COPY = (
     '<path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>'
 )
 
+QA_TILE_ICON_CHARGE = (
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" '
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<rect x="2" y="7" width="17" height="10" rx="2.5"/>'
+    '<path d="M22 10.5v3"/>'
+    '<path d="m11 9.5-2.2 3h3.1l-2.2 3"/></svg>'
+)
+QA_TILE_ICON_QUANTITIES = (
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" '
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<rect x="4" y="2.5" width="16" height="19" rx="2.5"/>'
+    '<path d="M8 6.5h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></svg>'
+)
+QA_TILE_ICON_QUICKLIST = (
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" '
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="M9 6h12M9 12h12M9 18h12"/>'
+    '<path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>'
+)
+QA_ARROW_SVG = (
+    '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" '
+    'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>'
+)
 QA_PLUS_SVG = (
     '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" '
     'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -722,6 +770,11 @@ QA_CARD_CSS = """    /* ═══════ ACTIONS CARD + STATUS PANEL ══
     }
     .qaCardHead:focus-visible { outline: 3px solid #0E9BD8; outline-offset: -3px; }
     .qaCardIcon { display: none; }
+    .qaCard--export .qaCardIcon {
+      display: grid; place-items: center; flex: none;
+      width: 26px; height: 26px; color: #2f6bff;
+    }
+    .qaCard--export .qaCardIcon svg { width: 24px; height: 24px; display: block; }
     .qaCardTitle {
       flex: 1 1 auto; min-width: 0; margin: 0;
       font-size: 22px; font-weight: 700; line-height: 1.2;
@@ -755,8 +808,8 @@ QA_CARD_CSS = """    /* ═══════ ACTIONS CARD + STATUS PANEL ══
       grid-template-columns: 1.02fr 1fr;
       gap: 8px;
     }
+    /* Import pages still use the stats + Apps pair; Export reuses this sheet. */
     .qaMini { grid-column: 2; grid-row: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
     .qaCard .roster-cta-btn {
       display: flex; width: 100%; min-width: 0;
       border: 0; border-radius: 20px; background: #F3F4F8; color: #101426;
@@ -793,7 +846,7 @@ QA_CARD_CSS = """    /* ═══════ ACTIONS CARD + STATUS PANEL ══
       letter-spacing: -.2px; color: #fff;
     }
 
-    /* Share + Apps */
+    /* Stats + Apps tiles (Import pages; kept so the reused sheet stays complete) */
     .qaMini .roster-cta-btn {
       flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 8px;
       min-height: 94px; padding: 12px; border-radius: 18px;
@@ -828,6 +881,96 @@ QA_CARD_CSS = """    /* ═══════ ACTIONS CARD + STATUS PANEL ══
     }
     .qaCard #alumniBtn .roster-cta-icon { background: #12857E; color: #fff; }
     .qaCard #alumniBtn .roster-cta-label { font-size: 14px; text-align: end; }
+
+    /* ── Export: colourful 3 × 2 action grid (reference design) ── */
+    .qaCard--export .qaCardTitle {
+      display: flex; align-items: center; gap: 14px;
+    }
+    .qaCard--export .qaCardTitle::after {
+      content: ""; flex: 1 1 auto; height: 1px; min-width: 16px;
+      background: linear-gradient(90deg, rgba(15, 23, 42, .14), rgba(15, 23, 42, 0));
+    }
+    .qaCard--export .qaCardBody { gap: 9px; }
+    .qaGrid--export { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .qaCard--export #qaCardBody .qaActTile {
+      position: relative; overflow: hidden; isolation: isolate;
+      grid-row: auto; grid-column: auto;
+      display: flex; flex-direction: row; align-items: center;
+      justify-content: flex-start; gap: 9px;
+      min-height: 76px; padding: 10px;
+      border: 0; border-radius: 16px;
+      background: var(--tile-bg, #e2e8f0);
+      color: var(--tile-ink, #0b2a6b);
+      text-align: start;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, .12);
+    }
+    .qaCard--export #qaCardBody .qaActTile::after {
+      content: ""; position: absolute; z-index: 0;
+      inset-inline-start: -16%; bottom: -60%; width: 132%; height: 96%;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      background: rgba(255, 255, 255, .16);
+      pointer-events: none;
+    }
+    .qaCard--export #qaCardBody .qaActTile > * { position: relative; z-index: 1; }
+    .qaCard--export #qaCardBody .qaActTile .roster-cta-icon {
+      flex: none; width: 38px; height: 38px; border-radius: 12px;
+      background: rgba(255, 255, 255, .55);
+      border: 1px solid rgba(255, 255, 255, .75);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 4px 9px rgba(15, 23, 42, .12);
+      color: var(--tile-icon, #1d4ed8);
+    }
+    .qaCard--export #qaCardBody .qaActTile .roster-cta-icon svg,
+    .qaCard--export #qaCardBody .qaActTile .roster-cta-icon img {
+      width: 22px; height: 22px; display: block;
+    }
+    .qaCard--export #qaCardBody .qaActTile .roster-cta-label {
+      min-width: 0; font-size: 13px; font-weight: 800; line-height: 1.15;
+      color: var(--tile-ink, #0b2a6b); white-space: normal;
+    }
+    .qaCard--export #qaCardBody .qaArrow {
+      flex: none; margin-inline-start: auto;
+      width: 24px; height: 24px; border-radius: 999px;
+      display: grid; place-items: center;
+      background: rgba(255, 255, 255, .55);
+      color: #1d4ed8;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8);
+    }
+    .qaCard--export #qaCardBody .qaArrow svg { width: 12px; height: 12px; display: block; }
+    html[lang="ar"] .qaCard--export #qaCardBody .qaArrow svg,
+    body.ar .qaCard--export #qaCardBody .qaArrow svg { transform: scaleX(-1); }
+
+    .qaActTile--blue1 { --tile-bg: linear-gradient(135deg,#eaf4ff 0%,#cfe6ff 55%,#a9d0f7 100%); --tile-ink:#0b2a6b; }
+    .qaActTile--blue2 { --tile-bg: linear-gradient(135deg,#d7ebff 0%,#add3fb 55%,#7cb8f2 100%); --tile-ink:#0b2a6b; }
+    .qaActTile--blue3 { --tile-bg: linear-gradient(135deg,#bcdfff 0%,#7dbcf5 55%,#3f83dd 100%); --tile-ink:#08245c; }
+    .qaActTile--blue4 { --tile-bg: linear-gradient(135deg,#8fc6fa 0%,#4f95e8 55%,#1f5fc0 100%); --tile-ink:#ffffff; }
+    .qaActTile--blue5 { --tile-bg: linear-gradient(135deg,#5f86c4 0%,#2f5aa0 55%,#16305c 100%); --tile-ink:#ffffff; }
+    .qaActTile--blue6 { --tile-bg: linear-gradient(135deg,#3f5f8f 0%,#223f6b 55%,#0b1c35 100%); --tile-ink:#ffffff; }
+
+    /* The Training shortcut keeps its old phone-only home under the grid. */
+    @media (min-width: 641px) { .qaCard--export .qaFlow { display: none; } }
+    @media (max-width: 720px) {
+      .qaGrid--export { gap: 6px; }
+      .qaCard--export #qaCardBody .qaActTile {
+        min-height: 62px; padding: 7px; gap: 6px; border-radius: 12px;
+      }
+      .qaCard--export #qaCardBody .qaActTile .roster-cta-icon {
+        width: 30px; height: 30px; border-radius: 9px;
+      }
+      .qaCard--export #qaCardBody .qaActTile .roster-cta-icon svg,
+      .qaCard--export #qaCardBody .qaActTile .roster-cta-icon img { width: 17px; height: 17px; }
+      .qaCard--export #qaCardBody .qaActTile .roster-cta-label { font-size: 11px; }
+      .qaCard--export #qaCardBody .qaArrow { display: none; }
+    }
+    @media (max-width: 430px) {
+      .qaGrid--export { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .qaCard--export #qaCardBody .qaActTile {
+        min-height: 56px; padding: 5px; gap: 5px;
+      }
+      .qaCard--export #qaCardBody .qaActTile .roster-cta-icon {
+        width: 26px; height: 26px; border-radius: 8px;
+      }
+      .qaCard--export #qaCardBody .qaActTile .roster-cta-label { font-size: 10px; }
+    }
 
     /* Copy Shift + pinned actions */
     .qaFlow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -986,46 +1129,91 @@ QA_CARD_CSS = """    /* ═══════ ACTIONS CARD + STATUS PANEL ══
     .qaFooter .qaStatusMeta { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: #2B3350; }
     .qaFooter .qaStatusMeta strong, .qaFooter .qaStatusMeta span { font-size: 12px; color: #2B3350; }
 
-    /* site-visits.js injects its own !important rules on #siteVisitsHost —
-       these must out-specify that id rule without touching the JS. */
+    /* Footer visitor stats: same tile language as Actions, but smaller. */
     html body .footer.qaFooter #siteVisitsHost.siteVisitsHost {
       display: grid !important;
       grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
       align-items: stretch !important;
       gap: 8px !important;
       width: 100% !important;
-      max-width: 100% !important;
+      max-width: 430px !important;
+      margin: 12px auto 0 !important;
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif !important;
     }
     html body .footer.qaFooter #siteVisitsHost .svPart {
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: center !important;
-      gap: 2px !important;
-      white-space: nowrap !important;
-      border-radius: 16px !important;
-      border: 1px solid transparent !important;
-      background: #fff !important;
+      position: relative !important; overflow: hidden !important;
+      display: flex !important; flex-direction: row !important;
+      align-items: center !important; justify-content: flex-start !important;
+      gap: 7px !important; white-space: nowrap !important;
+      min-height: 54px !important; padding: 8px 10px !important;
+      border-radius: 14px !important; border: 0 !important;
+      color: var(--sv-ink, #0b2a6b) !important;
+      background: var(--sv-bg, #e2e8f0) !important;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, .12) !important;
+    }
+    html body .footer.qaFooter #siteVisitsHost .svPart::after {
+      content: "" !important; position: absolute !important;
+      inset-inline-start: -16% !important; bottom: -62% !important;
+      width: 132% !important; height: 96% !important;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0 !important;
+      background: rgba(255, 255, 255, .16) !important;
+      pointer-events: none !important;
+    }
+    html body .footer.qaFooter #siteVisitsHost .svPart > * {
+      position: relative !important; z-index: 1 !important;
+    }
+    html body .footer.qaFooter #siteVisitsHost .svIcon {
+      flex: none !important; width: 26px !important; height: 26px !important;
+      border-radius: 8px !important; display: grid !important; place-items: center !important;
+      background: rgba(255, 255, 255, .55) !important;
+      border: 1px solid rgba(255, 255, 255, .75) !important;
+      color: #1d4ed8 !important;
+    }
+    html body .footer.qaFooter #siteVisitsHost .svIcon svg {
+      width: 15px !important; height: 15px !important; display: block !important;
+    }
+    html body .footer.qaFooter #siteVisitsHost .svText {
+      display: flex !important; flex-direction: column !important;
+      gap: 0 !important; min-width: 0 !important;
     }
     html body .footer.qaFooter #siteVisitsHost .svLabel {
       font-size: 8.5px !important; font-weight: 700 !important; line-height: 1.1 !important;
-      letter-spacing: .04em !important; text-transform: uppercase !important;
+      letter-spacing: .02em !important; text-transform: none !important;
+      color: var(--sv-ink, #0b2a6b) !important; opacity: .85 !important;
+      overflow: hidden !important; text-overflow: ellipsis !important;
     }
     html body .footer.qaFooter #siteVisitsHost .svNum {
-      font-size: 16px !important; font-weight: 700 !important; line-height: 1.1 !important;
-      letter-spacing: -.02em !important;
+      font-size: 15px !important; font-weight: 800 !important; line-height: 1.1 !important;
+      letter-spacing: -.01em !important; color: var(--sv-ink, #0b2a6b) !important;
+      font-variant-numeric: tabular-nums !important;
     }
     html body .footer.qaFooter #siteVisitsHost .svDot { display: none !important; width: 0 !important; }
 
-    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(1) { background: #E4F6FE !important; border-color: #BFDCF0 !important; }
-    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(1) .svLabel,
-    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(1) .svNum { color: #0B4A6F !important; }
-    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(3) { background: #FFF1C9 !important; border-color: #F3D98A !important; }
-    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(3) .svLabel,
-    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(3) .svNum { color: #6B4300 !important; }
-    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(5) { background: #DDF7E8 !important; border-color: #A9E6C4 !important; }
-    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(5) .svLabel,
-    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(5) .svNum { color: #0F5A33 !important; }
+    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(1) {
+      --sv-bg: linear-gradient(135deg, #d7ebff 0%, #add3fb 55%, #7cb8f2 100%);
+      --sv-ink: #0b2a6b;
+    }
+    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(2) {
+      --sv-bg: linear-gradient(135deg, #8fc6fa 0%, #4f95e8 55%, #1f5fc0 100%);
+      --sv-ink: #ffffff;
+    }
+    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(3) {
+      --sv-bg: linear-gradient(135deg, #3f5f8f 0%, #223f6b 55%, #0b1c35 100%);
+      --sv-ink: #ffffff;
+    }
+    @media (max-width: 430px) {
+      html body .footer.qaFooter #siteVisitsHost { gap: 6px !important; max-width: 100% !important; }
+      html body .footer.qaFooter #siteVisitsHost .svPart {
+        min-height: 48px !important; padding: 6px 7px !important;
+        gap: 5px !important; border-radius: 12px !important;
+      }
+      html body .footer.qaFooter #siteVisitsHost .svIcon {
+        width: 22px !important; height: 22px !important; border-radius: 7px !important;
+      }
+      html body .footer.qaFooter #siteVisitsHost .svIcon svg { width: 13px !important; height: 13px !important; }
+      html body .footer.qaFooter #siteVisitsHost .svLabel { font-size: 7.5px !important; }
+      html body .footer.qaFooter #siteVisitsHost .svNum { font-size: 13px !important; }
+    }
 
     .qaFooter .bgTextureShuffleWrap { position: relative; gap: 10px !important; margin-top: 2px !important; }
     .qaFooter #bgScrollTopBtn,
@@ -1034,17 +1222,38 @@ QA_CARD_CSS = """    /* ═══════ ACTIONS CARD + STATUS PANEL ══
       display: inline-flex !important; align-items: center !important; justify-content: center !important;
       flex: none !important; padding: 0 !important;
     }
-    .qaFooter #bgScrollTopBtn { background: #EFE5FF !important; border: 1px solid #D2BEF5 !important; }
-    .qaFooter #bgScrollTopBtn svg { width: 18px !important; height: 18px !important; stroke: #4A2299 !important; }
-    .qaFooter #bgRefreshBtn { background: #E4F6FE !important; border: 1px solid #BFDCF0 !important; }
-    .qaFooter #bgRefreshBtn svg { width: 18px !important; height: 18px !important; stroke: #0B4A6F !important; }
+    .qaFooter #bgScrollTopBtn {
+      background: linear-gradient(135deg, #d7ebff 0%, #add3fb 55%, #7cb8f2 100%) !important;
+      border: 0 !important; color: #0b2a6b !important;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, .12) !important;
+      transition: transform .15s ease, box-shadow .15s ease !important;
+    }
+    .qaFooter #bgScrollTopBtn svg { width: 18px !important; height: 18px !important; stroke: #1d4ed8 !important; }
+    .qaFooter #bgRefreshBtn {
+      background: linear-gradient(135deg, #8fc6fa 0%, #4f95e8 55%, #1f5fc0 100%) !important;
+      border: 0 !important; color: #fff !important;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, .14) !important;
+      transition: transform .15s ease, box-shadow .15s ease !important;
+    }
+    .qaFooter #bgRefreshBtn svg { width: 18px !important; height: 18px !important; stroke: #fff !important; }
     .qaFooter #bgTextureShuffleBtn {
       height: 40px !important; min-height: 40px !important; padding: 0 14px !important;
-      border-radius: 999px !important; background: #EFE5FF !important;
-      border: 1px solid #D2BEF5 !important; color: #4A2299 !important;
+      border-radius: 999px !important;
+      background: linear-gradient(135deg, #5f86c4 0%, #2f5aa0 55%, #16305c 100%) !important;
+      border: 0 !important; color: #fff !important;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, .16) !important;
       font-size: 11px !important; font-weight: 700 !important;
+      transition: transform .15s ease, box-shadow .15s ease !important;
     }
-    .qaFooter #bgTextureShuffleBtn svg { width: 16px !important; height: 16px !important; stroke: #4A2299 !important; }
+    .qaFooter #bgTextureShuffleBtn svg { width: 16px !important; height: 16px !important; stroke: #fff !important; }
+    @media (hover: hover) {
+      .qaFooter #bgScrollTopBtn:hover,
+      .qaFooter #bgRefreshBtn:hover,
+      .qaFooter #bgTextureShuffleBtn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 18px rgba(15, 23, 42, .20) !important;
+      }
+    }
     .qaFooter .deskLogHotspot { position: absolute !important; inset-inline-end: 0; bottom: 0; }
     .qaFooter :focus-visible { outline: 3px solid #0E9BD8; outline-offset: 2px; }
 """
@@ -1797,11 +2006,11 @@ IOS_PERF_VER = "20261112a"
 # Employee alert FAB + popup (striped card). Keep in both loaders.
 CHANGE_ALERT_VER = "20261020a"
 # Ticker + banners + announce popups + visit counts (Mantle backoff/cache). Bump when those JS files change.
-MANTLE_CLIENT_VER = "20261031a"
+MANTLE_CLIENT_VER = "20261206b"
 # Related apps launcher (docs/site-apps.js). Bump when the launcher JS/CSS changes.
-SITE_APPS_VER = "20261206b"
+SITE_APPS_VER = "20261206c"
 # Quick Actions card behaviour (docs/quick-actions.js): collapse + Add Action picker.
-QUICK_ACTIONS_VER = "20261206b"
+QUICK_ACTIONS_VER = "20261206c"
 
 LOAD_LOCAL_ENHANCEMENTS_EXPORT = """
 (function loadLocalEnhancements() {

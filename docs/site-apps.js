@@ -1289,7 +1289,7 @@
       btn = document.getElementById('alumniBtn');
     }
     if (!btn) return;
-    btn.className = 'roster-cta-btn roster-cta-btn--alumni';
+    btn.classList.add('roster-cta-btn', 'roster-cta-btn--alumni');
     btn.href = alumniPageUrl();
     var lbl = btn.querySelector('.roster-cta-label');
     if (lbl) lbl.textContent = alumniLabel();

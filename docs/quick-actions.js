@@ -201,8 +201,10 @@
   function render() {
     var row = $('qaAddRow');
     var flow = $('qaFlow');
-    if (!row) return;
-    var actions = resolvedActions();
+    if (!row && !flow) return;
+    // Export/homepage no longer renders the Add Action row, so pinned actions
+    // are not restored there either; Import keeps the previous behaviour.
+    var actions = row ? resolvedActions() : [];
     if (flow) {
       flow.querySelectorAll('[data-qa-slot]').forEach(function (node) {
         node.remove();
@@ -212,9 +214,11 @@
       holder.innerHTML = actions.map(actionSlotHtml).join('');
       while (holder.firstChild) flow.appendChild(holder.firstChild);
     }
-    var html = '';
-    for (var i = actions.length; i < MAX_ACTIONS; i += 1) html += addSlotHtml();
-    row.innerHTML = html;
+    if (row) {
+      var html = '';
+      for (var i = actions.length; i < MAX_ACTIONS; i += 1) html += addSlotHtml();
+      row.innerHTML = html;
+    }
     updateTotal(actions.length);
     syncFlowSpan();
   }

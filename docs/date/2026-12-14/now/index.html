@@ -6,6 +6,7 @@
   <meta name="x-apple-disable-message-reformatting">
   <script defer src="https://khalidsaif912.github.io/roster-site/ios-tap-fix.js?v=20261112a"></script>
   <title>Duty Roster</title>
+  <script>try{if(localStorage.getItem('rosterBlueMono')==='1')document.documentElement.classList.add('blueMono');}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -569,6 +570,19 @@
     a.summaryChip.ideasChip:hover { box-shadow:0 8px 20px rgba(217,119,6,.18); }
     a.summaryChip.storeChip .chipVal { color:#7c3aed; }
     a.summaryChip.storeChip:hover { box-shadow:0 8px 20px rgba(124,58,237,.18); }
+    a.summaryChip.gamesChip .chipVal { color:#16a34a; }
+    a.summaryChip.gamesChip:hover { box-shadow:0 8px 20px rgba(22,163,74,.18); }
+    button.summaryChip.statsChip {
+      order:-1; background:#E1F5FE; border-color:rgba(14,127,168,.32); min-width:72px;
+    }
+    button.summaryChip.statsChip .chipVal { color:#0B4A6F; font-size:20px; }
+    button.summaryChip.statsChip .chipLabel { color:#2D6987; }
+    button.summaryChip.statsChip:hover { box-shadow:0 8px 20px rgba(14,127,168,.18); }
+    button.summaryChip.statsChip.is-alt {
+      background:#DEF7EC; border-color:rgba(15,122,79,.32);
+    }
+    button.summaryChip.statsChip.is-alt .chipVal { color:#0B3B26; }
+    button.summaryChip.statsChip.is-alt .chipLabel { color:#17694A; }
     .summaryBar button.summaryChip.shareChip { background:#fff; }
     button.summaryChip.addPageChip {
       border:1.5px dashed rgba(71,85,105,.45);
@@ -579,6 +593,120 @@
       transform:translateY(-3px);
       box-shadow:0 8px 20px rgba(15,23,42,.12);
       border-color:#475569;
+    }
+
+    /* ═══════ BLUE MONOCHROME THEME (rail toggle) ═══════ */
+    button.summaryChip.blueChip { background:#EAF3FF; border-color:rgba(29,78,216,.28); }
+    button.summaryChip.blueChip .chipLabel { color:#1d4ed8; }
+    button.summaryChip.blueChip:hover { box-shadow:0 8px 20px rgba(29,78,216,.18); }
+    button.summaryChip.blueChip.is-on {
+      background:#1d4ed8; border-color:#1d4ed8;
+      box-shadow:0 8px 20px rgba(29,78,216,.28);
+    }
+    button.summaryChip.blueChip.is-on .chipLabel { color:#fff; }
+    button.summaryChip.blueChip.is-on .chipVal svg { stroke:#fff !important; }
+
+    html.blueMono .summaryChip .chipVal svg,
+    html.blueMono .summaryChip .chipVal img {
+      filter: grayscale(1) sepia(1) hue-rotate(190deg) saturate(4) brightness(.92);
+    }
+    html.blueMono a.summaryChip .chipLabel,
+    html.blueMono button.summaryChip .chipLabel { color:#1d4ed8; }
+    html.blueMono button.summaryChip.blueChip.is-on .chipLabel { color:#fff; }
+    html.blueMono button.summaryChip.blueChip.is-on .chipVal svg { filter:none; stroke:#fff !important; }
+
+    html.blueMono .deptCard {
+      background:#F5F9FF !important;
+      border:1px solid #C9DFF8 !important;
+      box-shadow:0 8px 22px rgba(29,78,216,.10) !important;
+    }
+    html.blueMono .deptCard > div:first-child {
+      background:linear-gradient(to right,#BFDBFE,#1D4ED8) !important;
+    }
+    html.blueMono .deptHead { border-bottom-color:#C9DFF8 !important; background:#F8FBFF !important; }
+    html.blueMono .deptIcon { background:#DBEAFE !important; color:#1D4ED8 !important; }
+    html.blueMono .deptTitle { color:#0B2A6B !important; }
+    html.blueMono .deptBadge {
+      background:#DBEAFE !important; color:#1D4ED8 !important;
+      border-color:#93C5FD !important;
+    }
+    html.blueMono .deptBadge span { color:#1D4ED8 !important; }
+    html.blueMono .shiftCard { background:#F8FBFF !important; border-color:#C9DFF8 !important; }
+    html.blueMono .shiftSummary {
+      position: relative;
+      background: var(--sh-bg, linear-gradient(135deg,#EAF4FF,#CFE6FF)) !important;
+      border-bottom-color: rgba(255,255,255,.28) !important;
+    }
+    html.blueMono .shiftSummary::before {
+      content: ""; position: absolute; inset-inline-start: -12%; bottom: -70%;
+      width: 124%; height: 120%;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      background: rgba(255,255,255,.16); pointer-events: none;
+    }
+    html.blueMono .shiftSummary > * { position: relative; z-index: 1; }
+    html.blueMono .shiftSummary::after {
+      position: relative; z-index: 2;
+      color: var(--sh-chev, #1D4ED8) !important;
+    }
+    html.blueMono .shiftLabel { color: var(--sh-ink, #0B2A6B) !important; }
+    html.blueMono .shiftCount {
+      background: rgba(255,255,255,.62) !important;
+      color: #0B2A6B !important;
+    }
+    html.blueMono .shiftIcon {
+      width: 32px; height: 32px; border-radius: 10px;
+      display: grid; place-items: center;
+      background: rgba(255,255,255,.42);
+      filter: grayscale(1) sepia(1) hue-rotate(190deg) saturate(3);
+    }
+    /* Each shift gets its own blue tone (like the Action tiles). */
+    html.blueMono .shiftCard[data-shift="Morning"] .shiftSummary {
+      --sh-bg: linear-gradient(135deg,#EAF4FF 0%,#BFDFFF 55%,#8CC4FA 100%);
+      --sh-ink: #0B2A6B; --sh-chev: #1D4ED8;
+    }
+    html.blueMono .shiftCard[data-shift="Afternoon"] .shiftSummary {
+      --sh-bg: linear-gradient(135deg,#CDE7FF 0%,#8CC4FA 55%,#4A90E2 100%);
+      --sh-ink: #08245C; --sh-chev: #0B3A8F;
+    }
+    html.blueMono .shiftCard[data-shift="Night"] .shiftSummary {
+      --sh-bg: linear-gradient(135deg,#3F5F8F 0%,#223F6B 55%,#0B1C35 100%);
+      --sh-ink: #FFFFFF; --sh-chev: #FFFFFF;
+    }
+    html.blueMono .shiftCard[data-shift="Standby"] .shiftSummary {
+      --sh-bg: linear-gradient(135deg,#DCEBFF 0%,#A9CDF5 55%,#6E9FDB 100%);
+      --sh-ink: #0B2A6B; --sh-chev: #1D4ED8;
+    }
+    html.blueMono .shiftCard[data-shift="Off Day"] .shiftSummary {
+      --sh-bg: linear-gradient(135deg,#5F86C4 0%,#35588F 55%,#17325C 100%);
+      --sh-ink: #FFFFFF; --sh-chev: #FFFFFF;
+    }
+    html.blueMono .shiftCard[data-shift="Annual Leave"] .shiftSummary {
+      --sh-bg: linear-gradient(135deg,#B7D9FF 0%,#6FA9EE 55%,#2F6FC9 100%);
+      --sh-ink: #08245C; --sh-chev: #0B3A8F;
+    }
+    html.blueMono .shiftCard[data-shift="Sick Leave"] .shiftSummary {
+      --sh-bg: linear-gradient(135deg,#4F7BB8 0%,#29558F 55%,#102A4D 100%);
+      --sh-ink: #FFFFFF; --sh-chev: #FFFFFF;
+    }
+    html.blueMono .shiftCard[data-shift="Training"] .shiftSummary {
+      --sh-bg: linear-gradient(135deg,#E2F0FF 0%,#B7D6FA 55%,#7FAEE6 100%);
+      --sh-ink: #0B2A6B; --sh-chev: #1D4ED8;
+    }
+    html.blueMono .shiftCard[data-shift="Other"] .shiftSummary {
+      --sh-bg: linear-gradient(135deg,#8AA9CF 0%,#5B7EA8 55%,#2C466B 100%);
+      --sh-ink: #FFFFFF; --sh-chev: #FFFFFF;
+    }
+    html.blueMono .shiftBody { background:#fff !important; }
+    html.blueMono .empRow { border-top-color:#E3EEFB !important; }
+    html.blueMono .empRow.alt { background:#F5F9FF !important; }
+    html.blueMono .empStatus { color:#1D4ED8 !important; }
+    html.blueMono .deptHead::after { color:#93B7E8 !important; }
+    html.blueMono button.summaryChip.shiftFilterBtn.active {
+      background:#1D4ED8 !important; border-color:#1D4ED8 !important;
+    }
+    html.blueMono button.summaryChip.shiftFilterBtn.active .chipLabel { color:#fff !important; }
+    html.blueMono button.summaryChip.shiftFilterBtn.active .chipVal svg {
+      stroke:#fff !important; filter:none;
     }
 
     /* ═══════ ADD PAGE SHEET ═══════ */
@@ -1300,6 +1428,11 @@
     }
     .qaCardHead:focus-visible { outline: 3px solid #0E9BD8; outline-offset: -3px; }
     .qaCardIcon { display: none; }
+    .qaCard--export .qaCardIcon {
+      display: grid; place-items: center; flex: none;
+      width: 26px; height: 26px; color: #2f6bff;
+    }
+    .qaCard--export .qaCardIcon svg { width: 24px; height: 24px; display: block; }
     .qaCardTitle {
       flex: 1 1 auto; min-width: 0; margin: 0;
       font-size: 22px; font-weight: 700; line-height: 1.2;
@@ -1333,8 +1466,8 @@
       grid-template-columns: 1.02fr 1fr;
       gap: 8px;
     }
+    /* Import pages still use the stats + Apps pair; Export reuses this sheet. */
     .qaMini { grid-column: 2; grid-row: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
     .qaCard .roster-cta-btn {
       display: flex; width: 100%; min-width: 0;
       border: 0; border-radius: 20px; background: #F3F4F8; color: #101426;
@@ -1371,7 +1504,7 @@
       letter-spacing: -.2px; color: #fff;
     }
 
-    /* Share + Apps */
+    /* Stats + Apps tiles (Import pages; kept so the reused sheet stays complete) */
     .qaMini .roster-cta-btn {
       flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 8px;
       min-height: 94px; padding: 12px; border-radius: 18px;
@@ -1406,6 +1539,96 @@
     }
     .qaCard #alumniBtn .roster-cta-icon { background: #12857E; color: #fff; }
     .qaCard #alumniBtn .roster-cta-label { font-size: 14px; text-align: end; }
+
+    /* ── Export: colourful 3 × 2 action grid (reference design) ── */
+    .qaCard--export .qaCardTitle {
+      display: flex; align-items: center; gap: 14px;
+    }
+    .qaCard--export .qaCardTitle::after {
+      content: ""; flex: 1 1 auto; height: 1px; min-width: 16px;
+      background: linear-gradient(90deg, rgba(15, 23, 42, .14), rgba(15, 23, 42, 0));
+    }
+    .qaCard--export .qaCardBody { gap: 9px; }
+    .qaGrid--export { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .qaCard--export #qaCardBody .qaActTile {
+      position: relative; overflow: hidden; isolation: isolate;
+      grid-row: auto; grid-column: auto;
+      display: flex; flex-direction: row; align-items: center;
+      justify-content: flex-start; gap: 9px;
+      min-height: 76px; padding: 10px;
+      border: 0; border-radius: 16px;
+      background: var(--tile-bg, #e2e8f0);
+      color: var(--tile-ink, #0b2a6b);
+      text-align: start;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, .12);
+    }
+    .qaCard--export #qaCardBody .qaActTile::after {
+      content: ""; position: absolute; z-index: 0;
+      inset-inline-start: -16%; bottom: -60%; width: 132%; height: 96%;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      background: rgba(255, 255, 255, .16);
+      pointer-events: none;
+    }
+    .qaCard--export #qaCardBody .qaActTile > * { position: relative; z-index: 1; }
+    .qaCard--export #qaCardBody .qaActTile .roster-cta-icon {
+      flex: none; width: 38px; height: 38px; border-radius: 12px;
+      background: rgba(255, 255, 255, .55);
+      border: 1px solid rgba(255, 255, 255, .75);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 4px 9px rgba(15, 23, 42, .12);
+      color: var(--tile-icon, #1d4ed8);
+    }
+    .qaCard--export #qaCardBody .qaActTile .roster-cta-icon svg,
+    .qaCard--export #qaCardBody .qaActTile .roster-cta-icon img {
+      width: 22px; height: 22px; display: block;
+    }
+    .qaCard--export #qaCardBody .qaActTile .roster-cta-label {
+      min-width: 0; font-size: 13px; font-weight: 800; line-height: 1.15;
+      color: var(--tile-ink, #0b2a6b); white-space: normal;
+    }
+    .qaCard--export #qaCardBody .qaArrow {
+      flex: none; margin-inline-start: auto;
+      width: 24px; height: 24px; border-radius: 999px;
+      display: grid; place-items: center;
+      background: rgba(255, 255, 255, .55);
+      color: #1d4ed8;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8);
+    }
+    .qaCard--export #qaCardBody .qaArrow svg { width: 12px; height: 12px; display: block; }
+    html[lang="ar"] .qaCard--export #qaCardBody .qaArrow svg,
+    body.ar .qaCard--export #qaCardBody .qaArrow svg { transform: scaleX(-1); }
+
+    .qaActTile--blue1 { --tile-bg: linear-gradient(135deg,#eaf4ff 0%,#cfe6ff 55%,#a9d0f7 100%); --tile-ink:#0b2a6b; }
+    .qaActTile--blue2 { --tile-bg: linear-gradient(135deg,#d7ebff 0%,#add3fb 55%,#7cb8f2 100%); --tile-ink:#0b2a6b; }
+    .qaActTile--blue3 { --tile-bg: linear-gradient(135deg,#bcdfff 0%,#7dbcf5 55%,#3f83dd 100%); --tile-ink:#08245c; }
+    .qaActTile--blue4 { --tile-bg: linear-gradient(135deg,#8fc6fa 0%,#4f95e8 55%,#1f5fc0 100%); --tile-ink:#ffffff; }
+    .qaActTile--blue5 { --tile-bg: linear-gradient(135deg,#5f86c4 0%,#2f5aa0 55%,#16305c 100%); --tile-ink:#ffffff; }
+    .qaActTile--blue6 { --tile-bg: linear-gradient(135deg,#3f5f8f 0%,#223f6b 55%,#0b1c35 100%); --tile-ink:#ffffff; }
+
+    /* The Training shortcut keeps its old phone-only home under the grid. */
+    @media (min-width: 641px) { .qaCard--export .qaFlow { display: none; } }
+    @media (max-width: 720px) {
+      .qaGrid--export { gap: 6px; }
+      .qaCard--export #qaCardBody .qaActTile {
+        min-height: 62px; padding: 7px; gap: 6px; border-radius: 12px;
+      }
+      .qaCard--export #qaCardBody .qaActTile .roster-cta-icon {
+        width: 30px; height: 30px; border-radius: 9px;
+      }
+      .qaCard--export #qaCardBody .qaActTile .roster-cta-icon svg,
+      .qaCard--export #qaCardBody .qaActTile .roster-cta-icon img { width: 17px; height: 17px; }
+      .qaCard--export #qaCardBody .qaActTile .roster-cta-label { font-size: 11px; }
+      .qaCard--export #qaCardBody .qaArrow { display: none; }
+    }
+    @media (max-width: 430px) {
+      .qaGrid--export { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .qaCard--export #qaCardBody .qaActTile {
+        min-height: 56px; padding: 5px; gap: 5px;
+      }
+      .qaCard--export #qaCardBody .qaActTile .roster-cta-icon {
+        width: 26px; height: 26px; border-radius: 8px;
+      }
+      .qaCard--export #qaCardBody .qaActTile .roster-cta-label { font-size: 10px; }
+    }
 
     /* Copy Shift + pinned actions */
     .qaFlow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -1564,46 +1787,91 @@
     .qaFooter .qaStatusMeta { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: #2B3350; }
     .qaFooter .qaStatusMeta strong, .qaFooter .qaStatusMeta span { font-size: 12px; color: #2B3350; }
 
-    /* site-visits.js injects its own !important rules on #siteVisitsHost —
-       these must out-specify that id rule without touching the JS. */
+    /* Footer visitor stats: same tile language as Actions, but smaller. */
     html body .footer.qaFooter #siteVisitsHost.siteVisitsHost {
       display: grid !important;
       grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
       align-items: stretch !important;
       gap: 8px !important;
       width: 100% !important;
-      max-width: 100% !important;
+      max-width: 430px !important;
+      margin: 12px auto 0 !important;
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif !important;
     }
     html body .footer.qaFooter #siteVisitsHost .svPart {
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: center !important;
-      gap: 2px !important;
-      white-space: nowrap !important;
-      border-radius: 16px !important;
-      border: 1px solid transparent !important;
-      background: #fff !important;
+      position: relative !important; overflow: hidden !important;
+      display: flex !important; flex-direction: row !important;
+      align-items: center !important; justify-content: flex-start !important;
+      gap: 7px !important; white-space: nowrap !important;
+      min-height: 54px !important; padding: 8px 10px !important;
+      border-radius: 14px !important; border: 0 !important;
+      color: var(--sv-ink, #0b2a6b) !important;
+      background: var(--sv-bg, #e2e8f0) !important;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, .12) !important;
+    }
+    html body .footer.qaFooter #siteVisitsHost .svPart::after {
+      content: "" !important; position: absolute !important;
+      inset-inline-start: -16% !important; bottom: -62% !important;
+      width: 132% !important; height: 96% !important;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0 !important;
+      background: rgba(255, 255, 255, .16) !important;
+      pointer-events: none !important;
+    }
+    html body .footer.qaFooter #siteVisitsHost .svPart > * {
+      position: relative !important; z-index: 1 !important;
+    }
+    html body .footer.qaFooter #siteVisitsHost .svIcon {
+      flex: none !important; width: 26px !important; height: 26px !important;
+      border-radius: 8px !important; display: grid !important; place-items: center !important;
+      background: rgba(255, 255, 255, .55) !important;
+      border: 1px solid rgba(255, 255, 255, .75) !important;
+      color: #1d4ed8 !important;
+    }
+    html body .footer.qaFooter #siteVisitsHost .svIcon svg {
+      width: 15px !important; height: 15px !important; display: block !important;
+    }
+    html body .footer.qaFooter #siteVisitsHost .svText {
+      display: flex !important; flex-direction: column !important;
+      gap: 0 !important; min-width: 0 !important;
     }
     html body .footer.qaFooter #siteVisitsHost .svLabel {
       font-size: 8.5px !important; font-weight: 700 !important; line-height: 1.1 !important;
-      letter-spacing: .04em !important; text-transform: uppercase !important;
+      letter-spacing: .02em !important; text-transform: none !important;
+      color: var(--sv-ink, #0b2a6b) !important; opacity: .85 !important;
+      overflow: hidden !important; text-overflow: ellipsis !important;
     }
     html body .footer.qaFooter #siteVisitsHost .svNum {
-      font-size: 16px !important; font-weight: 700 !important; line-height: 1.1 !important;
-      letter-spacing: -.02em !important;
+      font-size: 15px !important; font-weight: 800 !important; line-height: 1.1 !important;
+      letter-spacing: -.01em !important; color: var(--sv-ink, #0b2a6b) !important;
+      font-variant-numeric: tabular-nums !important;
     }
     html body .footer.qaFooter #siteVisitsHost .svDot { display: none !important; width: 0 !important; }
 
-    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(1) { background: #E4F6FE !important; border-color: #BFDCF0 !important; }
-    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(1) .svLabel,
-    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(1) .svNum { color: #0B4A6F !important; }
-    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(3) { background: #FFF1C9 !important; border-color: #F3D98A !important; }
-    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(3) .svLabel,
-    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(3) .svNum { color: #6B4300 !important; }
-    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(5) { background: #DDF7E8 !important; border-color: #A9E6C4 !important; }
-    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(5) .svLabel,
-    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(5) .svNum { color: #0F5A33 !important; }
+    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(1) {
+      --sv-bg: linear-gradient(135deg, #d7ebff 0%, #add3fb 55%, #7cb8f2 100%);
+      --sv-ink: #0b2a6b;
+    }
+    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(2) {
+      --sv-bg: linear-gradient(135deg, #8fc6fa 0%, #4f95e8 55%, #1f5fc0 100%);
+      --sv-ink: #ffffff;
+    }
+    html body .footer.qaFooter #siteVisitsHost .svPart:nth-child(3) {
+      --sv-bg: linear-gradient(135deg, #3f5f8f 0%, #223f6b 55%, #0b1c35 100%);
+      --sv-ink: #ffffff;
+    }
+    @media (max-width: 430px) {
+      html body .footer.qaFooter #siteVisitsHost { gap: 6px !important; max-width: 100% !important; }
+      html body .footer.qaFooter #siteVisitsHost .svPart {
+        min-height: 48px !important; padding: 6px 7px !important;
+        gap: 5px !important; border-radius: 12px !important;
+      }
+      html body .footer.qaFooter #siteVisitsHost .svIcon {
+        width: 22px !important; height: 22px !important; border-radius: 7px !important;
+      }
+      html body .footer.qaFooter #siteVisitsHost .svIcon svg { width: 13px !important; height: 13px !important; }
+      html body .footer.qaFooter #siteVisitsHost .svLabel { font-size: 7.5px !important; }
+      html body .footer.qaFooter #siteVisitsHost .svNum { font-size: 13px !important; }
+    }
 
     .qaFooter .bgTextureShuffleWrap { position: relative; gap: 10px !important; margin-top: 2px !important; }
     .qaFooter #bgScrollTopBtn,
@@ -1612,17 +1880,38 @@
       display: inline-flex !important; align-items: center !important; justify-content: center !important;
       flex: none !important; padding: 0 !important;
     }
-    .qaFooter #bgScrollTopBtn { background: #EFE5FF !important; border: 1px solid #D2BEF5 !important; }
-    .qaFooter #bgScrollTopBtn svg { width: 18px !important; height: 18px !important; stroke: #4A2299 !important; }
-    .qaFooter #bgRefreshBtn { background: #E4F6FE !important; border: 1px solid #BFDCF0 !important; }
-    .qaFooter #bgRefreshBtn svg { width: 18px !important; height: 18px !important; stroke: #0B4A6F !important; }
+    .qaFooter #bgScrollTopBtn {
+      background: linear-gradient(135deg, #d7ebff 0%, #add3fb 55%, #7cb8f2 100%) !important;
+      border: 0 !important; color: #0b2a6b !important;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, .12) !important;
+      transition: transform .15s ease, box-shadow .15s ease !important;
+    }
+    .qaFooter #bgScrollTopBtn svg { width: 18px !important; height: 18px !important; stroke: #1d4ed8 !important; }
+    .qaFooter #bgRefreshBtn {
+      background: linear-gradient(135deg, #8fc6fa 0%, #4f95e8 55%, #1f5fc0 100%) !important;
+      border: 0 !important; color: #fff !important;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, .14) !important;
+      transition: transform .15s ease, box-shadow .15s ease !important;
+    }
+    .qaFooter #bgRefreshBtn svg { width: 18px !important; height: 18px !important; stroke: #fff !important; }
     .qaFooter #bgTextureShuffleBtn {
       height: 40px !important; min-height: 40px !important; padding: 0 14px !important;
-      border-radius: 999px !important; background: #EFE5FF !important;
-      border: 1px solid #D2BEF5 !important; color: #4A2299 !important;
+      border-radius: 999px !important;
+      background: linear-gradient(135deg, #5f86c4 0%, #2f5aa0 55%, #16305c 100%) !important;
+      border: 0 !important; color: #fff !important;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, .16) !important;
       font-size: 11px !important; font-weight: 700 !important;
+      transition: transform .15s ease, box-shadow .15s ease !important;
     }
-    .qaFooter #bgTextureShuffleBtn svg { width: 16px !important; height: 16px !important; stroke: #4A2299 !important; }
+    .qaFooter #bgTextureShuffleBtn svg { width: 16px !important; height: 16px !important; stroke: #fff !important; }
+    @media (hover: hover) {
+      .qaFooter #bgScrollTopBtn:hover,
+      .qaFooter #bgRefreshBtn:hover,
+      .qaFooter #bgTextureShuffleBtn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 18px rgba(15, 23, 42, .20) !important;
+      }
+    }
     .qaFooter .deskLogHotspot { position: absolute !important; inset-inline-end: 0; bottom: 0; }
     .qaFooter :focus-visible { outline: 3px solid #0E9BD8; outline-offset: 2px; }
 
@@ -1860,6 +2149,10 @@
       <div class="chipVal"><span class="waveHand"><svg class="chip-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#db2777" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></span></div>
       <div class="chipLabel" id="welcomeName"></div>
     </a>
+    <button type="button" class="summaryChip statsChip" id="qaStatsBtn" title="Employees / Departments">
+      <div class="chipVal" id="qaStatsNum">85</div>
+      <div class="chipLabel" id="qaStatsWord" data-key="employees">Employees</div>
+    </button>
     <a href="https://khalidsaif912.github.io/roster-site/training/" id="trainingBtn" class="summaryChip trainingChip" title="Training" aria-label="Training" style="text-decoration:none;">
       <div class="chipVal"><svg class="chip-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
       <div class="chipLabel" data-key="trainingPage">TRG</div>
@@ -1868,6 +2161,10 @@
       <div class="chipVal"><svg class="chip-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/><path d="M8 14l-2 2 2 2"/><path d="M16 14l2 2-2 2"/></svg></div>
       <div class="chipLabel" data-key="diffPage">Diff</div>
     </a>
+    <button type="button" class="summaryChip blueChip" id="blueMonoChip" title="Blue theme" aria-pressed="false">
+      <div class="chipVal"><svg class="chip-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7s6.2 6.4 6.2 10.4a6.2 6.2 0 0 1-12.4 0c0-4 6.2-10.4 6.2-10.4z"/></svg></div>
+      <div class="chipLabel" data-key="blueTheme">Blue</div>
+    </button>
     <button type="button" class="summaryChip shareChip" id="summaryShareBtn" title="Share Site">
       <div class="chipVal"><svg class="chip-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51L8.59 10.49"/></svg></div>
       <div class="chipLabel" data-key="sharePage">Share</div>
@@ -1891,6 +2188,10 @@
     <a href="https://mystore-96d8e.web.app" id="storeChipBtn" class="summaryChip storeChip" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
       <div class="chipVal"><svg class="chip-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div>
       <div class="chipLabel" data-key="storePage">Store</div>
+    </a>
+    <a href="https://dgr-exp.netlify.app/" id="gamesChipBtn" class="summaryChip gamesChip" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+      <div class="chipVal"><svg class="chip-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="6"/><path d="M6 12h4M8 10v4"/><path d="M15 12h.01M18 10h.01"/></svg></div>
+      <div class="chipLabel" data-key="gamesPage">Games</div>
     </a>
     <button type="button" class="summaryChip addPageChip" id="addPageChip" title="Add a page">
       <div class="chipVal"><svg class="chip-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div>
@@ -2724,37 +3025,46 @@
     
 
   <!-- ════ ACTIONS ════ -->
-  <section class="qaCard collapsed" aria-labelledby="qaCardTitle">
+  <section class="qaCard collapsed qaCard--export" aria-labelledby="qaCardTitle">
     <div class="qaCardBar" aria-hidden="true"></div>
     <noscript><style>.qaCard.collapsed .qaCardBody{display:block}</style></noscript>
     <button type="button" class="qaCardHead" id="qaCardToggle" aria-expanded="false" aria-controls="qaCardBody">
-      <span class="qaCardIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg></span>
+      <span class="qaCardIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12 2c.62 4.94 4.44 8.76 9.38 9.38C16.44 12 12.62 15.82 12 20.76 11.38 15.82 7.56 12 2.62 11.38 7.56 10.76 11.38 6.94 12 2z"/></svg></span>
       <span class="qaCardTitle" id="qaCardTitle"><span class="qaEn">Actions</span><span class="qaAr" lang="ar">إجراءات</span></span>
-      <span class="qaCardTotal" aria-hidden="true"><span id="qaCardTotalNum">5</span><span class="qaCardTotalWord"><span class="qaEn">shortcuts</span><span class="qaAr" lang="ar">اختصارات</span></span></span>
+      <span class="qaCardTotal" aria-hidden="true"><span id="qaCardTotalNum">6</span><span class="qaCardTotalWord"><span class="qaEn">shortcuts</span><span class="qaAr" lang="ar">اختصارات</span></span></span>
       <span class="qaCardChev" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
     </button>
     <div class="qaCardBody" id="qaCardBody">
-      <div class="qaGrid">
-        <a class="roster-cta-btn roster-cta-btn--roster" id="ctaBtn" href="#">
+      <div class="qaGrid qaGrid--export">
+        <a class="roster-cta-btn qaActTile qaActTile--blue4" id="ctaBtn" href="#">
           <span class="roster-cta-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg></span>
           <span class="roster-cta-label">Full Roster</span>
+          <span class="qaArrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
         </a>
-        <div class="qaMini">
-          <button type="button" class="roster-cta-btn qaStatsBtn" id="qaStatsBtn" title="Employees / Departments">
-            <span class="roster-cta-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-            <span class="roster-cta-label">
-              <b class="qaStatsNum" id="qaStatsNum">85</b>
-              <small class="qaStatsWord" id="qaStatsWord" data-key="employees">Employees</small>
-            </span>
-          </button>
-          <button type="button" class="roster-cta-btn roster-cta-btn--apps moreAppsBtn" id="moreAppsBtn">
-            <span class="roster-cta-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg></span>
-            <span class="roster-cta-label">Apps</span>
-          </button>
-        </div>
-        <a class="roster-cta-btn roster-cta-btn--alumni" id="alumniBtn" href="alumni/">
+        <a class="roster-cta-btn qaActTile qaActTile--blue2" id="alumniBtn" href="alumni/">
           <span class="roster-cta-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
           <span class="roster-cta-label">Former Colleagues</span>
+          <span class="qaArrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+        </a>
+        <button type="button" class="roster-cta-btn qaActTile qaActTile--blue5" id="copyShiftBtn">
+          <span class="roster-cta-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span>
+          <span class="roster-cta-label" id="copyShiftLabel">Copy Shift</span>
+          <span class="qaArrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+        </button>
+        <a class="roster-cta-btn qaActTile qaActTile--blue1" href="https://khalidsaif912.github.io/new/docs/charge-screen/">
+          <span class="roster-cta-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="17" height="10" rx="2.5"/><path d="M22 10.5v3"/><path d="m11 9.5-2.2 3h3.1l-2.2 3"/></svg></span>
+          <span class="roster-cta-label"><span class="qaEn">Charge</span><span class="qaAr" lang="ar">الشحن</span></span>
+          <span class="qaArrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+        </a>
+        <a class="roster-cta-btn qaActTile qaActTile--blue3" href="https://khalidsaif912.github.io/new/docs/calculator/index.html">
+          <span class="roster-cta-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M8 6.5h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></svg></span>
+          <span class="roster-cta-label"><span class="qaEn">Quantities</span><span class="qaAr" lang="ar">الكميات</span></span>
+          <span class="qaArrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+        </a>
+        <a class="roster-cta-btn qaActTile qaActTile--blue6" href="https://khalidsaif912.github.io/new/docs/QuickList/index.html">
+          <span class="roster-cta-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></span>
+          <span class="roster-cta-label"><span class="qaEn">QuickList</span><span class="qaAr" lang="ar">قائمة سريعة</span></span>
+          <span class="qaArrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
         </a>
       </div>
       <div class="qaFlow" id="qaFlow">
@@ -2762,15 +3072,6 @@
           <span class="roster-cta-icon"><svg class="chip-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
           <span class="roster-cta-label"><span class="qaEn">Training</span><span class="qaAr" lang="ar">التدريب</span></span>
         </a>
-        <button type="button" class="roster-cta-btn roster-cta-btn--texture copyShiftBtn" id="copyShiftBtn">
-          <span class="roster-cta-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span>
-          <span class="roster-cta-label" id="copyShiftLabel">Copy Shift</span>
-        </button>
-      </div>
-      <div class="qaAddRow" id="qaAddRow">
-        <button type="button" class="qaAddSlot" data-qa-add="1"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="qaEn">Add Action</span><span class="qaAr" lang="ar">إضافة إجراء</span></button>
-        <button type="button" class="qaAddSlot" data-qa-add="1"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="qaEn">Add Action</span><span class="qaAr" lang="ar">إضافة إجراء</span></button>
-        <button type="button" class="qaAddSlot" data-qa-add="1"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="qaEn">Add Action</span><span class="qaAr" lang="ar">إضافة إجراء</span></button>
       </div>
     </div>
   </section>
@@ -2778,7 +3079,7 @@
   <!-- ════ FOOTER (status panel) ════ -->
   <div class="footer qaFooter">
     <div class="qaStatusMeta">
-      <div><strong>Last Updated:</strong> <span id="siteLastUpdated" data-site-last-updated="1">6 December 2026 / 20:43</span></div>
+      <div><strong>Last Updated:</strong> <span id="siteLastUpdated" data-site-last-updated="1">6 December 2026 / 23:27</span></div>
       <div><strong>Source:</strong> <span>Export New Roster DECEMBER  2026.xlsx</span></div>
     </div>
   </div>
@@ -3897,7 +4198,7 @@ var T = {
     flightDispatch:'Flight Dispatch', flta:'FLTA', unassigned:'Unassigned',
     security:'Security', absences:'Absences',
     morning2:'Morning', afternoon2:'Afternoon', night2:'Night', allShifts:'All Shifts', mySchedule:'Schedule', importRoster:'Import', trainingPage:'TRG', diffPage:'Diff', readSignPage:'Read&Sign', withMePage:'With me', leavesPage:'Leaves',
-    sharePage:'Share', acceptancePage:'Acceptance', readingPage:'Reading', labelsPage:'Labels', ideasPage:'Ideas', storePage:'Store', addPage:'Add',
+    sharePage:'Share', acceptancePage:'Acceptance', readingPage:'Reading', labelsPage:'Labels', ideasPage:'Ideas', storePage:'Store', gamesPage:'Games', blueTheme:'Blue', addPage:'Add',
     copyShift:'Copy Shift', copyTitle:'On-duty list', copyHint:'Copy or share a shift as WhatsApp text', copyDone:'Copied', copyEmpty:'No employees in this shift', copyFail:'Copy failed — long-press to copy', copyClose:'Close', copyAction:'Copy', shareAction:'Share', shareDone:'Shared',
   },
   ar: {
@@ -3913,7 +4214,7 @@ var T = {
     flightDispatch:'تجهيز الرحلات', flta:'FLTA', unassigned:'غير مُعيَّن',
     security:'الأمن', absences:'الغيابات',
     morning2:'صباح', afternoon2:'ظهر', night2:'ليل', allShifts:'الكل', mySchedule:'جدولي', importRoster:'الوارد', trainingPage:'تدريب', diffPage:'فروقات', readSignPage:'إقرار', withMePage:'معي', leavesPage:'الإجازات',
-    sharePage:'مشاركة', acceptancePage:'القبول', readingPage:'قراءة', labelsPage:'ملصقات', ideasPage:'أفكار', storePage:'متجر', addPage:'إضافة',
+    sharePage:'مشاركة', acceptancePage:'القبول', readingPage:'قراءة', labelsPage:'ملصقات', ideasPage:'أفكار', storePage:'متجر', gamesPage:'الألعاب', blueTheme:'أزرق', addPage:'إضافة',
     copyShift:'نسخ المناوبة', copyTitle:'قائمة المناوبين', copyHint:'انسخ أو شارك المناوبة كنص واتساب', copyDone:'تم نسخ', copyEmpty:'لا يوجد موظفون في هذه المناوبة', copyFail:'فشل النسخ — اضغط مطولاً للنسخ', copyClose:'إغلاق', copyAction:'نسخ', shareAction:'مشاركة', shareDone:'تمت المشاركة',
   }
 };
@@ -3989,6 +4290,8 @@ function applyLang(lang) {
     else if(k==='labelsPage') el.textContent=t.labelsPage;
     else if(k==='ideasPage') el.textContent=t.ideasPage;
     else if(k==='storePage') el.textContent=t.storePage;
+    else if(k==='gamesPage') el.textContent=t.gamesPage;
+    else if(k==='blueTheme') el.textContent=t.blueTheme;
     else if(k==='addPage') el.textContent=t.addPage;
   });
   updateQaStats();
@@ -4121,6 +4424,25 @@ setLocalCtaLinks();
 setSummaryChipHrefs();
 applyLang(LANG);
 startSummarySwitchLoop();
+
+(function bindBlueMonoChip() {
+  var chip = document.getElementById('blueMonoChip');
+  function sync() {
+    var on = document.documentElement.classList.contains('blueMono');
+    if (chip) {
+      chip.classList.toggle('is-on', on);
+      chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+  if (chip) {
+    chip.addEventListener('click', function () {
+      var on = document.documentElement.classList.toggle('blueMono');
+      try { localStorage.setItem('rosterBlueMono', on ? '1' : '0'); } catch (e) {}
+      sync();
+    });
+  }
+  sync();
+})();
 
 // ═══════════════════════════════════════════════════
 // Department layout: header only until tapped (collapsed by default)
@@ -5010,25 +5332,25 @@ function goToRosterDiff(event) {
   addScript(root + '/open-current-shift.js?v=20261112a');
   addScript(root + '/roster-icons.js?v=' + ver);
   addScript(root + '/site-last-updated.js?v=' + ver);
-  addScript(root + '/site-visits.js?v=20261031a');
+  addScript(root + '/site-visits.js?v=20261206b');
   addScript(root + '/emp-contact.js?v=20261017b');
   addScript(root + '/date-banner-i18n.js?v=20260902a');
   addScript(root + '/emp-id-gate.js?v=20260831lock');
   addScript(root + '/wc-final-celebrate.js?v=' + ver);
-  addScript(root + '/banner-store.js?v=20261031a');
-  addScript(root + '/banner-changer.js?v=20261031a');
-  addScript(root + '/announce-popup.js?v=20261031a');
+  addScript(root + '/banner-store.js?v=20261206b');
+  addScript(root + '/banner-changer.js?v=20261206b');
+  addScript(root + '/announce-popup.js?v=20261206b');
   function loadSecondary() {
     addScript(root + '/site-share.js?v=' + ver);
-    addScript(root + '/site-apps.js?v=20261206b');
-    addScript(root + '/quick-actions.js?v=20261206b');
+    addScript(root + '/site-apps.js?v=20261206c');
+    addScript(root + '/quick-actions.js?v=20261206c');
     addScript(root + '/shift-copy.js?v=' + ver);
     addScript(root + '/install-pwa.js?v=20260814pwa');
     addScript(root + '/bg-texture-shuffle.js?v=' + ver);
     addScript(root + '/alert-sound.js?v=20260814t');
     addScript(root + '/change-alert.js?v=20261020a');
     addScript(root + '/ideas-prompt.js?v=20261020h');
-    addScript(root + '/holiday-ticker.js?v=20261031a');
+    addScript(root + '/holiday-ticker.js?v=20261206b');
     addScript(root + '/feature-update-badge.js?v=20260814k');
     addScript(root + '/training-new-badge.js?v=20260819n');
     addScript(root + '/shift-swap.js?v=' + ver);

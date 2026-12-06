@@ -15,8 +15,10 @@ from roster_cta_snippets import (  # noqa: E402
     CHIP_ACCEPTANCE_HTML,
     CHIP_AFTERNOON_HTML,
     CHIP_ALL_HTML,
+    CHIP_BLUE_HTML,
     CHIP_DIFF_HTML,
     CHIP_FLIGHT_HTML,
+    CHIP_GAMES_HTML,
     CHIP_ICON_CSS,
     CHIP_IDEAS_HTML,
     CHIP_LABELS_HTML,
@@ -39,15 +41,16 @@ from roster_cta_snippets import (  # noqa: E402
     SHIFT_COPY_MODAL_HTML,
     SHIFT_COPY_CSS,
     QA_CARD_CSS,
-    QA_CARD_ICON_SVG,
     QA_CHEVRON_SVG,
+    QA_ARROW_SVG,
+    QA_SPARKLE_SVG,
+    QA_TILE_ICON_CHARGE,
+    QA_TILE_ICON_QUANTITIES,
+    QA_TILE_ICON_QUICKLIST,
     QA_FONT_LINKS,
     QA_ICON_ALUMNI,
-    QA_ICON_APPS,
     QA_ICON_COPY,
     QA_ICON_ROSTER,
-    QA_ICON_STATS,
-    QA_PLUS_SVG,
     MOBILE_BOTTOM_QUICK_HTML,
     MOBILE_BOTTOM_QUICK_CSS,
     IOS_PERF_VER,
@@ -1227,6 +1230,19 @@ SUMMARY_TRAIN_CSS = r"""
     a.summaryChip.ideasChip:hover { box-shadow:0 8px 20px rgba(217,119,6,.18); }
     a.summaryChip.storeChip .chipVal { color:#7c3aed; }
     a.summaryChip.storeChip:hover { box-shadow:0 8px 20px rgba(124,58,237,.18); }
+    a.summaryChip.gamesChip .chipVal { color:#16a34a; }
+    a.summaryChip.gamesChip:hover { box-shadow:0 8px 20px rgba(22,163,74,.18); }
+    button.summaryChip.statsChip {
+      order:-1; background:#E1F5FE; border-color:rgba(14,127,168,.32); min-width:72px;
+    }
+    button.summaryChip.statsChip .chipVal { color:#0B4A6F; font-size:20px; }
+    button.summaryChip.statsChip .chipLabel { color:#2D6987; }
+    button.summaryChip.statsChip:hover { box-shadow:0 8px 20px rgba(14,127,168,.18); }
+    button.summaryChip.statsChip.is-alt {
+      background:#DEF7EC; border-color:rgba(15,122,79,.32);
+    }
+    button.summaryChip.statsChip.is-alt .chipVal { color:#0B3B26; }
+    button.summaryChip.statsChip.is-alt .chipLabel { color:#17694A; }
     .summaryBar button.summaryChip.shareChip { background:#fff; }
     button.summaryChip.addPageChip {
       border:1.5px dashed rgba(71,85,105,.45);
@@ -1237,6 +1253,120 @@ SUMMARY_TRAIN_CSS = r"""
       transform:translateY(-3px);
       box-shadow:0 8px 20px rgba(15,23,42,.12);
       border-color:#475569;
+    }
+
+    /* ═══════ BLUE MONOCHROME THEME (rail toggle) ═══════ */
+    button.summaryChip.blueChip { background:#EAF3FF; border-color:rgba(29,78,216,.28); }
+    button.summaryChip.blueChip .chipLabel { color:#1d4ed8; }
+    button.summaryChip.blueChip:hover { box-shadow:0 8px 20px rgba(29,78,216,.18); }
+    button.summaryChip.blueChip.is-on {
+      background:#1d4ed8; border-color:#1d4ed8;
+      box-shadow:0 8px 20px rgba(29,78,216,.28);
+    }
+    button.summaryChip.blueChip.is-on .chipLabel { color:#fff; }
+    button.summaryChip.blueChip.is-on .chipVal svg { stroke:#fff !important; }
+
+    html.blueMono .summaryChip .chipVal svg,
+    html.blueMono .summaryChip .chipVal img {
+      filter: grayscale(1) sepia(1) hue-rotate(190deg) saturate(4) brightness(.92);
+    }
+    html.blueMono a.summaryChip .chipLabel,
+    html.blueMono button.summaryChip .chipLabel { color:#1d4ed8; }
+    html.blueMono button.summaryChip.blueChip.is-on .chipLabel { color:#fff; }
+    html.blueMono button.summaryChip.blueChip.is-on .chipVal svg { filter:none; stroke:#fff !important; }
+
+    html.blueMono .deptCard {
+      background:#F5F9FF !important;
+      border:1px solid #C9DFF8 !important;
+      box-shadow:0 8px 22px rgba(29,78,216,.10) !important;
+    }
+    html.blueMono .deptCard > div:first-child {
+      background:linear-gradient(to right,#BFDBFE,#1D4ED8) !important;
+    }
+    html.blueMono .deptHead { border-bottom-color:#C9DFF8 !important; background:#F8FBFF !important; }
+    html.blueMono .deptIcon { background:#DBEAFE !important; color:#1D4ED8 !important; }
+    html.blueMono .deptTitle { color:#0B2A6B !important; }
+    html.blueMono .deptBadge {
+      background:#DBEAFE !important; color:#1D4ED8 !important;
+      border-color:#93C5FD !important;
+    }
+    html.blueMono .deptBadge span { color:#1D4ED8 !important; }
+    html.blueMono .shiftCard { background:#F8FBFF !important; border-color:#C9DFF8 !important; }
+    html.blueMono .shiftSummary {
+      position: relative;
+      background: var(--sh-bg, linear-gradient(135deg,#EAF4FF,#CFE6FF)) !important;
+      border-bottom-color: rgba(255,255,255,.28) !important;
+    }
+    html.blueMono .shiftSummary::before {
+      content: ""; position: absolute; inset-inline-start: -12%; bottom: -70%;
+      width: 124%; height: 120%;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      background: rgba(255,255,255,.16); pointer-events: none;
+    }
+    html.blueMono .shiftSummary > * { position: relative; z-index: 1; }
+    html.blueMono .shiftSummary::after {
+      position: relative; z-index: 2;
+      color: var(--sh-chev, #1D4ED8) !important;
+    }
+    html.blueMono .shiftLabel { color: var(--sh-ink, #0B2A6B) !important; }
+    html.blueMono .shiftCount {
+      background: rgba(255,255,255,.62) !important;
+      color: #0B2A6B !important;
+    }
+    html.blueMono .shiftIcon {
+      width: 32px; height: 32px; border-radius: 10px;
+      display: grid; place-items: center;
+      background: rgba(255,255,255,.42);
+      filter: grayscale(1) sepia(1) hue-rotate(190deg) saturate(3);
+    }
+    /* Each shift gets its own blue tone (like the Action tiles). */
+    html.blueMono .shiftCard[data-shift="Morning"] .shiftSummary {
+      --sh-bg: linear-gradient(135deg,#EAF4FF 0%,#BFDFFF 55%,#8CC4FA 100%);
+      --sh-ink: #0B2A6B; --sh-chev: #1D4ED8;
+    }
+    html.blueMono .shiftCard[data-shift="Afternoon"] .shiftSummary {
+      --sh-bg: linear-gradient(135deg,#CDE7FF 0%,#8CC4FA 55%,#4A90E2 100%);
+      --sh-ink: #08245C; --sh-chev: #0B3A8F;
+    }
+    html.blueMono .shiftCard[data-shift="Night"] .shiftSummary {
+      --sh-bg: linear-gradient(135deg,#3F5F8F 0%,#223F6B 55%,#0B1C35 100%);
+      --sh-ink: #FFFFFF; --sh-chev: #FFFFFF;
+    }
+    html.blueMono .shiftCard[data-shift="Standby"] .shiftSummary {
+      --sh-bg: linear-gradient(135deg,#DCEBFF 0%,#A9CDF5 55%,#6E9FDB 100%);
+      --sh-ink: #0B2A6B; --sh-chev: #1D4ED8;
+    }
+    html.blueMono .shiftCard[data-shift="Off Day"] .shiftSummary {
+      --sh-bg: linear-gradient(135deg,#5F86C4 0%,#35588F 55%,#17325C 100%);
+      --sh-ink: #FFFFFF; --sh-chev: #FFFFFF;
+    }
+    html.blueMono .shiftCard[data-shift="Annual Leave"] .shiftSummary {
+      --sh-bg: linear-gradient(135deg,#B7D9FF 0%,#6FA9EE 55%,#2F6FC9 100%);
+      --sh-ink: #08245C; --sh-chev: #0B3A8F;
+    }
+    html.blueMono .shiftCard[data-shift="Sick Leave"] .shiftSummary {
+      --sh-bg: linear-gradient(135deg,#4F7BB8 0%,#29558F 55%,#102A4D 100%);
+      --sh-ink: #FFFFFF; --sh-chev: #FFFFFF;
+    }
+    html.blueMono .shiftCard[data-shift="Training"] .shiftSummary {
+      --sh-bg: linear-gradient(135deg,#E2F0FF 0%,#B7D6FA 55%,#7FAEE6 100%);
+      --sh-ink: #0B2A6B; --sh-chev: #1D4ED8;
+    }
+    html.blueMono .shiftCard[data-shift="Other"] .shiftSummary {
+      --sh-bg: linear-gradient(135deg,#8AA9CF 0%,#5B7EA8 55%,#2C466B 100%);
+      --sh-ink: #FFFFFF; --sh-chev: #FFFFFF;
+    }
+    html.blueMono .shiftBody { background:#fff !important; }
+    html.blueMono .empRow { border-top-color:#E3EEFB !important; }
+    html.blueMono .empRow.alt { background:#F5F9FF !important; }
+    html.blueMono .empStatus { color:#1D4ED8 !important; }
+    html.blueMono .deptHead::after { color:#93B7E8 !important; }
+    html.blueMono button.summaryChip.shiftFilterBtn.active {
+      background:#1D4ED8 !important; border-color:#1D4ED8 !important;
+    }
+    html.blueMono button.summaryChip.shiftFilterBtn.active .chipLabel { color:#fff !important; }
+    html.blueMono button.summaryChip.shiftFilterBtn.active .chipVal svg {
+      stroke:#fff !important; filter:none;
     }
 
     /* ═══════ ADD PAGE SHEET ═══════ */
@@ -1707,6 +1837,7 @@ def page_shell_html(date_label: str, iso_date: str, employees_total: int, depart
   <meta name="x-apple-disable-message-reformatting">
   <script defer src="{pages_base}/ios-tap-fix.js?v={IOS_PERF_VER}"></script>
   <title>Duty Roster</title>
+  <script>try{{if(localStorage.getItem('rosterBlueMono')==='1')document.documentElement.classList.add('blueMono');}}catch(e){{}}</script>
 {DATE_FONT_LINKS}
 {QA_FONT_LINKS}
   <style>
@@ -2504,6 +2635,10 @@ def page_shell_html(date_label: str, iso_date: str, employees_total: int, depart
       {CHIP_WAVE_HTML}
       <div class="chipLabel" id="welcomeName"></div>
     </a>
+    <button type="button" class="summaryChip statsChip" id="qaStatsBtn" title="Employees / Departments">
+      <div class="chipVal" id="qaStatsNum">{employees_total}</div>
+      <div class="chipLabel" id="qaStatsWord" data-key="employees">Employees</div>
+    </button>
     <a href="{pages_base}/training/" id="trainingBtn" class="summaryChip trainingChip" title="Training" aria-label="Training" style="text-decoration:none;">
       {CHIP_TRAINING_HTML}
       <div class="chipLabel" data-key="trainingPage">TRG</div>
@@ -2512,6 +2647,10 @@ def page_shell_html(date_label: str, iso_date: str, employees_total: int, depart
       {CHIP_DIFF_HTML}
       <div class="chipLabel" data-key="diffPage">Diff</div>
     </a>
+    <button type="button" class="summaryChip blueChip" id="blueMonoChip" title="Blue theme" aria-pressed="false">
+      {CHIP_BLUE_HTML}
+      <div class="chipLabel" data-key="blueTheme">Blue</div>
+    </button>
     <button type="button" class="summaryChip shareChip" id="summaryShareBtn" title="Share Site">
       {CHIP_SHARE_HTML}
       <div class="chipLabel" data-key="sharePage">Share</div>
@@ -2535,6 +2674,10 @@ def page_shell_html(date_label: str, iso_date: str, employees_total: int, depart
     <a href="https://mystore-96d8e.web.app" id="storeChipBtn" class="summaryChip storeChip" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
       {CHIP_STORE_HTML}
       <div class="chipLabel" data-key="storePage">Store</div>
+    </a>
+    <a href="https://dgr-exp.netlify.app/" id="gamesChipBtn" class="summaryChip gamesChip" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+      {CHIP_GAMES_HTML}
+      <div class="chipLabel" data-key="gamesPage">Games</div>
     </a>
     <button type="button" class="summaryChip addPageChip" id="addPageChip" title="Add a page">
       {CHIP_PLUS_HTML}
@@ -2569,50 +2712,50 @@ def page_shell_html(date_label: str, iso_date: str, employees_total: int, depart
   {dept_cards_html}
 
   <!-- ════ ACTIONS ════ -->
-  <section class="qaCard collapsed" aria-labelledby="qaCardTitle">
+  <section class="qaCard collapsed qaCard--export" aria-labelledby="qaCardTitle">
     <div class="qaCardBar" aria-hidden="true"></div>
     <noscript><style>.qaCard.collapsed .qaCardBody{{display:block}}</style></noscript>
     <button type="button" class="qaCardHead" id="qaCardToggle" aria-expanded="false" aria-controls="qaCardBody">
-      <span class="qaCardIcon" aria-hidden="true">{QA_CARD_ICON_SVG}</span>
+      <span class="qaCardIcon" aria-hidden="true">{QA_SPARKLE_SVG}</span>
       <span class="qaCardTitle" id="qaCardTitle"><span class="qaEn">Actions</span><span class="qaAr" lang="ar">إجراءات</span></span>
-      <span class="qaCardTotal" aria-hidden="true"><span id="qaCardTotalNum">5</span><span class="qaCardTotalWord"><span class="qaEn">shortcuts</span><span class="qaAr" lang="ar">اختصارات</span></span></span>
+      <span class="qaCardTotal" aria-hidden="true"><span id="qaCardTotalNum">6</span><span class="qaCardTotalWord"><span class="qaEn">shortcuts</span><span class="qaAr" lang="ar">اختصارات</span></span></span>
       <span class="qaCardChev" aria-hidden="true">{QA_CHEVRON_SVG}</span>
     </button>
     <div class="qaCardBody" id="qaCardBody">
-      <div class="qaGrid">
-        <a class="roster-cta-btn roster-cta-btn--roster" id="ctaBtn" href="#">
+      <div class="qaGrid qaGrid--export">
+        <a class="roster-cta-btn qaActTile qaActTile--blue4" id="ctaBtn" href="#">
           <span class="roster-cta-icon">{QA_ICON_ROSTER}</span>
           <span class="roster-cta-label">Full Roster</span>
+          <span class="qaArrow" aria-hidden="true">{QA_ARROW_SVG}</span>
         </a>
-        <div class="qaMini">
-          <button type="button" class="roster-cta-btn qaStatsBtn" id="qaStatsBtn" title="Employees / Departments">
-            <span class="roster-cta-icon">{QA_ICON_STATS}</span>
-            <span class="roster-cta-label">
-              <b class="qaStatsNum" id="qaStatsNum">{employees_total}</b>
-              <small class="qaStatsWord" id="qaStatsWord" data-key="employees">Employees</small>
-            </span>
-          </button>
-          <button type="button" class="roster-cta-btn roster-cta-btn--apps moreAppsBtn" id="moreAppsBtn">
-            <span class="roster-cta-icon">{QA_ICON_APPS}</span>
-            <span class="roster-cta-label">Apps</span>
-          </button>
-        </div>
-        <a class="roster-cta-btn roster-cta-btn--alumni" id="alumniBtn" href="alumni/">
+        <a class="roster-cta-btn qaActTile qaActTile--blue2" id="alumniBtn" href="alumni/">
           <span class="roster-cta-icon">{QA_ICON_ALUMNI}</span>
           <span class="roster-cta-label">Former Colleagues</span>
+          <span class="qaArrow" aria-hidden="true">{QA_ARROW_SVG}</span>
+        </a>
+        <button type="button" class="roster-cta-btn qaActTile qaActTile--blue5" id="copyShiftBtn">
+          <span class="roster-cta-icon">{QA_ICON_COPY}</span>
+          <span class="roster-cta-label" id="copyShiftLabel">Copy Shift</span>
+          <span class="qaArrow" aria-hidden="true">{QA_ARROW_SVG}</span>
+        </button>
+        <a class="roster-cta-btn qaActTile qaActTile--blue1" href="https://khalidsaif912.github.io/new/docs/charge-screen/">
+          <span class="roster-cta-icon">{QA_TILE_ICON_CHARGE}</span>
+          <span class="roster-cta-label"><span class="qaEn">Charge</span><span class="qaAr" lang="ar">الشحن</span></span>
+          <span class="qaArrow" aria-hidden="true">{QA_ARROW_SVG}</span>
+        </a>
+        <a class="roster-cta-btn qaActTile qaActTile--blue3" href="https://khalidsaif912.github.io/new/docs/calculator/index.html">
+          <span class="roster-cta-icon">{QA_TILE_ICON_QUANTITIES}</span>
+          <span class="roster-cta-label"><span class="qaEn">Quantities</span><span class="qaAr" lang="ar">الكميات</span></span>
+          <span class="qaArrow" aria-hidden="true">{QA_ARROW_SVG}</span>
+        </a>
+        <a class="roster-cta-btn qaActTile qaActTile--blue6" href="https://khalidsaif912.github.io/new/docs/QuickList/index.html">
+          <span class="roster-cta-icon">{QA_TILE_ICON_QUICKLIST}</span>
+          <span class="roster-cta-label"><span class="qaEn">QuickList</span><span class="qaAr" lang="ar">قائمة سريعة</span></span>
+          <span class="qaArrow" aria-hidden="true">{QA_ARROW_SVG}</span>
         </a>
       </div>
       <div class="qaFlow" id="qaFlow">
         {MOBILE_BOTTOM_QUICK_HTML}
-        <button type="button" class="roster-cta-btn roster-cta-btn--texture copyShiftBtn" id="copyShiftBtn">
-          <span class="roster-cta-icon">{QA_ICON_COPY}</span>
-          <span class="roster-cta-label" id="copyShiftLabel">Copy Shift</span>
-        </button>
-      </div>
-      <div class="qaAddRow" id="qaAddRow">
-        <button type="button" class="qaAddSlot" data-qa-add="1">{QA_PLUS_SVG}<span class="qaEn">Add Action</span><span class="qaAr" lang="ar">إضافة إجراء</span></button>
-        <button type="button" class="qaAddSlot" data-qa-add="1">{QA_PLUS_SVG}<span class="qaEn">Add Action</span><span class="qaAr" lang="ar">إضافة إجراء</span></button>
-        <button type="button" class="qaAddSlot" data-qa-add="1">{QA_PLUS_SVG}<span class="qaEn">Add Action</span><span class="qaAr" lang="ar">إضافة إجراء</span></button>
       </div>
     </div>
   </section>
@@ -3564,7 +3707,7 @@ var T = {{
     flightDispatch:'Flight Dispatch', flta:'FLTA', unassigned:'Unassigned',
     security:'Security', absences:'Absences',
     morning2:'Morning', afternoon2:'Afternoon', night2:'Night', allShifts:'All Shifts', mySchedule:'Schedule', importRoster:'Import', trainingPage:'TRG', diffPage:'Diff', readSignPage:'Read&Sign', withMePage:'With me', leavesPage:'Leaves',
-    sharePage:'Share', acceptancePage:'Acceptance', readingPage:'Reading', labelsPage:'Labels', ideasPage:'Ideas', storePage:'Store', addPage:'Add',
+    sharePage:'Share', acceptancePage:'Acceptance', readingPage:'Reading', labelsPage:'Labels', ideasPage:'Ideas', storePage:'Store', gamesPage:'Games', blueTheme:'Blue', addPage:'Add',
     copyShift:'Copy Shift', copyTitle:'On-duty list', copyHint:'Copy or share a shift as WhatsApp text', copyDone:'Copied', copyEmpty:'No employees in this shift', copyFail:'Copy failed — long-press to copy', copyClose:'Close', copyAction:'Copy', shareAction:'Share', shareDone:'Shared',
   }},
   ar: {{
@@ -3580,7 +3723,7 @@ var T = {{
     flightDispatch:'تجهيز الرحلات', flta:'FLTA', unassigned:'غير مُعيَّن',
     security:'الأمن', absences:'الغيابات',
     morning2:'صباح', afternoon2:'ظهر', night2:'ليل', allShifts:'الكل', mySchedule:'جدولي', importRoster:'الوارد', trainingPage:'تدريب', diffPage:'فروقات', readSignPage:'إقرار', withMePage:'معي', leavesPage:'الإجازات',
-    sharePage:'مشاركة', acceptancePage:'القبول', readingPage:'قراءة', labelsPage:'ملصقات', ideasPage:'أفكار', storePage:'متجر', addPage:'إضافة',
+    sharePage:'مشاركة', acceptancePage:'القبول', readingPage:'قراءة', labelsPage:'ملصقات', ideasPage:'أفكار', storePage:'متجر', gamesPage:'الألعاب', blueTheme:'أزرق', addPage:'إضافة',
     copyShift:'نسخ المناوبة', copyTitle:'قائمة المناوبين', copyHint:'انسخ أو شارك المناوبة كنص واتساب', copyDone:'تم نسخ', copyEmpty:'لا يوجد موظفون في هذه المناوبة', copyFail:'فشل النسخ — اضغط مطولاً للنسخ', copyClose:'إغلاق', copyAction:'نسخ', shareAction:'مشاركة', shareDone:'تمت المشاركة',
   }}
 }};
@@ -3654,6 +3797,8 @@ function applyLang(lang) {{
     else if(k==='labelsPage') el.textContent=t.labelsPage;
     else if(k==='ideasPage') el.textContent=t.ideasPage;
     else if(k==='storePage') el.textContent=t.storePage;
+    else if(k==='gamesPage') el.textContent=t.gamesPage;
+    else if(k==='blueTheme') el.textContent=t.blueTheme;
     else if(k==='addPage') el.textContent=t.addPage;
   }});
   updateQaStats();
@@ -3786,6 +3931,25 @@ setLocalCtaLinks();
 setSummaryChipHrefs();
 applyLang(LANG);
 startSummarySwitchLoop();
+
+(function bindBlueMonoChip() {{
+  var chip = document.getElementById('blueMonoChip');
+  function sync() {{
+    var on = document.documentElement.classList.contains('blueMono');
+    if (chip) {{
+      chip.classList.toggle('is-on', on);
+      chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }}
+  }}
+  if (chip) {{
+    chip.addEventListener('click', function () {{
+      var on = document.documentElement.classList.toggle('blueMono');
+      try {{ localStorage.setItem('rosterBlueMono', on ? '1' : '0'); }} catch (e) {{}}
+      sync();
+    }});
+  }}
+  sync();
+}})();
 
 // ═══════════════════════════════════════════════════
 // Department layout: header only until tapped (collapsed by default)
