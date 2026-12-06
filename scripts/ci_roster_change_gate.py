@@ -36,6 +36,7 @@ from roster_app.cache_io import (  # noqa: E402
     download_excel_with_meta,
     looks_like_roster_month_filename,
     month_key_from_filename,
+    publish_month_keys,
     workbook_content_fingerprint,
 )
 
@@ -102,6 +103,24 @@ def _cached_xlsx_hash(rosters_kind: str, month_key: str) -> str:
     if not p.is_file():
         return ""
     return _sha256_bytes(p.read_bytes())
+
+
+def _local_import_hash(month_key: str) -> str:
+    """Hash of the committed import workbook for this month, if present.
+
+    The Export pages copy the Import roster's Flight Dispatch section, so a
+    change to the import workbook must also refresh the Export pages even when
+    the export workbook itself is unchanged.
+    """
+    p = ROOT / "import-rosters" / f"{month_key}.xlsx"
+    if not p.is_file():
+        return ""
+    return _sha256_bytes(p.read_bytes())
+
+
+def _stored_import_hash(month_key: str) -> str:
+    """Import fingerprint recorded by the last Export generation for this month."""
+    return _read_text(_versions_dir("export", month_key) / "last_import_used.txt")
 
 
 def _write_github_output(pairs: dict[str, str]) -> None:
@@ -196,25 +215,43 @@ def gate_export() -> int:
     else:
         print("Skipping Excel hash check (missing URL or month)")
 
-    forced = is_forced_event()
+    # Flight Dispatch is copied from import-rosters/<month>.xlsx into the Export
+    # pages. The Export workbook can be unchanged while the Import workbook is
+    # updated later, so compare what the last Export build actually used for
+    # every month in this run's publish window.
     now = datetime.now(MUSCAT)
-    should_process = name_changed or content_changed or forced
-    should_send_email = name_changed or content_changed or _email_window(now)
+    import_dep_changed = False
+    if month_key:
+        for dep_key in publish_month_keys(now.year, now.month, month_key):
+            import_hash = _local_import_hash(dep_key)
+            if import_hash and _stored_import_hash(dep_key) != import_hash:
+                import_dep_changed = True
+                print(f"Import roster changed for {dep_key} (Flight Dispatch source); Export pages need a refresh")
+
+    forced = is_forced_event()
+    export_changed = name_changed or content_changed
+    should_process = export_changed or import_dep_changed or forced
+    should_send_email = export_changed or _email_window(now)
+    # An import-only refresh must not send another roster email.
+    import_only = import_dep_changed and not export_changed
 
     print(f"Current file: {current_name}")
     print(f"Previous file: {old_name}")
     print(f"Month key: {month_key or 'unknown'}")
     print(f"Name changed: {name_changed}")
     print(f"Content changed: {content_changed}")
+    print(f"Import dependency changed: {import_dep_changed}")
     print(f"Forced event: {forced} ({os.getenv('GITHUB_EVENT_NAME') or 'none'})")
     print(f"Should process: {should_process}")
     print(f"Should send email: {should_send_email}")
 
     _write_github_output(
         {
-            "changed": str(name_changed or content_changed).lower(),
+            "changed": str(export_changed).lower(),
             "name_changed": str(name_changed).lower(),
             "content_changed": str(content_changed).lower(),
+            "import_dep_changed": str(import_dep_changed).lower(),
+            "import_only": str(import_only).lower(),
             "should_process": str(should_process).lower(),
             "should_send_email": str(should_send_email).lower(),
             "is_scheduled_email": str(_email_window(now)).lower(),

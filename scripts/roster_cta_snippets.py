@@ -210,6 +210,46 @@ SVG_CHIP_WITH_ME = _chip_svg(
     '<path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
     stroke="#4f46e5",
 )
+# ── Extra homepage summary chips (share + quick pages + add) ──
+SVG_CHIP_SHARE = _chip_svg(
+    '<circle cx="18" cy="5" r="3"/>'
+    '<circle cx="6" cy="12" r="3"/>'
+    '<circle cx="18" cy="19" r="3"/>'
+    '<path d="M8.59 13.51l6.83 3.98M15.41 6.51L8.59 10.49"/>',
+    stroke="#2563eb",
+)
+SVG_CHIP_ACCEPTANCE = _chip_svg(
+    '<path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/>'
+    '<path d="M14 2v5h5"/>'
+    '<path d="M9 14l2 2 4-4"/>',
+    stroke="#15803d",
+)
+SVG_CHIP_READING = _chip_svg(
+    '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/>'
+    '<path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+    stroke="#0f766e",
+)
+SVG_CHIP_LABELS = _chip_svg(
+    '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>'
+    '<circle cx="7" cy="7" r="1.5"/>',
+    stroke="#1d4ed8",
+)
+SVG_CHIP_IDEAS = _chip_svg(
+    '<path d="M9 18h6"/>'
+    '<path d="M10 22h4"/>'
+    '<path d="M12 2a7 7 0 0 0-4 12.74c.6.45 1 1.16 1 1.91V17h6v-.35c0-.75.4-1.46 1-1.91A7 7 0 0 0 12 2z"/>',
+    stroke="#d97706",
+)
+SVG_CHIP_STORE = _chip_svg(
+    '<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>'
+    '<path d="M3 6h18"/>'
+    '<path d="M16 10a4 4 0 0 1-8 0"/>',
+    stroke="#7c3aed",
+)
+SVG_CHIP_PLUS = _chip_svg(
+    '<path d="M12 5v14M5 12h14"/>',
+    stroke="#475569",
+)
 
 CHIP_SCHEDULE_HTML = _chip_val(SVG_CHIP_SCHEDULE)
 CHIP_FLIGHT_HTML = _chip_val(SVG_CHIP_FLIGHT)
@@ -223,6 +263,13 @@ CHIP_NIGHT_HTML = _chip_val(SVG_CHIP_MOON)
 CHIP_ALL_HTML = _chip_val(SVG_CHIP_CLIPBOARD)
 CHIP_READ_SIGN_HTML = _chip_val(SVG_CHIP_READ_SIGN)
 CHIP_WITH_ME_HTML = _chip_val(SVG_CHIP_WITH_ME)
+CHIP_SHARE_HTML = _chip_val(SVG_CHIP_SHARE)
+CHIP_ACCEPTANCE_HTML = _chip_val(SVG_CHIP_ACCEPTANCE)
+CHIP_READING_HTML = _chip_val(SVG_CHIP_READING)
+CHIP_LABELS_HTML = _chip_val(SVG_CHIP_LABELS)
+CHIP_IDEAS_HTML = _chip_val(SVG_CHIP_IDEAS)
+CHIP_STORE_HTML = _chip_val(SVG_CHIP_STORE)
+CHIP_PLUS_HTML = _chip_val(SVG_CHIP_PLUS)
 
 SVG_CHIP_LEAVES = _chip_svg(
     '<rect x="3" y="5" width="18" height="16" rx="2.5"/>'

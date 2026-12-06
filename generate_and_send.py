@@ -12,14 +12,21 @@ _SCRIPTS_DIR = Path(__file__).resolve().parent / "scripts"
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 from roster_cta_snippets import (  # noqa: E402
+    CHIP_ACCEPTANCE_HTML,
     CHIP_AFTERNOON_HTML,
     CHIP_ALL_HTML,
     CHIP_DIFF_HTML,
     CHIP_FLIGHT_HTML,
     CHIP_ICON_CSS,
+    CHIP_IDEAS_HTML,
+    CHIP_LABELS_HTML,
     CHIP_LEAVES_HTML,
     CHIP_MORNING_HTML,
     CHIP_NIGHT_HTML,
+    CHIP_PLUS_HTML,
+    CHIP_READING_HTML,
+    CHIP_SHARE_HTML,
+    CHIP_STORE_HTML,
     CHIP_WITH_ME_HTML,
     CHIP_SCHEDULE_HTML,
     CHIP_TRAINING_HTML,
@@ -458,8 +465,21 @@ def buckets_employee_count(buckets: dict) -> int:
 # Import roster's Flight Dispatch section, kept right under "Export Operators".
 FLIGHT_DISPATCH_DEPT_NAME = "Flight Dispatch"
 FLIGHT_DISPATCH_COLOR = DEPT_COLORS[5]
+FLIGHT_DISPATCH_CARD_MARKER = f'<div class="deptTitle">{FLIGHT_DISPATCH_DEPT_NAME}</div>'
 
 _IMPORT_MONTH_CACHE: dict = {}
+_IMPORT_MONTH_ERRORS: dict = {}
+# Dates whose previous page had Flight Dispatch but this run could not rebuild
+# it. They are collected here and turned into a hard build failure at the end
+# instead of being published without the card.
+_FD_MISSING_FROM_PAGES: list = []
+# Escape hatch for a deliberate removal of Flight Dispatch from the Import
+# workbook (rare): set ROSTER_ALLOW_FD_REMOVAL=1 for that one run.
+FD_REMOVAL_ALLOW_ENV = "ROSTER_ALLOW_FD_REMOVAL"
+
+
+def flight_dispatch_removal_allowed() -> bool:
+    return os.environ.get(FD_REMOVAL_ALLOW_ENV, "").strip() == "1"
 
 
 def _import_month_parsed(month_key: str):
@@ -476,12 +496,110 @@ def _import_month_parsed(month_key: str):
             y, m = int(month_key[:4]), int(month_key[5:7])
             sheet = find_sheet_for_date(str(path), datetime(y, m, 1).date())
             parsed = parse_month_sheet(str(path), sheet)
+            _IMPORT_MONTH_ERRORS.pop(month_key, None)
         except Exception as exc:
+            _IMPORT_MONTH_ERRORS[month_key] = f"{type(exc).__name__}: {exc}"
             print(f"⚠️ Flight Dispatch: cannot read {path.name}: {exc}")
     else:
         print(f"ℹ️ Flight Dispatch: import-rosters/{path.name} missing; section skipped.")
     _IMPORT_MONTH_CACHE[month_key] = parsed
     return parsed
+
+
+def import_has_flight_dispatch(month_key: str) -> bool:
+    """True when the Import workbook actually lists Flight Dispatch staff."""
+    parsed = _import_month_parsed(month_key)
+    if not parsed:
+        return False
+    for emp in parsed.get("employees") or []:
+        if (emp.get("dept_name") or "") != FLIGHT_DISPATCH_DEPT_NAME:
+            continue
+        shifts = emp.get("shifts") or {}
+        if any(str(v).strip() for v in shifts.values()):
+            return True
+    return False
+
+
+def verify_flight_dispatch_pages(month_keys, root_dir=None) -> None:
+    """Fail the build if Export pages would silently lose Flight Dispatch.
+
+    Flight Dispatch is copied from import-rosters/<month>.xlsx, not from the
+    Export workbook. A missing/unreadable Import file, a changed hook or a
+    workbook without the sheet used to publish dates without the card and
+    nothing failed. This guard makes that a hard error so the previous pages
+    stay live until the cause is fixed.
+    """
+    root = Path(root_dir) if root_dir else Path(__file__).resolve().parent
+    problems = list(_FD_MISSING_FROM_PAGES)
+    docs_root = root / "docs" / "date"
+
+    for key in month_keys:
+        import_path = root / "import-rosters" / f"{key}.xlsx"
+        marker_path = root / "rosters" / ".versions" / key / "last_import_used.txt"
+
+        if not import_path.is_file():
+            if marker_path.is_file():
+                problems.append(
+                    f"{key}: import-rosters/{key}.xlsx is missing, but the last Export "
+                    "build used it as the Flight Dispatch source."
+                )
+            continue
+
+        parsed = _import_month_parsed(key)
+        if parsed is None:
+            problems.append(
+                f"{key}: import-rosters/{key}.xlsx exists but could not be parsed for "
+                f"Flight Dispatch ({_IMPORT_MONTH_ERRORS.get(key, 'unknown error')})."
+            )
+            continue
+
+        if not import_has_flight_dispatch(key):
+            continue
+
+        y, m = int(key[:4]), int(key[5:7])
+        for date_dir in sorted(p for p in docs_root.glob(f"{key}-*") if p.is_dir()):
+            page = date_dir / "index.html"
+            if not page.is_file():
+                continue
+            try:
+                day = int(date_dir.name.rsplit("-", 1)[1])
+                expected = flight_dispatch_buckets(datetime(y, m, day, tzinfo=TZ))
+            except Exception:
+                continue
+            if buckets_employee_count(expected) == 0:
+                continue
+            try:
+                page_html = page.read_text(encoding="utf-8")
+            except OSError as exc:
+                problems.append(f"{date_dir.name}: cannot read generated page: {exc}")
+                continue
+            if FLIGHT_DISPATCH_CARD_MARKER not in page_html:
+                problems.append(
+                    f"{date_dir.name}: Flight Dispatch has "
+                    f"{buckets_employee_count(expected)} staff but the page has no "
+                    "Flight Dispatch card."
+                )
+
+    if problems:
+        if flight_dispatch_removal_allowed():
+            print(
+                f"⚠️ Flight Dispatch guard bypassed via {FD_REMOVAL_ALLOW_ENV}; "
+                f"{len(problems)} page(s) may lose the section:"
+            )
+            for item in problems[:10]:
+                print(f"   - {item}")
+            return
+        shown = problems[:20]
+        more = "" if len(problems) <= len(shown) else f"\n  ... and {len(problems) - len(shown)} more"
+        raise RuntimeError(
+            "Refusing to publish Export pages without Flight Dispatch. "
+            "The Import roster is the only source of this section; fix the source "
+            "or the generator and run again."
+            f" (Intentional removal: rerun with {FD_REMOVAL_ALLOW_ENV}=1.)"
+            "\n  - " + "\n  - ".join(shown) + more
+        )
+
+    print("✅ Flight Dispatch verified on every generated date page.")
 
 
 def flight_dispatch_buckets(day_date) -> dict:
@@ -1025,6 +1143,554 @@ def dept_card_html(dept_name: str, dept_color: dict, buckets: dict, open_group: 
     </div>
     """
 
+SUMMARY_TRAIN_CSS = r"""
+    /* ═══════ SUMMARY BAR — horizontal scroll train ═══════ */
+    .summaryRail {
+      position:relative;
+      margin-top:6px;
+      max-width:100%;
+    }
+    .summaryBar {
+      display:flex;
+      flex-wrap:nowrap;
+      justify-content:flex-start;
+      justify-content:safe center;
+      align-items:stretch;
+      gap:10px;
+      margin-top:0;
+      overflow-x:auto;
+      overflow-y:hidden;
+      overscroll-behavior-x:contain;
+      -webkit-overflow-scrolling:touch;
+      scrollbar-width:none;
+      -ms-overflow-style:none;
+      /* Top padding leaves room for the Training "New" pill (top:-7px)
+         so the scroll clip does not cut the badges off. */
+      padding:10px 2px 8px;
+      position:relative;
+      z-index:30;
+      isolation:isolate;
+      scroll-behavior:auto;
+      scroll-padding-inline:6px;
+    }
+    /* training-new-badge.js forces .summaryBar{overflow:visible!important}
+       while its "New" pill is fresh; that would disable the train, so the
+       scroll container wins with a higher-specificity rule. */
+    html .summaryBar {
+      overflow-x:auto !important;
+      overflow-y:hidden !important;
+    }
+    .summaryRail.has-overflow .summaryBar { cursor:grab; }
+    .summaryBar::-webkit-scrollbar { display:none; }
+    .summaryBar:focus-visible {
+      outline:2px solid #93c5fd;
+      outline-offset:2px;
+      border-radius:16px;
+    }
+    .summaryBar.is-dragging,
+    .summaryBar.is-dragging a,
+    .summaryBar.is-dragging button { cursor:grabbing; }
+    .summaryBar.is-dragging { scroll-behavior:auto; user-select:none; -webkit-user-select:none; }
+    .summaryArrow {
+      position:absolute; top:50%; transform:translateY(-50%);
+      z-index:35; width:28px; height:28px; border-radius:50%;
+      border:1px solid rgba(15,23,42,.12); background:rgba(255,255,255,.95);
+      color:#1e40af; display:none; align-items:center; justify-content:center;
+      box-shadow:0 4px 12px rgba(15,23,42,.18); cursor:pointer; padding:0;
+      -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+    }
+    .summaryRail.has-overflow .summaryArrow { display:flex; }
+    .summaryArrow--prev { left:-6px; }
+    .summaryArrow--next { right:-6px; }
+    .summaryArrow:disabled { opacity:0; pointer-events:none; }
+    .summaryArrow svg { width:16px; height:16px; display:block; }
+    .summaryArrow::after { content:''; position:absolute; inset:-10px; border-radius:50%; }
+
+    button.summaryChip { font-family:inherit; cursor:pointer; }
+    .summaryBar #addPageChip { order:60; }
+    .summaryBar a.extChip { order:40; }
+    .summaryBar a.extChip .chipLabel {
+      max-width:82px; overflow:hidden; text-overflow:ellipsis;
+    }
+    .summaryBar a.extChip .chipFavicon {
+      width:22px; height:22px; border-radius:5px; object-fit:contain; background:#fff;
+    }
+    .summaryChip.shareChip .chipVal { color:#2563eb; }
+    .summaryChip.shareChip:hover { transform:translateY(-3px); box-shadow:0 8px 20px rgba(37,99,235,.18); }
+    a.summaryChip.acceptanceChip .chipVal { color:#15803d; }
+    a.summaryChip.acceptanceChip:hover { box-shadow:0 8px 20px rgba(21,128,61,.18); }
+    a.summaryChip.readingChip .chipVal { color:#0f766e; }
+    a.summaryChip.readingChip:hover { box-shadow:0 8px 20px rgba(15,118,110,.18); }
+    a.summaryChip.labelsChip .chipVal { color:#1d4ed8; }
+    a.summaryChip.labelsChip:hover { box-shadow:0 8px 20px rgba(29,78,216,.18); }
+    a.summaryChip.ideasChip .chipVal { color:#d97706; }
+    a.summaryChip.ideasChip:hover { box-shadow:0 8px 20px rgba(217,119,6,.18); }
+    a.summaryChip.storeChip .chipVal { color:#7c3aed; }
+    a.summaryChip.storeChip:hover { box-shadow:0 8px 20px rgba(124,58,237,.18); }
+    .summaryBar button.summaryChip.shareChip { background:#fff; }
+    button.summaryChip.addPageChip {
+      border:1.5px dashed rgba(71,85,105,.45);
+      background:#f8fafc;
+    }
+    button.summaryChip.addPageChip .chipVal { color:#475569; }
+    .summaryBar button.summaryChip.addPageChip:hover {
+      transform:translateY(-3px);
+      box-shadow:0 8px 20px rgba(15,23,42,.12);
+      border-color:#475569;
+    }
+
+    /* ═══════ ADD PAGE SHEET ═══════ */
+    .summaryAddSheet {
+      position:fixed; inset:0; z-index:10005; display:none;
+      align-items:center; justify-content:center; padding:16px;
+      background:rgba(15,23,42,.5); pointer-events:none; visibility:hidden;
+    }
+    .summaryAddSheet.open { display:flex; pointer-events:auto; visibility:visible; }
+    .summaryAddCard {
+      width:min(100%,420px); max-height:min(92vh,640px); overflow:auto;
+      -webkit-overflow-scrolling:touch; background:#fff; border-radius:18px;
+      padding:18px 16px 14px; border:1px solid rgba(15,23,42,.1);
+      box-shadow:0 20px 48px rgba(15,23,42,.22); text-align:start;
+    }
+    .summaryAddHead { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+    .summaryAddTitle { font-size:17px; font-weight:800; color:#0f172a; margin:0 0 4px; }
+    .summaryAddHint { font-size:12px; color:#64748b; margin:0 0 14px; line-height:1.4; }
+    .summaryAddClose {
+      border:0; background:#f1f5f9; color:#475569; width:32px; height:32px;
+      border-radius:50%; font-size:18px; font-weight:800; line-height:1;
+      cursor:pointer; flex:0 0 auto; font-family:inherit;
+    }
+    .summaryAddForm { display:flex; flex-direction:column; gap:10px; }
+    .summaryAddField { display:flex; flex-direction:column; gap:5px; font-size:12px; font-weight:800; color:#334155; }
+    .summaryAddField small { font-weight:600; color:#94a3b8; }
+    .summaryAddField input {
+      width:100%; padding:10px 12px; border-radius:10px; border:1px solid #cbd5e1;
+      font-size:14px; font-weight:600; color:#0f172a; background:#f8fafc; font-family:inherit;
+    }
+    .summaryAddField input:focus { outline:2px solid #93c5fd; border-color:#60a5fa; }
+    .summaryAddError { min-height:16px; margin:0; color:#dc2626; font-size:12px; font-weight:800; }
+    .summaryAddNote { min-height:15px; margin:0; color:#64748b; font-size:11px; font-weight:700; }
+    .summaryAddActions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .summaryAddBtn {
+      appearance:none; border:0; border-radius:12px; padding:12px;
+      font-size:14px; font-weight:800; cursor:pointer; font-family:inherit;
+    }
+    .summaryAddBtn--primary { background:linear-gradient(135deg,#1e40af,#1976d2); color:#fff; }
+    .summaryAddBtn--muted { background:#eef2ff; color:#1e40af; }
+    .summaryAddBtn:disabled { opacity:.5; cursor:default; }
+    .summaryAddList { display:flex; flex-direction:column; gap:8px; margin-top:14px; }
+    .summaryAddRow {
+      display:flex; align-items:center; gap:10px; padding:8px 10px;
+      border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc;
+    }
+    .summaryAddRow img { width:24px; height:24px; border-radius:6px; object-fit:contain; flex:0 0 auto; background:#fff; }
+    .summaryAddRow-text { display:flex; flex-direction:column; gap:1px; min-width:0; flex:1; }
+    .summaryAddRow-name { font-size:13px; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .summaryAddRow-url { font-size:11px; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; direction:ltr; unicode-bidi:isolate; }
+    .summaryAddRemove {
+      border:0; background:#fee2e2; color:#b91c1c; border-radius:9px;
+      padding:7px 10px; font-size:12px; font-weight:800; cursor:pointer; font-family:inherit;
+    }
+    .summaryAddEmpty { font-size:12px; color:#64748b; margin:0; text-align:center; }
+    body.summaryAddOpen { overflow:hidden; }
+"""
+
+SUMMARY_ADD_MODAL_HTML = r"""<div id="summaryAddSheet" class="summaryAddSheet" aria-hidden="true">
+  <div class="summaryAddCard" role="dialog" aria-modal="true" aria-labelledby="summaryAddTitle">
+    <div class="summaryAddHead">
+      <h2 class="summaryAddTitle" id="summaryAddTitle">Add a page</h2>
+      <button type="button" class="summaryAddClose" id="summaryAddClose" aria-label="Close">×</button>
+    </div>
+    <p class="summaryAddHint" id="summaryAddHint">Turn any link into a chip. Up to 3.</p>
+    <form id="summaryAddForm" class="summaryAddForm" autocomplete="off" novalidate>
+      <label class="summaryAddField">
+        <span id="summaryAddNameLabel">Page name</span>
+        <input id="summaryAddName" type="text" maxlength="24" placeholder="e.g. Crew Portal" />
+      </label>
+      <label class="summaryAddField">
+        <span id="summaryAddUrlLabel">URL</span>
+        <input id="summaryAddUrl" type="url" inputmode="url" placeholder="https://example.com" />
+      </label>
+      <label class="summaryAddField">
+        <span><span id="summaryAddIconLabel">Icon URL</span> <small id="summaryAddIconOptional">Optional — leave blank to use the site favicon</small></span>
+        <input id="summaryAddIcon" type="url" inputmode="url" placeholder="https://example.com/icon.png" />
+      </label>
+      <p class="summaryAddError" id="summaryAddError" role="alert"></p>
+      <p class="summaryAddNote" id="summaryAddMaxNote"></p>
+      <div class="summaryAddActions">
+        <button type="submit" class="summaryAddBtn summaryAddBtn--primary" id="summaryAddSubmit">Add</button>
+        <button type="button" class="summaryAddBtn summaryAddBtn--muted" id="summaryAddCancel">Cancel</button>
+      </div>
+    </form>
+    <div class="summaryAddList" id="summaryAddList"></div>
+  </div>
+</div>
+"""
+
+SUMMARY_TRAIN_JS = r"""
+/* ═══════ Summary chips: horizontal train + custom pages ═══════ */
+(function () {
+  'use strict';
+  var MAX_LINKS = 3;
+  var STORE_KEY = 'rosterSummaryLinks_v1';
+  var bar = document.getElementById('summaryBar');
+  var rail = document.getElementById('summaryRail');
+  if (!bar || !rail) return;
+  var prevBtn = document.getElementById('summaryPrev');
+  var nextBtn = document.getElementById('summaryNext');
+
+  function lang() {
+    try { return localStorage.getItem('rosterLang') || document.documentElement.getAttribute('lang') || 'en'; }
+    catch (e) { return 'en'; }
+  }
+  function isAr() { return lang() === 'ar'; }
+  function strings() {
+    return isAr() ? {
+      addTitle: 'إضافة صفحة', addHint: 'أضف أي رابط كزر. حتى 3 أزرار.',
+      name: 'اسم الصفحة', namePh: 'مثال: بوابة الطاقم',
+      url: 'الرابط', urlPh: 'https://example.com',
+      icon: 'رابط الأيقونة', iconOptional: 'اختياري — اتركه فارغاً لأخذ أيقونة الموقع',
+      add: 'إضافة', cancel: 'إلغاء', remove: 'حذف', close: 'إغلاق',
+      empty: 'لا توجد صفحات مضافة بعد.', maxNote: 'وصلت للحد الأقصى (3).',
+      required: 'اكتب اسم الصفحة والرابط.', badUrl: 'الرابط غير صالح. أضف https://',
+      limit: 'يمكنك إضافة 3 صفحات فقط.',
+      scrollLeft: 'تمرير لليسار', scrollRight: 'تمرير لليمين'
+    } : {
+      addTitle: 'Add a page', addHint: 'Turn any link into a chip. Up to 3.',
+      name: 'Page name', namePh: 'e.g. Crew Portal',
+      url: 'URL', urlPh: 'https://example.com',
+      icon: 'Icon URL', iconOptional: 'Optional — leave blank to use the site favicon',
+      add: 'Add', cancel: 'Cancel', remove: 'Remove', close: 'Close',
+      empty: 'No custom pages yet.', maxNote: 'You have reached the limit (3).',
+      required: 'Enter a page name and URL.', badUrl: 'Invalid URL. Try adding https://',
+      limit: 'You can add up to 3 pages.',
+      scrollLeft: 'Scroll left', scrollRight: 'Scroll right'
+    };
+  }
+  var FALLBACK_ICON =
+    '<svg class="chip-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" ' +
+    'stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>' +
+    '<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+
+  function loadLinks() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (it) { return it && it.name && it.url; }).slice(0, MAX_LINKS);
+    } catch (e) { return []; }
+  }
+  function saveLinks(arr) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(arr.slice(0, MAX_LINKS))); } catch (e) {}
+  }
+  var links = loadLinks();
+
+  function normalizeUrl(raw) {
+    raw = String(raw || '').trim();
+    if (!raw) return '';
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) raw = 'https://' + raw;
+    try {
+      var u = new URL(raw);
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+      return u.href;
+    } catch (e) { return ''; }
+  }
+  function normalizeIcon(raw) {
+    raw = String(raw || '').trim();
+    if (!raw) return '';
+    return normalizeUrl(raw);
+  }
+  function faviconUrl(url) {
+    try {
+      var host = new URL(url, location.href).hostname;
+      if (!host) return '';
+      return 'https://www.google.com/s2/favicons?sz=64&domain=' + encodeURIComponent(host);
+    } catch (e) { return ''; }
+  }
+  function makeIcon(item, size) {
+    var wrap = document.createElement('span');
+    wrap.className = 'chipFaviconWrap';
+    wrap.style.display = 'inline-flex';
+    wrap.style.flex = '0 0 auto';
+    wrap.style.width = size + 'px';
+    wrap.style.height = size + 'px';
+    wrap.style.alignItems = 'center';
+    wrap.style.justifyContent = 'center';
+    var img = document.createElement('img');
+    img.alt = ''; img.width = size; img.height = size;
+    img.className = 'chipFavicon';
+    img.style.width = size + 'px'; img.style.height = size + 'px';
+    img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+    img.src = item.icon || faviconUrl(item.url);
+    img.addEventListener('error', function () {
+      wrap.innerHTML = FALLBACK_ICON;
+    });
+    wrap.appendChild(img);
+    return wrap;
+  }
+
+  function renderLinks() {
+    var add = document.getElementById('addPageChip');
+    if (!add) return;
+    Array.prototype.slice.call(bar.querySelectorAll('a.extChip')).forEach(function (n) {
+      if (n.parentNode) n.parentNode.removeChild(n);
+    });
+    links.forEach(function (item) {
+      var a = document.createElement('a');
+      a.className = 'summaryChip extChip';
+      a.href = item.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.style.textDecoration = 'none';
+      a.title = item.name + ' — ' + item.url;
+      var val = document.createElement('div');
+      val.className = 'chipVal';
+      val.appendChild(makeIcon(item, 22));
+      var lbl = document.createElement('div');
+      lbl.className = 'chipLabel';
+      lbl.textContent = item.name;
+      a.appendChild(val);
+      a.appendChild(lbl);
+      bar.insertBefore(a, add);
+    });
+    renderSheetList();
+  }
+
+  function renderSheetList() {
+    var list = document.getElementById('summaryAddList');
+    var note = document.getElementById('summaryAddMaxNote');
+    var submit = document.getElementById('summaryAddSubmit');
+    if (!list) return;
+    var s = strings();
+    while (list.firstChild) list.removeChild(list.firstChild);
+    if (!links.length) {
+      var empty = document.createElement('p');
+      empty.className = 'summaryAddEmpty';
+      empty.textContent = s.empty;
+      list.appendChild(empty);
+    } else {
+      links.forEach(function (item, idx) {
+        var row = document.createElement('div');
+        row.className = 'summaryAddRow';
+        row.appendChild(makeIcon(item, 24));
+        var text = document.createElement('div');
+        text.className = 'summaryAddRow-text';
+        var name = document.createElement('div');
+        name.className = 'summaryAddRow-name';
+        name.textContent = item.name;
+        var url = document.createElement('div');
+        url.className = 'summaryAddRow-url';
+        url.textContent = item.url;
+        text.appendChild(name);
+        text.appendChild(url);
+        row.appendChild(text);
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'summaryAddRemove';
+        btn.textContent = s.remove;
+        btn.setAttribute('data-remove', String(idx));
+        row.appendChild(btn);
+        list.appendChild(row);
+      });
+    }
+    var atMax = links.length >= MAX_LINKS;
+    if (submit) submit.disabled = atMax;
+    if (note) note.textContent = atMax ? s.maxNote : '';
+  }
+
+  function applyStrings() {
+    var s = strings();
+    function set(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; }
+    set('summaryAddTitle', s.addTitle);
+    set('summaryAddHint', s.addHint);
+    set('summaryAddNameLabel', s.name);
+    set('summaryAddUrlLabel', s.url);
+    set('summaryAddIconLabel', s.icon);
+    set('summaryAddIconOptional', s.iconOptional);
+    set('summaryAddSubmit', s.add);
+    set('summaryAddCancel', s.cancel);
+    var nameInput = document.getElementById('summaryAddName');
+    if (nameInput) nameInput.placeholder = s.namePh;
+    var urlInput = document.getElementById('summaryAddUrl');
+    if (urlInput) urlInput.placeholder = s.urlPh;
+    var closeBtn = document.getElementById('summaryAddClose');
+    if (closeBtn) closeBtn.setAttribute('aria-label', s.close);
+    if (prevBtn) prevBtn.setAttribute('aria-label', s.scrollLeft);
+    if (nextBtn) nextBtn.setAttribute('aria-label', s.scrollRight);
+    var sheet = document.getElementById('summaryAddSheet');
+    if (sheet) sheet.setAttribute('dir', isAr() ? 'rtl' : 'ltr');
+    renderSheetList();
+  }
+
+  function openSheet() {
+    var sheet = document.getElementById('summaryAddSheet');
+    if (!sheet) return;
+    applyStrings();
+    var err = document.getElementById('summaryAddError');
+    if (err) err.textContent = '';
+    sheet.classList.add('open');
+    sheet.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('summaryAddOpen');
+    var first = document.getElementById('summaryAddName');
+    if (first) setTimeout(function () { try { first.focus(); } catch (e) {} }, 30);
+  }
+  function closeSheet() {
+    var sheet = document.getElementById('summaryAddSheet');
+    if (!sheet) return;
+    sheet.classList.remove('open');
+    sheet.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('summaryAddOpen');
+  }
+
+  var addBtn = document.getElementById('addPageChip');
+  if (addBtn) addBtn.addEventListener('click', function (e) { e.preventDefault(); openSheet(); });
+
+  // Share chip reuses the existing site share sheet; graceful fallback if it is not loaded yet.
+  var shareBtn = document.getElementById('summaryShareBtn');
+  if (shareBtn) shareBtn.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (window.rosterSiteShare && typeof window.rosterSiteShare.open === 'function') {
+      window.rosterSiteShare.open();
+      return;
+    }
+    var url = location.href;
+    if (navigator.share) {
+      navigator.share({ title: document.title || 'Duty Roster', url: url }).catch(function () {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).catch(function () {});
+    }
+  });
+  var cancelBtn = document.getElementById('summaryAddCancel');
+  if (cancelBtn) cancelBtn.addEventListener('click', closeSheet);
+  var closeBtn = document.getElementById('summaryAddClose');
+  if (closeBtn) closeBtn.addEventListener('click', closeSheet);
+  var sheetEl = document.getElementById('summaryAddSheet');
+  if (sheetEl) sheetEl.addEventListener('click', function (e) { if (e.target === sheetEl) closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+
+  var form = document.getElementById('summaryAddForm');
+  if (form) form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var s = strings();
+    var errEl = document.getElementById('summaryAddError');
+    var nameEl = document.getElementById('summaryAddName');
+    var urlEl = document.getElementById('summaryAddUrl');
+    var iconEl = document.getElementById('summaryAddIcon');
+    var name = ((nameEl && nameEl.value) || '').trim();
+    var url = normalizeUrl(urlEl && urlEl.value);
+    var icon = normalizeIcon(iconEl && iconEl.value);
+    if (errEl) errEl.textContent = '';
+    if (!name) { if (errEl) errEl.textContent = s.required; return; }
+    if (!url) { if (errEl) errEl.textContent = s.badUrl; return; }
+    if (links.length >= MAX_LINKS) { if (errEl) errEl.textContent = s.limit; return; }
+    links.push({ name: name.slice(0, 24), url: url, icon: icon });
+    saveLinks(links);
+    renderLinks();
+    try { form.reset(); } catch (e2) {}
+    closeSheet();
+    setTimeout(updateArrows, 60);
+  });
+
+  var listEl = document.getElementById('summaryAddList');
+  if (listEl) listEl.addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== listEl && !(t.getAttribute && t.getAttribute('data-remove') != null)) t = t.parentNode;
+    if (!t || t === listEl) return;
+    var idx = parseInt(t.getAttribute('data-remove'), 10);
+    if (isNaN(idx)) return;
+    links.splice(idx, 1);
+    saveLinks(links);
+    renderLinks();
+    setTimeout(updateArrows, 60);
+  });
+
+  // ── horizontal scrolling ──
+  function maxScroll() { return Math.max(0, bar.scrollWidth - bar.clientWidth); }
+  function updateArrows() {
+    var max = maxScroll();
+    var scrollable = max > 4;
+    rail.classList.toggle('has-overflow', scrollable);
+    if (!scrollable) {
+      if (prevBtn) prevBtn.disabled = true;
+      if (nextBtn) nextBtn.disabled = true;
+      return;
+    }
+    var rtl = false;
+    try { rtl = getComputedStyle(bar).direction === 'rtl'; } catch (e) {}
+    var fromStart = Math.abs(bar.scrollLeft || 0);
+    if (fromStart > max) fromStart = max;
+    var hiddenLeft = rtl ? (max - fromStart) : fromStart;
+    var hiddenRight = max - hiddenLeft;
+    if (prevBtn) prevBtn.disabled = hiddenLeft <= 2;
+    if (nextBtn) nextBtn.disabled = hiddenRight <= 2;
+  }
+  function step(dir) {
+    var amount = Math.max(140, Math.round(bar.clientWidth * 0.55));
+    try { bar.scrollBy({ left: dir * amount, behavior: 'auto' }); }
+    catch (e) { bar.scrollLeft = (bar.scrollLeft || 0) + dir * amount; }
+    updateArrows();
+  }
+  if (prevBtn) prevBtn.addEventListener('click', function () { step(-1); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { step(1); });
+  bar.addEventListener('scroll', updateArrows, { passive: true });
+  window.addEventListener('resize', updateArrows);
+  if (window.ResizeObserver) {
+    try { new ResizeObserver(updateArrows).observe(bar); } catch (e) {}
+  }
+  bar.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+  });
+
+  // ── drag to scroll (mouse / trackpad); touch keeps native inertia ──
+  var dragging = false, moved = false, startX = 0, startLeft = 0;
+  bar.addEventListener('pointerdown', function (e) {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    if (e.button != null && e.button !== 0) return;
+    dragging = true; moved = false;
+    startX = e.clientX; startLeft = bar.scrollLeft || 0;
+    bar.classList.add('is-dragging');
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - startX;
+    if (!moved && Math.abs(dx) > 5) moved = true;
+    if (!moved) return;
+    if (e.cancelable) e.preventDefault();
+    bar.scrollLeft = startLeft - dx;
+  }, { passive: false });
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    bar.classList.remove('is-dragging');
+    if (moved) setTimeout(function () { moved = false; }, 0);
+  }
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+  bar.addEventListener('click', function (e) {
+    if (moved) { e.preventDefault(); e.stopPropagation(); }
+    moved = false;
+  }, true);
+  bar.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+  document.addEventListener('rosterLangChanged', function () {
+    applyStrings();
+    updateArrows();
+  });
+
+  applyStrings();
+  renderLinks();
+  setTimeout(updateArrows, 0);
+  setTimeout(updateArrows, 120);
+  setTimeout(updateArrows, 600);
+  window.addEventListener('load', updateArrows);
+})();
+"""
+
+
 def page_shell_html(date_label: str, iso_date: str, employees_total: int, departments_total: int,
                      dept_cards_html: str, cta_url: str, sent_time: str, source_name: str = "", last_updated: str = "", is_now_page: bool = False,
                      min_date: str = "", max_date: str = "", notice_html: str = "") -> str:
@@ -1194,17 +1860,7 @@ def page_shell_html(date_label: str, iso_date: str, employees_total: int, depart
     }}
 
     /* ═══════ SUMMARY BAR ═══════ */
-    .summaryBar {{ 
-      display:flex; 
-      justify-content:center; 
-      align-items:stretch;
-      gap:10px; 
-      margin-top:14px;
-      flex-wrap:wrap;
-      position:relative;
-      z-index:30;
-      isolation:isolate;
-    }}
+    {SUMMARY_TRAIN_CSS}
     .summaryBar a.summaryChip,
     .summaryBar button.summaryChip {{
       position:relative;
@@ -1324,17 +1980,13 @@ def page_shell_html(date_label: str, iso_date: str, employees_total: int, depart
     
     /* موبايل: صف واحد — الشكل الأصلي المتوازن بدون فرض مربع */
     @media (max-width:900px){{
-      .summaryBar {{ flex-wrap: wrap; justify-content: center; }}
+      .summaryBar {{ justify-content:flex-start; justify-content:safe center; }}
     }}
 
     @media (max-width:600px){{
       .summaryBar {{
         gap: 5px;
-        flex-wrap: nowrap;
-        justify-content: center;
-      }}
-      .summaryBar:has(button.shiftFilterBtn) {{
-        flex-wrap: wrap;
+        padding: 10px 2px 7px;
       }}
       .summaryChip {{ padding: 8px 7px; min-width: 60px; flex: 0 0 auto; width: auto; }}
       .summaryChip .chipVal {{ font-size: 18px; }}
@@ -1827,7 +2479,11 @@ def page_shell_html(date_label: str, iso_date: str, employees_total: int, depart
   {notice_html if notice_html else ""}
 
   <!-- ════ SUMMARY CHIPS ════ -->
-  <div class="summaryBar">
+  <div class="summaryRail" id="summaryRail">
+    <button type="button" class="summaryArrow summaryArrow--prev" id="summaryPrev" aria-label="Scroll left">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="summaryBar" id="summaryBar" tabindex="0" aria-label="Shortcuts">
     <a href="{pages_base}/with-me/" id="withMeChipBtn" class="summaryChip withMeChip" style="text-decoration:none;">
       {CHIP_WITH_ME_HTML}
       <div class="chipLabel" data-key="withMePage">With me</div>
@@ -1856,6 +2512,34 @@ def page_shell_html(date_label: str, iso_date: str, employees_total: int, depart
       {CHIP_DIFF_HTML}
       <div class="chipLabel" data-key="diffPage">Diff</div>
     </a>
+    <button type="button" class="summaryChip shareChip" id="summaryShareBtn" title="Share Site">
+      {CHIP_SHARE_HTML}
+      <div class="chipLabel" data-key="sharePage">Share</div>
+    </button>
+    <a href="{pages_base}/acceptance/" id="acceptanceChipBtn" class="summaryChip acceptanceChip" style="text-decoration:none;">
+      {CHIP_ACCEPTANCE_HTML}
+      <div class="chipLabel" data-key="acceptancePage">Acceptance</div>
+    </a>
+    <a href="{pages_base}/a-cup-of-book/" id="readingChipBtn" class="summaryChip readingChip" style="text-decoration:none;">
+      {CHIP_READING_HTML}
+      <div class="chipLabel" data-key="readingPage">Reading</div>
+    </a>
+    <a href="https://lbit.netlify.app/" id="labelsChipBtn" class="summaryChip labelsChip" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+      {CHIP_LABELS_HTML}
+      <div class="chipLabel" data-key="labelsPage">Labels</div>
+    </a>
+    <a href="{pages_base}/ideas/" id="ideasChipBtn" class="summaryChip ideasChip" style="text-decoration:none;">
+      {CHIP_IDEAS_HTML}
+      <div class="chipLabel" data-key="ideasPage">Ideas</div>
+    </a>
+    <a href="https://mystore-96d8e.web.app" id="storeChipBtn" class="summaryChip storeChip" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+      {CHIP_STORE_HTML}
+      <div class="chipLabel" data-key="storePage">Store</div>
+    </a>
+    <button type="button" class="summaryChip addPageChip" id="addPageChip" title="Add a page">
+      {CHIP_PLUS_HTML}
+      <div class="chipLabel" data-key="addPage">Add</div>
+    </button>
     {"" if not is_now_page else f'''
     <button class="summaryChip shiftFilterBtn morning" data-shift="Morning" style="cursor:pointer;">
       {CHIP_MORNING_HTML}
@@ -1874,6 +2558,10 @@ def page_shell_html(date_label: str, iso_date: str, employees_total: int, depart
       <div class="chipLabel" data-key="allShifts">All Shifts</div>
     </button>
     '''}
+    </div>
+    <button type="button" class="summaryArrow summaryArrow--next" id="summaryNext" aria-label="Scroll right">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
   </div>
 
   <!-- ════ DEPARTMENT CARDS ════ -->
@@ -1942,6 +2630,8 @@ def page_shell_html(date_label: str, iso_date: str, employees_total: int, depart
 {SITE_SHARE_MODAL_HTML}
 
 {SITE_APPS_MODAL_HTML}
+
+{SUMMARY_ADD_MODAL_HTML}
 
 {SHIFT_COPY_MODAL_HTML}
 
@@ -2874,6 +3564,7 @@ var T = {{
     flightDispatch:'Flight Dispatch', flta:'FLTA', unassigned:'Unassigned',
     security:'Security', absences:'Absences',
     morning2:'Morning', afternoon2:'Afternoon', night2:'Night', allShifts:'All Shifts', mySchedule:'Schedule', importRoster:'Import', trainingPage:'TRG', diffPage:'Diff', readSignPage:'Read&Sign', withMePage:'With me', leavesPage:'Leaves',
+    sharePage:'Share', acceptancePage:'Acceptance', readingPage:'Reading', labelsPage:'Labels', ideasPage:'Ideas', storePage:'Store', addPage:'Add',
     copyShift:'Copy Shift', copyTitle:'On-duty list', copyHint:'Copy or share a shift as WhatsApp text', copyDone:'Copied', copyEmpty:'No employees in this shift', copyFail:'Copy failed — long-press to copy', copyClose:'Close', copyAction:'Copy', shareAction:'Share', shareDone:'Shared',
   }},
   ar: {{
@@ -2889,6 +3580,7 @@ var T = {{
     flightDispatch:'تجهيز الرحلات', flta:'FLTA', unassigned:'غير مُعيَّن',
     security:'الأمن', absences:'الغيابات',
     morning2:'صباح', afternoon2:'ظهر', night2:'ليل', allShifts:'الكل', mySchedule:'جدولي', importRoster:'الوارد', trainingPage:'تدريب', diffPage:'فروقات', readSignPage:'إقرار', withMePage:'معي', leavesPage:'الإجازات',
+    sharePage:'مشاركة', acceptancePage:'القبول', readingPage:'قراءة', labelsPage:'ملصقات', ideasPage:'أفكار', storePage:'متجر', addPage:'إضافة',
     copyShift:'نسخ المناوبة', copyTitle:'قائمة المناوبين', copyHint:'انسخ أو شارك المناوبة كنص واتساب', copyDone:'تم نسخ', copyEmpty:'لا يوجد موظفون في هذه المناوبة', copyFail:'فشل النسخ — اضغط مطولاً للنسخ', copyClose:'إغلاق', copyAction:'نسخ', shareAction:'مشاركة', shareDone:'تمت المشاركة',
   }}
 }};
@@ -2956,6 +3648,13 @@ function applyLang(lang) {{
     else if(k==='readSignPage') el.textContent=t.readSignPage;
     else if(k==='withMePage') el.textContent=t.withMePage;
     else if(k==='leavesPage') el.textContent=t.leavesPage;
+    else if(k==='sharePage') el.textContent=t.sharePage;
+    else if(k==='acceptancePage') el.textContent=t.acceptancePage;
+    else if(k==='readingPage') el.textContent=t.readingPage;
+    else if(k==='labelsPage') el.textContent=t.labelsPage;
+    else if(k==='ideasPage') el.textContent=t.ideasPage;
+    else if(k==='storePage') el.textContent=t.storePage;
+    else if(k==='addPage') el.textContent=t.addPage;
   }});
   updateQaStats();
   document.querySelectorAll('.deptBadge span:first-child').forEach(function(el) {{ el.textContent=t.total; }});
@@ -3057,6 +3756,9 @@ function setSummaryChipHrefs() {{
   var trnB = document.getElementById('trainingBtnBottom');
   var diff = document.getElementById('diffChipBtn');
   var readSign = document.getElementById('readSignChipBtn');
+  var reading = document.getElementById('readingChipBtn');
+  var acceptance = document.getElementById('acceptanceChipBtn');
+  var ideas = document.getElementById('ideasChipBtn');
   var withMe = document.getElementById('withMeChipBtn');
   var welcome = document.getElementById('welcomeChip');
   if (my) my.href = base + '/my-schedules/index.html';
@@ -3065,6 +3767,9 @@ function setSummaryChipHrefs() {{
   if (trnB) trnB.href = base + '/training/';
   if (diff) diff.href = base + '/roster-diff/index.html';
   if (readSign) readSign.href = base + '/read-and-sign/';
+  if (reading) reading.href = base + '/a-cup-of-book/';
+  if (acceptance) acceptance.href = base + '/acceptance/';
+  if (ideas) ideas.href = base + '/ideas/';
   if (withMe) withMe.href = base + '/with-me/';
   if (welcome) {{
     var wid = localStorage.getItem('exportSavedEmpId') || localStorage.getItem('savedEmpId');
@@ -3592,6 +4297,7 @@ function goToRosterDiff(event) {{
   location.href = target;
 }}
 
+{SUMMARY_TRAIN_JS}
 {LOAD_LOCAL_ENHANCEMENTS_EXPORT}
 {EMPLOYEE_NEXT_SHIFT_PREVIEW_JS}
 </script>
@@ -3628,6 +4334,27 @@ def generate_date_pages_for_month(
         try:
             date_obj = dt(year, month, day, tzinfo=TZ)
             dow = (date_obj.weekday() + 1) % 7  # Sun=0
+
+            # Flight Dispatch comes from the Import workbook. If a previous
+            # build published it for this date, never overwrite that page with
+            # one that lacks it: keep the good page and fail at the end instead.
+            iso_key = date_obj.strftime("%Y-%m-%d")
+            previous_page = Path("docs") / "date" / iso_key / "index.html"
+            if previous_page.is_file():
+                try:
+                    previous_had_fd = FLIGHT_DISPATCH_CARD_MARKER in previous_page.read_text(encoding="utf-8")
+                except OSError:
+                    previous_had_fd = False
+                if (
+                    previous_had_fd
+                    and buckets_employee_count(flight_dispatch_buckets(date_obj)) == 0
+                    and not flight_dispatch_removal_allowed()
+                ):
+                    _FD_MISSING_FROM_PAGES.append(
+                        f"{iso_key}: the live page had Flight Dispatch but this run produced "
+                        f"none from import-rosters/{date_obj.strftime('%Y-%m')}.xlsx."
+                    )
+                    continue
 
             dept_cards_all = []
             dept_cards_now = []
@@ -4254,6 +4981,9 @@ def main():
             f"Roster data downloaded for {incoming_key} but no workbook was bound "
             f"to the publish window ({', '.join(month_keys)})."
         )
+
+    # Hard guard: never publish Export pages that lost Flight Dispatch.
+    verify_flight_dispatch_pages(month_keys)
 
     # الصفحة الرئيسية تستخدم اليوم الحقيقي (Muscat)، لا يوم 1 من ملف الشهر الجديد
     wb = wbs.get(curr_key)

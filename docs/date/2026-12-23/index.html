@@ -485,17 +485,157 @@
     }
 
     /* ═══════ SUMMARY BAR ═══════ */
-    .summaryBar { 
-      display:flex; 
-      justify-content:center; 
+    
+    /* ═══════ SUMMARY BAR — horizontal scroll train ═══════ */
+    .summaryRail {
+      position:relative;
+      margin-top:6px;
+      max-width:100%;
+    }
+    .summaryBar {
+      display:flex;
+      flex-wrap:nowrap;
+      justify-content:flex-start;
+      justify-content:safe center;
       align-items:stretch;
-      gap:10px; 
-      margin-top:14px;
-      flex-wrap:wrap;
+      gap:10px;
+      margin-top:0;
+      overflow-x:auto;
+      overflow-y:hidden;
+      overscroll-behavior-x:contain;
+      -webkit-overflow-scrolling:touch;
+      scrollbar-width:none;
+      -ms-overflow-style:none;
+      /* Top padding leaves room for the Training "New" pill (top:-7px)
+         so the scroll clip does not cut the badges off. */
+      padding:10px 2px 8px;
       position:relative;
       z-index:30;
       isolation:isolate;
+      scroll-behavior:auto;
+      scroll-padding-inline:6px;
     }
+    /* training-new-badge.js forces .summaryBar{overflow:visible!important}
+       while its "New" pill is fresh; that would disable the train, so the
+       scroll container wins with a higher-specificity rule. */
+    html .summaryBar {
+      overflow-x:auto !important;
+      overflow-y:hidden !important;
+    }
+    .summaryRail.has-overflow .summaryBar { cursor:grab; }
+    .summaryBar::-webkit-scrollbar { display:none; }
+    .summaryBar:focus-visible {
+      outline:2px solid #93c5fd;
+      outline-offset:2px;
+      border-radius:16px;
+    }
+    .summaryBar.is-dragging,
+    .summaryBar.is-dragging a,
+    .summaryBar.is-dragging button { cursor:grabbing; }
+    .summaryBar.is-dragging { scroll-behavior:auto; user-select:none; -webkit-user-select:none; }
+    .summaryArrow {
+      position:absolute; top:50%; transform:translateY(-50%);
+      z-index:35; width:28px; height:28px; border-radius:50%;
+      border:1px solid rgba(15,23,42,.12); background:rgba(255,255,255,.95);
+      color:#1e40af; display:none; align-items:center; justify-content:center;
+      box-shadow:0 4px 12px rgba(15,23,42,.18); cursor:pointer; padding:0;
+      -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+    }
+    .summaryRail.has-overflow .summaryArrow { display:flex; }
+    .summaryArrow--prev { left:-6px; }
+    .summaryArrow--next { right:-6px; }
+    .summaryArrow:disabled { opacity:0; pointer-events:none; }
+    .summaryArrow svg { width:16px; height:16px; display:block; }
+    .summaryArrow::after { content:''; position:absolute; inset:-10px; border-radius:50%; }
+
+    button.summaryChip { font-family:inherit; cursor:pointer; }
+    .summaryBar #addPageChip { order:60; }
+    .summaryBar a.extChip { order:40; }
+    .summaryBar a.extChip .chipLabel {
+      max-width:82px; overflow:hidden; text-overflow:ellipsis;
+    }
+    .summaryBar a.extChip .chipFavicon {
+      width:22px; height:22px; border-radius:5px; object-fit:contain; background:#fff;
+    }
+    .summaryChip.shareChip .chipVal { color:#2563eb; }
+    .summaryChip.shareChip:hover { transform:translateY(-3px); box-shadow:0 8px 20px rgba(37,99,235,.18); }
+    a.summaryChip.acceptanceChip .chipVal { color:#15803d; }
+    a.summaryChip.acceptanceChip:hover { box-shadow:0 8px 20px rgba(21,128,61,.18); }
+    a.summaryChip.readingChip .chipVal { color:#0f766e; }
+    a.summaryChip.readingChip:hover { box-shadow:0 8px 20px rgba(15,118,110,.18); }
+    a.summaryChip.labelsChip .chipVal { color:#1d4ed8; }
+    a.summaryChip.labelsChip:hover { box-shadow:0 8px 20px rgba(29,78,216,.18); }
+    a.summaryChip.ideasChip .chipVal { color:#d97706; }
+    a.summaryChip.ideasChip:hover { box-shadow:0 8px 20px rgba(217,119,6,.18); }
+    a.summaryChip.storeChip .chipVal { color:#7c3aed; }
+    a.summaryChip.storeChip:hover { box-shadow:0 8px 20px rgba(124,58,237,.18); }
+    .summaryBar button.summaryChip.shareChip { background:#fff; }
+    button.summaryChip.addPageChip {
+      border:1.5px dashed rgba(71,85,105,.45);
+      background:#f8fafc;
+    }
+    button.summaryChip.addPageChip .chipVal { color:#475569; }
+    .summaryBar button.summaryChip.addPageChip:hover {
+      transform:translateY(-3px);
+      box-shadow:0 8px 20px rgba(15,23,42,.12);
+      border-color:#475569;
+    }
+
+    /* ═══════ ADD PAGE SHEET ═══════ */
+    .summaryAddSheet {
+      position:fixed; inset:0; z-index:10005; display:none;
+      align-items:center; justify-content:center; padding:16px;
+      background:rgba(15,23,42,.5); pointer-events:none; visibility:hidden;
+    }
+    .summaryAddSheet.open { display:flex; pointer-events:auto; visibility:visible; }
+    .summaryAddCard {
+      width:min(100%,420px); max-height:min(92vh,640px); overflow:auto;
+      -webkit-overflow-scrolling:touch; background:#fff; border-radius:18px;
+      padding:18px 16px 14px; border:1px solid rgba(15,23,42,.1);
+      box-shadow:0 20px 48px rgba(15,23,42,.22); text-align:start;
+    }
+    .summaryAddHead { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+    .summaryAddTitle { font-size:17px; font-weight:800; color:#0f172a; margin:0 0 4px; }
+    .summaryAddHint { font-size:12px; color:#64748b; margin:0 0 14px; line-height:1.4; }
+    .summaryAddClose {
+      border:0; background:#f1f5f9; color:#475569; width:32px; height:32px;
+      border-radius:50%; font-size:18px; font-weight:800; line-height:1;
+      cursor:pointer; flex:0 0 auto; font-family:inherit;
+    }
+    .summaryAddForm { display:flex; flex-direction:column; gap:10px; }
+    .summaryAddField { display:flex; flex-direction:column; gap:5px; font-size:12px; font-weight:800; color:#334155; }
+    .summaryAddField small { font-weight:600; color:#94a3b8; }
+    .summaryAddField input {
+      width:100%; padding:10px 12px; border-radius:10px; border:1px solid #cbd5e1;
+      font-size:14px; font-weight:600; color:#0f172a; background:#f8fafc; font-family:inherit;
+    }
+    .summaryAddField input:focus { outline:2px solid #93c5fd; border-color:#60a5fa; }
+    .summaryAddError { min-height:16px; margin:0; color:#dc2626; font-size:12px; font-weight:800; }
+    .summaryAddNote { min-height:15px; margin:0; color:#64748b; font-size:11px; font-weight:700; }
+    .summaryAddActions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .summaryAddBtn {
+      appearance:none; border:0; border-radius:12px; padding:12px;
+      font-size:14px; font-weight:800; cursor:pointer; font-family:inherit;
+    }
+    .summaryAddBtn--primary { background:linear-gradient(135deg,#1e40af,#1976d2); color:#fff; }
+    .summaryAddBtn--muted { background:#eef2ff; color:#1e40af; }
+    .summaryAddBtn:disabled { opacity:.5; cursor:default; }
+    .summaryAddList { display:flex; flex-direction:column; gap:8px; margin-top:14px; }
+    .summaryAddRow {
+      display:flex; align-items:center; gap:10px; padding:8px 10px;
+      border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc;
+    }
+    .summaryAddRow img { width:24px; height:24px; border-radius:6px; object-fit:contain; flex:0 0 auto; background:#fff; }
+    .summaryAddRow-text { display:flex; flex-direction:column; gap:1px; min-width:0; flex:1; }
+    .summaryAddRow-name { font-size:13px; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .summaryAddRow-url { font-size:11px; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; direction:ltr; unicode-bidi:isolate; }
+    .summaryAddRemove {
+      border:0; background:#fee2e2; color:#b91c1c; border-radius:9px;
+      padding:7px 10px; font-size:12px; font-weight:800; cursor:pointer; font-family:inherit;
+    }
+    .summaryAddEmpty { font-size:12px; color:#64748b; margin:0; text-align:center; }
+    body.summaryAddOpen { overflow:hidden; }
+
     .summaryBar a.summaryChip,
     .summaryBar button.summaryChip {
       position:relative;
@@ -657,17 +797,13 @@
     
     /* موبايل: صف واحد — الشكل الأصلي المتوازن بدون فرض مربع */
     @media (max-width:900px){
-      .summaryBar { flex-wrap: wrap; justify-content: center; }
+      .summaryBar { justify-content:flex-start; justify-content:safe center; }
     }
 
     @media (max-width:600px){
       .summaryBar {
         gap: 5px;
-        flex-wrap: nowrap;
-        justify-content: center;
-      }
-      .summaryBar:has(button.shiftFilterBtn) {
-        flex-wrap: wrap;
+        padding: 10px 2px 7px;
       }
       .summaryChip { padding: 8px 7px; min-width: 60px; flex: 0 0 auto; width: auto; }
       .summaryChip .chipVal { font-size: 18px; }
@@ -1692,14 +1828,18 @@
           </span>
         </span>
       </label>
-      <input id="datePicker" type="date" value="2026-12-23" min="2026-10-01" max="2027-01-31" aria-label="Select roster date" />
+      <input id="datePicker" type="date" value="2026-12-23" min="2026-11-01" max="2027-01-31" aria-label="Select roster date" />
     </div>
   </div>
 
   
 
   <!-- ════ SUMMARY CHIPS ════ -->
-  <div class="summaryBar">
+  <div class="summaryRail" id="summaryRail">
+    <button type="button" class="summaryArrow summaryArrow--prev" id="summaryPrev" aria-label="Scroll left">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="summaryBar" id="summaryBar" tabindex="0" aria-label="Shortcuts">
     <a href="https://khalidsaif912.github.io/roster-site/with-me/" id="withMeChipBtn" class="summaryChip withMeChip" style="text-decoration:none;">
       <div class="chipVal"><svg class="chip-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
       <div class="chipLabel" data-key="withMePage">With me</div>
@@ -1728,7 +1868,39 @@
       <div class="chipVal"><svg class="chip-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/><path d="M8 14l-2 2 2 2"/><path d="M16 14l2 2-2 2"/></svg></div>
       <div class="chipLabel" data-key="diffPage">Diff</div>
     </a>
+    <button type="button" class="summaryChip shareChip" id="summaryShareBtn" title="Share Site">
+      <div class="chipVal"><svg class="chip-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51L8.59 10.49"/></svg></div>
+      <div class="chipLabel" data-key="sharePage">Share</div>
+    </button>
+    <a href="https://khalidsaif912.github.io/roster-site/acceptance/" id="acceptanceChipBtn" class="summaryChip acceptanceChip" style="text-decoration:none;">
+      <div class="chipVal"><svg class="chip-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/><path d="M9 14l2 2 4-4"/></svg></div>
+      <div class="chipLabel" data-key="acceptancePage">Acceptance</div>
+    </a>
+    <a href="https://khalidsaif912.github.io/roster-site/a-cup-of-book/" id="readingChipBtn" class="summaryChip readingChip" style="text-decoration:none;">
+      <div class="chipVal"><svg class="chip-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></div>
+      <div class="chipLabel" data-key="readingPage">Reading</div>
+    </a>
+    <a href="https://lbit.netlify.app/" id="labelsChipBtn" class="summaryChip labelsChip" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+      <div class="chipVal"><svg class="chip-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg></div>
+      <div class="chipLabel" data-key="labelsPage">Labels</div>
+    </a>
+    <a href="https://khalidsaif912.github.io/roster-site/ideas/" id="ideasChipBtn" class="summaryChip ideasChip" style="text-decoration:none;">
+      <div class="chipVal"><svg class="chip-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.74c.6.45 1 1.16 1 1.91V17h6v-.35c0-.75.4-1.46 1-1.91A7 7 0 0 0 12 2z"/></svg></div>
+      <div class="chipLabel" data-key="ideasPage">Ideas</div>
+    </a>
+    <a href="https://mystore-96d8e.web.app" id="storeChipBtn" class="summaryChip storeChip" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+      <div class="chipVal"><svg class="chip-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div>
+      <div class="chipLabel" data-key="storePage">Store</div>
+    </a>
+    <button type="button" class="summaryChip addPageChip" id="addPageChip" title="Add a page">
+      <div class="chipVal"><svg class="chip-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div>
+      <div class="chipLabel" data-key="addPage">Add</div>
+    </button>
     
+    </div>
+    <button type="button" class="summaryArrow summaryArrow--next" id="summaryNext" aria-label="Scroll right">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
   </div>
 
   <!-- ════ DEPARTMENT CARDS ════ -->
@@ -2236,6 +2408,135 @@
     </div>
     
 
+    <div class="deptCard collapsed" data-dept="Flight Dispatch">
+      <div style="height:5px; background:linear-gradient(to right, #ea580c, #ea580ccc);"></div>
+
+      <div class="deptHead" style="border-bottom:2px solid #ea580c18;">
+        <div class="deptIcon" style="background:#ea580c15; color:#ea580c;">
+          
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 21h18M3 10h18M5 21V10l7-6 7 6v11"/>
+  <rect x="9" y="14" width="2" height="3"/>
+  <rect x="13" y="14" width="2" height="3"/>
+</svg>
+
+        </div>
+        <div class="deptTitle">Flight Dispatch</div>
+        <div class="deptBadge" style="background:#ea580c15; color:#ea580c; border:1px solid #ea580c18;">
+          <span style="font-size:10px;opacity:.7;display:block;margin-bottom:1px;text-transform:uppercase;letter-spacing:.5px;">Total</span>
+          <span style="font-size:17px;font-weight:900;">16</span>
+        </div>
+      </div>
+
+      <div class="shiftStack">
+
+    <details class="shiftCard" data-shift="Morning" style="border:1px solid #f59e0b44; background:#fef3c7">
+      <summary class="shiftSummary" style="background:#fef3c7; border-bottom:1px solid #f59e0b33;">
+        <span class="shiftIcon">☀️</span>
+        <span class="shiftLabel" style="color:#92400e;">Morning</span>
+        <span class="shiftCount" style="background:#f59e0b22; color:#92400e;">2</span>
+      </summary>
+      <div class="shiftBody">
+        <div class="empRow" data-emp-name="BADAR AL BUSAIDI - 82414" data-role="Flight Dispatcher" role="button" tabindex="0">
+      <span class="empName" data-name-ar="بدر البوسعيدي - 82414">BADAR AL BUSAIDI - 82414</span>
+       <span class="empStatus" style="color:#92400e;">MN06</span>
+     </div><div class="empRow empRowAlt" data-emp-name="MOHD AL HADDABI - 990895" data-role="Flight Dispatcher" role="button" tabindex="0">
+      <span class="empName" data-name-ar="محمد الهدابي - 990895">MOHD AL HADDABI - 990895</span>
+       <span class="empStatus" style="color:#92400e;">MN06</span>
+     </div>
+      </div>
+    </details>
+            
+    <details class="shiftCard" data-shift="Afternoon" style="border:1px solid #f9731644; background:#ffedd5">
+      <summary class="shiftSummary" style="background:#ffedd5; border-bottom:1px solid #f9731633;">
+        <span class="shiftIcon">🌤️</span>
+        <span class="shiftLabel" style="color:#9a3412;">Afternoon</span>
+        <span class="shiftCount" style="background:#f9731622; color:#9a3412;">3</span>
+      </summary>
+      <div class="shiftBody">
+        <div class="empRow" data-emp-name="AHMED AL HADI - 82654" data-role="Flight Dispatcher" role="button" tabindex="0">
+      <span class="empName" data-name-ar="أحمد الهادي - 82654">AHMED AL HADI - 82654</span>
+       <span class="empStatus" style="color:#9a3412;">AN13</span>
+     </div><div class="empRow empRowAlt" data-emp-name="MOHAMMED AL SAADI - 82420" data-role="Flight Dispatcher" role="button" tabindex="0">
+      <span class="empName" data-name-ar="محمد السعدي - 82420">MOHAMMED AL SAADI - 82420</span>
+       <span class="empStatus" style="color:#9a3412;">AN13</span>
+     </div><div class="empRow" data-emp-name="TALAL AL HUSEINI - 82417" data-role="Flight Dispatcher" role="button" tabindex="0">
+      <span class="empName" data-name-ar="طلال الحسيني - 82417">TALAL AL HUSEINI - 82417</span>
+       <span class="empStatus" style="color:#9a3412;">AN13</span>
+     </div>
+      </div>
+    </details>
+            
+    <details class="shiftCard" data-shift="Night" style="border:1px solid #8b5cf644; background:#ede9fe">
+      <summary class="shiftSummary" style="background:#ede9fe; border-bottom:1px solid #8b5cf633;">
+        <span class="shiftIcon">🌙</span>
+        <span class="shiftLabel" style="color:#5b21b6;">Night</span>
+        <span class="shiftCount" style="background:#8b5cf622; color:#5b21b6;">3</span>
+      </summary>
+      <div class="shiftBody">
+        <div class="empRow" data-emp-name="BADAR AL BURTAMANI - 82423" data-role="Flight Dispatcher" role="button" tabindex="0">
+      <span class="empName" data-name-ar="بدر البرطماني - 82423">BADAR AL BURTAMANI - 82423</span>
+       <span class="empStatus" style="color:#5b21b6;">NN21</span>
+     </div><div class="empRow empRowAlt" data-emp-name="SAID AL SADI - 82410" data-role="Flight Dispatcher" role="button" tabindex="0">
+      <span class="empName" data-name-ar="سعيد السعدي - 82410">SAID AL SADI - 82410</span>
+       <span class="empStatus" style="color:#5b21b6;">NN21</span>
+     </div><div class="empRow" data-emp-name="YOUNIS AL SIYABI - 80480" data-role="Flight Dispatcher" role="button" tabindex="0">
+      <span class="empName" data-name-ar="يونس السيابي - 80480">YOUNIS AL SIYABI - 80480</span>
+       <span class="empStatus" style="color:#5b21b6;">NN21</span>
+     </div>
+      </div>
+    </details>
+            
+    <details class="shiftCard" data-shift="Off Day" style="border:1px solid #6366f144; background:#e0e7ff">
+      <summary class="shiftSummary" style="background:#e0e7ff; border-bottom:1px solid #6366f133;">
+        <span class="shiftIcon">🛋️</span>
+        <span class="shiftLabel" style="color:#3730a3;">Off Day</span>
+        <span class="shiftCount" style="background:#6366f122; color:#3730a3;">7</span>
+      </summary>
+      <div class="shiftBody">
+        <div class="empRow" data-emp-name="ALI AL SHAMSI - 82425" data-role="FLT ATT (IMP)" role="button" tabindex="0">
+      <span class="empName" data-name-ar="علي الشامسي - 82425">ALI AL SHAMSI - 82425</span>
+       <span class="empStatus" style="color:#3730a3;">OFF</span>
+     </div><div class="empRow empRowAlt" data-emp-name="ANWAR ALAMRI - 82566" data-role="Flight Dispatcher" role="button" tabindex="0">
+      <span class="empName" data-name-ar="أنور العامري - 82566">ANWAR ALAMRI - 82566</span>
+       <span class="empStatus" style="color:#3730a3;">OFF</span>
+     </div><div class="empRow" data-emp-name="BADAR AL FULAITI - 82468" data-role="FLT ATT" role="button" tabindex="0">
+      <span class="empName" data-name-ar="بدر الفليتي - 82468">BADAR AL FULAITI - 82468</span>
+       <span class="empStatus" style="color:#3730a3;">OFF</span>
+     </div><div class="empRow empRowAlt" data-emp-name="ISMAIL AL MAHARBI - 82331" data-role="Flight Dispatcher" role="button" tabindex="0">
+      <span class="empName" data-name-ar="إسماعيل المحاربي - 82331">ISMAIL AL MAHARBI - 82331</span>
+       <span class="empStatus" style="color:#3730a3;">OFF</span>
+     </div><div class="empRow" data-emp-name="HAITHAM AL BALUSHI - 82419" data-role="Flight Dispatcher" role="button" tabindex="0">
+      <span class="empName" data-name-ar="هيثم البلوشي - 82419">HAITHAM AL BALUSHI - 82419</span>
+       <span class="empStatus" style="color:#3730a3;">OFF</span>
+     </div><div class="empRow empRowAlt" data-emp-name="SAMI AL HADABI - 80479" data-role="Flight Dispatcher" role="button" tabindex="0">
+      <span class="empName" data-name-ar="سامي الهدابي - 80479">SAMI AL HADABI - 80479</span>
+       <span class="empStatus" style="color:#3730a3;">OFF</span>
+     </div><div class="empRow" data-emp-name="YAARAB AL RAQADI - 82571" data-role="FLT ATT" role="button" tabindex="0">
+      <span class="empName" data-name-ar="يعرب الرقادي - 82571">YAARAB AL RAQADI - 82571</span>
+       <span class="empStatus" style="color:#3730a3;">OFF</span>
+     </div>
+      </div>
+    </details>
+            
+    <details class="shiftCard" data-shift="Training" style="border:1px solid #0ea5e944; background:#e0f2fe">
+      <summary class="shiftSummary" style="background:#e0f2fe; border-bottom:1px solid #0ea5e933;">
+        <span class="shiftIcon">📚</span>
+        <span class="shiftLabel" style="color:#075985;">Training</span>
+        <span class="shiftCount" style="background:#0ea5e922; color:#075985;">1</span>
+      </summary>
+      <div class="shiftBody">
+        <div class="empRow" data-emp-name="NASSER AL OMAIRI - 82416" data-role="Flight Dispatcher" data-leave="Course" role="button" tabindex="0">
+      <span class="empName" data-name-ar="ناصر العميري - 82416">NASSER AL OMAIRI - 82416</span>
+       <span class="empStatus" style="color:#075985;">TR</span>
+     </div>
+      </div>
+    </details>
+            
+      </div>
+    </div>
+    
+
     <div class="deptCard collapsed" data-dept="Inventory">
       <div style="height:5px; background:linear-gradient(to right, #ea580c, #ea580ccc);"></div>
 
@@ -2370,7 +2671,7 @@
           <button type="button" class="roster-cta-btn qaStatsBtn" id="qaStatsBtn" title="Employees / Departments">
             <span class="roster-cta-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
             <span class="roster-cta-label">
-              <b class="qaStatsNum" id="qaStatsNum">69</b>
+              <b class="qaStatsNum" id="qaStatsNum">85</b>
               <small class="qaStatsWord" id="qaStatsWord" data-key="employees">Employees</small>
             </span>
           </button>
@@ -2405,7 +2706,7 @@
   <!-- ════ FOOTER (status panel) ════ -->
   <div class="footer qaFooter">
     <div class="qaStatusMeta">
-      <div><strong>Last Updated:</strong> <span id="siteLastUpdated" data-site-last-updated="1">29 November 2026 / 15:00</span></div>
+      <div><strong>Last Updated:</strong> <span id="siteLastUpdated" data-site-last-updated="1">6 December 2026 / 16:27</span></div>
       <div><strong>Source:</strong> <span>Export New Roster DECEMBER  2026.xlsx</span></div>
     </div>
   </div>
@@ -2488,6 +2789,38 @@
         <span class="roster-cta-label">Close</span>
       </button>
     </div>
+  </div>
+</div>
+
+
+<div id="summaryAddSheet" class="summaryAddSheet" aria-hidden="true">
+  <div class="summaryAddCard" role="dialog" aria-modal="true" aria-labelledby="summaryAddTitle">
+    <div class="summaryAddHead">
+      <h2 class="summaryAddTitle" id="summaryAddTitle">Add a page</h2>
+      <button type="button" class="summaryAddClose" id="summaryAddClose" aria-label="Close">×</button>
+    </div>
+    <p class="summaryAddHint" id="summaryAddHint">Turn any link into a chip. Up to 3.</p>
+    <form id="summaryAddForm" class="summaryAddForm" autocomplete="off" novalidate>
+      <label class="summaryAddField">
+        <span id="summaryAddNameLabel">Page name</span>
+        <input id="summaryAddName" type="text" maxlength="24" placeholder="e.g. Crew Portal" />
+      </label>
+      <label class="summaryAddField">
+        <span id="summaryAddUrlLabel">URL</span>
+        <input id="summaryAddUrl" type="url" inputmode="url" placeholder="https://example.com" />
+      </label>
+      <label class="summaryAddField">
+        <span><span id="summaryAddIconLabel">Icon URL</span> <small id="summaryAddIconOptional">Optional — leave blank to use the site favicon</small></span>
+        <input id="summaryAddIcon" type="url" inputmode="url" placeholder="https://example.com/icon.png" />
+      </label>
+      <p class="summaryAddError" id="summaryAddError" role="alert"></p>
+      <p class="summaryAddNote" id="summaryAddMaxNote"></p>
+      <div class="summaryAddActions">
+        <button type="submit" class="summaryAddBtn summaryAddBtn--primary" id="summaryAddSubmit">Add</button>
+        <button type="button" class="summaryAddBtn summaryAddBtn--muted" id="summaryAddCancel">Cancel</button>
+      </div>
+    </form>
+    <div class="summaryAddList" id="summaryAddList"></div>
   </div>
 </div>
 
@@ -3476,7 +3809,7 @@ function goToEmployeeSchedule(empName) {
 // Language Toggle
 // ══════════════════════════════════════════════════
 var LANG = localStorage.getItem('rosterLang') || 'en';
-window.__summaryCounts = window.__summaryCounts || { employees: 69, departments: 6 };
+window.__summaryCounts = window.__summaryCounts || { employees: 85, departments: 7 };
 window.__summarySwitchMode = 'employees';
 var T = {
   en: {
@@ -3492,6 +3825,7 @@ var T = {
     flightDispatch:'Flight Dispatch', flta:'FLTA', unassigned:'Unassigned',
     security:'Security', absences:'Absences',
     morning2:'Morning', afternoon2:'Afternoon', night2:'Night', allShifts:'All Shifts', mySchedule:'Schedule', importRoster:'Import', trainingPage:'TRG', diffPage:'Diff', readSignPage:'Read&Sign', withMePage:'With me', leavesPage:'Leaves',
+    sharePage:'Share', acceptancePage:'Acceptance', readingPage:'Reading', labelsPage:'Labels', ideasPage:'Ideas', storePage:'Store', addPage:'Add',
     copyShift:'Copy Shift', copyTitle:'On-duty list', copyHint:'Copy or share a shift as WhatsApp text', copyDone:'Copied', copyEmpty:'No employees in this shift', copyFail:'Copy failed — long-press to copy', copyClose:'Close', copyAction:'Copy', shareAction:'Share', shareDone:'Shared',
   },
   ar: {
@@ -3507,6 +3841,7 @@ var T = {
     flightDispatch:'تجهيز الرحلات', flta:'FLTA', unassigned:'غير مُعيَّن',
     security:'الأمن', absences:'الغيابات',
     morning2:'صباح', afternoon2:'ظهر', night2:'ليل', allShifts:'الكل', mySchedule:'جدولي', importRoster:'الوارد', trainingPage:'تدريب', diffPage:'فروقات', readSignPage:'إقرار', withMePage:'معي', leavesPage:'الإجازات',
+    sharePage:'مشاركة', acceptancePage:'القبول', readingPage:'قراءة', labelsPage:'ملصقات', ideasPage:'أفكار', storePage:'متجر', addPage:'إضافة',
     copyShift:'نسخ المناوبة', copyTitle:'قائمة المناوبين', copyHint:'انسخ أو شارك المناوبة كنص واتساب', copyDone:'تم نسخ', copyEmpty:'لا يوجد موظفون في هذه المناوبة', copyFail:'فشل النسخ — اضغط مطولاً للنسخ', copyClose:'إغلاق', copyAction:'نسخ', shareAction:'مشاركة', shareDone:'تمت المشاركة',
   }
 };
@@ -3520,12 +3855,12 @@ function updateQaStats() {
   var mode = window.__summarySwitchMode || 'employees';
   var counts = window.__summaryCounts || {};
   if(mode === 'departments') {
-    num.textContent = counts.departments != null ? counts.departments : 6;
+    num.textContent = counts.departments != null ? counts.departments : 7;
     word.textContent = t.departments;
     word.dataset.key = 'departments';
     if(btn) btn.classList.add('is-alt');
   } else {
-    num.textContent = counts.employees != null ? counts.employees : 69;
+    num.textContent = counts.employees != null ? counts.employees : 85;
     word.textContent = t.employees;
     word.dataset.key = 'employees';
     if(btn) btn.classList.remove('is-alt');
@@ -3576,6 +3911,13 @@ function applyLang(lang) {
     else if(k==='readSignPage') el.textContent=t.readSignPage;
     else if(k==='withMePage') el.textContent=t.withMePage;
     else if(k==='leavesPage') el.textContent=t.leavesPage;
+    else if(k==='sharePage') el.textContent=t.sharePage;
+    else if(k==='acceptancePage') el.textContent=t.acceptancePage;
+    else if(k==='readingPage') el.textContent=t.readingPage;
+    else if(k==='labelsPage') el.textContent=t.labelsPage;
+    else if(k==='ideasPage') el.textContent=t.ideasPage;
+    else if(k==='storePage') el.textContent=t.storePage;
+    else if(k==='addPage') el.textContent=t.addPage;
   });
   updateQaStats();
   document.querySelectorAll('.deptBadge span:first-child').forEach(function(el) { el.textContent=t.total; });
@@ -3677,6 +4019,9 @@ function setSummaryChipHrefs() {
   var trnB = document.getElementById('trainingBtnBottom');
   var diff = document.getElementById('diffChipBtn');
   var readSign = document.getElementById('readSignChipBtn');
+  var reading = document.getElementById('readingChipBtn');
+  var acceptance = document.getElementById('acceptanceChipBtn');
+  var ideas = document.getElementById('ideasChipBtn');
   var withMe = document.getElementById('withMeChipBtn');
   var welcome = document.getElementById('welcomeChip');
   if (my) my.href = base + '/my-schedules/index.html';
@@ -3685,6 +4030,9 @@ function setSummaryChipHrefs() {
   if (trnB) trnB.href = base + '/training/';
   if (diff) diff.href = base + '/roster-diff/index.html';
   if (readSign) readSign.href = base + '/read-and-sign/';
+  if (reading) reading.href = base + '/a-cup-of-book/';
+  if (acceptance) acceptance.href = base + '/acceptance/';
+  if (ideas) ideas.href = base + '/ideas/';
   if (withMe) withMe.href = base + '/with-me/';
   if (welcome) {
     var wid = localStorage.getItem('exportSavedEmpId') || localStorage.getItem('savedEmpId');
@@ -4211,6 +4559,368 @@ function goToRosterDiff(event) {
   var target = getSiteRootUrl() + '/roster-diff/index.html';
   location.href = target;
 }
+
+
+/* ═══════ Summary chips: horizontal train + custom pages ═══════ */
+(function () {
+  'use strict';
+  var MAX_LINKS = 3;
+  var STORE_KEY = 'rosterSummaryLinks_v1';
+  var bar = document.getElementById('summaryBar');
+  var rail = document.getElementById('summaryRail');
+  if (!bar || !rail) return;
+  var prevBtn = document.getElementById('summaryPrev');
+  var nextBtn = document.getElementById('summaryNext');
+
+  function lang() {
+    try { return localStorage.getItem('rosterLang') || document.documentElement.getAttribute('lang') || 'en'; }
+    catch (e) { return 'en'; }
+  }
+  function isAr() { return lang() === 'ar'; }
+  function strings() {
+    return isAr() ? {
+      addTitle: 'إضافة صفحة', addHint: 'أضف أي رابط كزر. حتى 3 أزرار.',
+      name: 'اسم الصفحة', namePh: 'مثال: بوابة الطاقم',
+      url: 'الرابط', urlPh: 'https://example.com',
+      icon: 'رابط الأيقونة', iconOptional: 'اختياري — اتركه فارغاً لأخذ أيقونة الموقع',
+      add: 'إضافة', cancel: 'إلغاء', remove: 'حذف', close: 'إغلاق',
+      empty: 'لا توجد صفحات مضافة بعد.', maxNote: 'وصلت للحد الأقصى (3).',
+      required: 'اكتب اسم الصفحة والرابط.', badUrl: 'الرابط غير صالح. أضف https://',
+      limit: 'يمكنك إضافة 3 صفحات فقط.',
+      scrollLeft: 'تمرير لليسار', scrollRight: 'تمرير لليمين'
+    } : {
+      addTitle: 'Add a page', addHint: 'Turn any link into a chip. Up to 3.',
+      name: 'Page name', namePh: 'e.g. Crew Portal',
+      url: 'URL', urlPh: 'https://example.com',
+      icon: 'Icon URL', iconOptional: 'Optional — leave blank to use the site favicon',
+      add: 'Add', cancel: 'Cancel', remove: 'Remove', close: 'Close',
+      empty: 'No custom pages yet.', maxNote: 'You have reached the limit (3).',
+      required: 'Enter a page name and URL.', badUrl: 'Invalid URL. Try adding https://',
+      limit: 'You can add up to 3 pages.',
+      scrollLeft: 'Scroll left', scrollRight: 'Scroll right'
+    };
+  }
+  var FALLBACK_ICON =
+    '<svg class="chip-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" ' +
+    'stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>' +
+    '<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+
+  function loadLinks() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (it) { return it && it.name && it.url; }).slice(0, MAX_LINKS);
+    } catch (e) { return []; }
+  }
+  function saveLinks(arr) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(arr.slice(0, MAX_LINKS))); } catch (e) {}
+  }
+  var links = loadLinks();
+
+  function normalizeUrl(raw) {
+    raw = String(raw || '').trim();
+    if (!raw) return '';
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) raw = 'https://' + raw;
+    try {
+      var u = new URL(raw);
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+      return u.href;
+    } catch (e) { return ''; }
+  }
+  function normalizeIcon(raw) {
+    raw = String(raw || '').trim();
+    if (!raw) return '';
+    return normalizeUrl(raw);
+  }
+  function faviconUrl(url) {
+    try {
+      var host = new URL(url, location.href).hostname;
+      if (!host) return '';
+      return 'https://www.google.com/s2/favicons?sz=64&domain=' + encodeURIComponent(host);
+    } catch (e) { return ''; }
+  }
+  function makeIcon(item, size) {
+    var wrap = document.createElement('span');
+    wrap.className = 'chipFaviconWrap';
+    wrap.style.display = 'inline-flex';
+    wrap.style.flex = '0 0 auto';
+    wrap.style.width = size + 'px';
+    wrap.style.height = size + 'px';
+    wrap.style.alignItems = 'center';
+    wrap.style.justifyContent = 'center';
+    var img = document.createElement('img');
+    img.alt = ''; img.width = size; img.height = size;
+    img.className = 'chipFavicon';
+    img.style.width = size + 'px'; img.style.height = size + 'px';
+    img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+    img.src = item.icon || faviconUrl(item.url);
+    img.addEventListener('error', function () {
+      wrap.innerHTML = FALLBACK_ICON;
+    });
+    wrap.appendChild(img);
+    return wrap;
+  }
+
+  function renderLinks() {
+    var add = document.getElementById('addPageChip');
+    if (!add) return;
+    Array.prototype.slice.call(bar.querySelectorAll('a.extChip')).forEach(function (n) {
+      if (n.parentNode) n.parentNode.removeChild(n);
+    });
+    links.forEach(function (item) {
+      var a = document.createElement('a');
+      a.className = 'summaryChip extChip';
+      a.href = item.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.style.textDecoration = 'none';
+      a.title = item.name + ' — ' + item.url;
+      var val = document.createElement('div');
+      val.className = 'chipVal';
+      val.appendChild(makeIcon(item, 22));
+      var lbl = document.createElement('div');
+      lbl.className = 'chipLabel';
+      lbl.textContent = item.name;
+      a.appendChild(val);
+      a.appendChild(lbl);
+      bar.insertBefore(a, add);
+    });
+    renderSheetList();
+  }
+
+  function renderSheetList() {
+    var list = document.getElementById('summaryAddList');
+    var note = document.getElementById('summaryAddMaxNote');
+    var submit = document.getElementById('summaryAddSubmit');
+    if (!list) return;
+    var s = strings();
+    while (list.firstChild) list.removeChild(list.firstChild);
+    if (!links.length) {
+      var empty = document.createElement('p');
+      empty.className = 'summaryAddEmpty';
+      empty.textContent = s.empty;
+      list.appendChild(empty);
+    } else {
+      links.forEach(function (item, idx) {
+        var row = document.createElement('div');
+        row.className = 'summaryAddRow';
+        row.appendChild(makeIcon(item, 24));
+        var text = document.createElement('div');
+        text.className = 'summaryAddRow-text';
+        var name = document.createElement('div');
+        name.className = 'summaryAddRow-name';
+        name.textContent = item.name;
+        var url = document.createElement('div');
+        url.className = 'summaryAddRow-url';
+        url.textContent = item.url;
+        text.appendChild(name);
+        text.appendChild(url);
+        row.appendChild(text);
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'summaryAddRemove';
+        btn.textContent = s.remove;
+        btn.setAttribute('data-remove', String(idx));
+        row.appendChild(btn);
+        list.appendChild(row);
+      });
+    }
+    var atMax = links.length >= MAX_LINKS;
+    if (submit) submit.disabled = atMax;
+    if (note) note.textContent = atMax ? s.maxNote : '';
+  }
+
+  function applyStrings() {
+    var s = strings();
+    function set(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; }
+    set('summaryAddTitle', s.addTitle);
+    set('summaryAddHint', s.addHint);
+    set('summaryAddNameLabel', s.name);
+    set('summaryAddUrlLabel', s.url);
+    set('summaryAddIconLabel', s.icon);
+    set('summaryAddIconOptional', s.iconOptional);
+    set('summaryAddSubmit', s.add);
+    set('summaryAddCancel', s.cancel);
+    var nameInput = document.getElementById('summaryAddName');
+    if (nameInput) nameInput.placeholder = s.namePh;
+    var urlInput = document.getElementById('summaryAddUrl');
+    if (urlInput) urlInput.placeholder = s.urlPh;
+    var closeBtn = document.getElementById('summaryAddClose');
+    if (closeBtn) closeBtn.setAttribute('aria-label', s.close);
+    if (prevBtn) prevBtn.setAttribute('aria-label', s.scrollLeft);
+    if (nextBtn) nextBtn.setAttribute('aria-label', s.scrollRight);
+    var sheet = document.getElementById('summaryAddSheet');
+    if (sheet) sheet.setAttribute('dir', isAr() ? 'rtl' : 'ltr');
+    renderSheetList();
+  }
+
+  function openSheet() {
+    var sheet = document.getElementById('summaryAddSheet');
+    if (!sheet) return;
+    applyStrings();
+    var err = document.getElementById('summaryAddError');
+    if (err) err.textContent = '';
+    sheet.classList.add('open');
+    sheet.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('summaryAddOpen');
+    var first = document.getElementById('summaryAddName');
+    if (first) setTimeout(function () { try { first.focus(); } catch (e) {} }, 30);
+  }
+  function closeSheet() {
+    var sheet = document.getElementById('summaryAddSheet');
+    if (!sheet) return;
+    sheet.classList.remove('open');
+    sheet.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('summaryAddOpen');
+  }
+
+  var addBtn = document.getElementById('addPageChip');
+  if (addBtn) addBtn.addEventListener('click', function (e) { e.preventDefault(); openSheet(); });
+
+  // Share chip reuses the existing site share sheet; graceful fallback if it is not loaded yet.
+  var shareBtn = document.getElementById('summaryShareBtn');
+  if (shareBtn) shareBtn.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (window.rosterSiteShare && typeof window.rosterSiteShare.open === 'function') {
+      window.rosterSiteShare.open();
+      return;
+    }
+    var url = location.href;
+    if (navigator.share) {
+      navigator.share({ title: document.title || 'Duty Roster', url: url }).catch(function () {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).catch(function () {});
+    }
+  });
+  var cancelBtn = document.getElementById('summaryAddCancel');
+  if (cancelBtn) cancelBtn.addEventListener('click', closeSheet);
+  var closeBtn = document.getElementById('summaryAddClose');
+  if (closeBtn) closeBtn.addEventListener('click', closeSheet);
+  var sheetEl = document.getElementById('summaryAddSheet');
+  if (sheetEl) sheetEl.addEventListener('click', function (e) { if (e.target === sheetEl) closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+
+  var form = document.getElementById('summaryAddForm');
+  if (form) form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var s = strings();
+    var errEl = document.getElementById('summaryAddError');
+    var nameEl = document.getElementById('summaryAddName');
+    var urlEl = document.getElementById('summaryAddUrl');
+    var iconEl = document.getElementById('summaryAddIcon');
+    var name = ((nameEl && nameEl.value) || '').trim();
+    var url = normalizeUrl(urlEl && urlEl.value);
+    var icon = normalizeIcon(iconEl && iconEl.value);
+    if (errEl) errEl.textContent = '';
+    if (!name) { if (errEl) errEl.textContent = s.required; return; }
+    if (!url) { if (errEl) errEl.textContent = s.badUrl; return; }
+    if (links.length >= MAX_LINKS) { if (errEl) errEl.textContent = s.limit; return; }
+    links.push({ name: name.slice(0, 24), url: url, icon: icon });
+    saveLinks(links);
+    renderLinks();
+    try { form.reset(); } catch (e2) {}
+    closeSheet();
+    setTimeout(updateArrows, 60);
+  });
+
+  var listEl = document.getElementById('summaryAddList');
+  if (listEl) listEl.addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== listEl && !(t.getAttribute && t.getAttribute('data-remove') != null)) t = t.parentNode;
+    if (!t || t === listEl) return;
+    var idx = parseInt(t.getAttribute('data-remove'), 10);
+    if (isNaN(idx)) return;
+    links.splice(idx, 1);
+    saveLinks(links);
+    renderLinks();
+    setTimeout(updateArrows, 60);
+  });
+
+  // ── horizontal scrolling ──
+  function maxScroll() { return Math.max(0, bar.scrollWidth - bar.clientWidth); }
+  function updateArrows() {
+    var max = maxScroll();
+    var scrollable = max > 4;
+    rail.classList.toggle('has-overflow', scrollable);
+    if (!scrollable) {
+      if (prevBtn) prevBtn.disabled = true;
+      if (nextBtn) nextBtn.disabled = true;
+      return;
+    }
+    var rtl = false;
+    try { rtl = getComputedStyle(bar).direction === 'rtl'; } catch (e) {}
+    var fromStart = Math.abs(bar.scrollLeft || 0);
+    if (fromStart > max) fromStart = max;
+    var hiddenLeft = rtl ? (max - fromStart) : fromStart;
+    var hiddenRight = max - hiddenLeft;
+    if (prevBtn) prevBtn.disabled = hiddenLeft <= 2;
+    if (nextBtn) nextBtn.disabled = hiddenRight <= 2;
+  }
+  function step(dir) {
+    var amount = Math.max(140, Math.round(bar.clientWidth * 0.55));
+    try { bar.scrollBy({ left: dir * amount, behavior: 'auto' }); }
+    catch (e) { bar.scrollLeft = (bar.scrollLeft || 0) + dir * amount; }
+    updateArrows();
+  }
+  if (prevBtn) prevBtn.addEventListener('click', function () { step(-1); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { step(1); });
+  bar.addEventListener('scroll', updateArrows, { passive: true });
+  window.addEventListener('resize', updateArrows);
+  if (window.ResizeObserver) {
+    try { new ResizeObserver(updateArrows).observe(bar); } catch (e) {}
+  }
+  bar.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+  });
+
+  // ── drag to scroll (mouse / trackpad); touch keeps native inertia ──
+  var dragging = false, moved = false, startX = 0, startLeft = 0;
+  bar.addEventListener('pointerdown', function (e) {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    if (e.button != null && e.button !== 0) return;
+    dragging = true; moved = false;
+    startX = e.clientX; startLeft = bar.scrollLeft || 0;
+    bar.classList.add('is-dragging');
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - startX;
+    if (!moved && Math.abs(dx) > 5) moved = true;
+    if (!moved) return;
+    if (e.cancelable) e.preventDefault();
+    bar.scrollLeft = startLeft - dx;
+  }, { passive: false });
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    bar.classList.remove('is-dragging');
+    if (moved) setTimeout(function () { moved = false; }, 0);
+  }
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+  bar.addEventListener('click', function (e) {
+    if (moved) { e.preventDefault(); e.stopPropagation(); }
+    moved = false;
+  }, true);
+  bar.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+  document.addEventListener('rosterLangChanged', function () {
+    applyStrings();
+    updateArrows();
+  });
+
+  applyStrings();
+  renderLinks();
+  setTimeout(updateArrows, 0);
+  setTimeout(updateArrows, 120);
+  setTimeout(updateArrows, 600);
+  window.addEventListener('load', updateArrows);
+})();
 
 
 (function loadLocalEnhancements() {

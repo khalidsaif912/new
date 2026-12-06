@@ -285,6 +285,46 @@ def test_roster_diff_pages_boot_and_script_tail_intact():
         assert last_script.count("(") == last_script.count(")"), name
 
 
+def test_flight_dispatch_guard_refuses_missing_import_source():
+    import shutil
+    import tempfile
+
+    from generate_and_send import _FD_MISSING_FROM_PAGES, verify_flight_dispatch_pages
+
+    root = Path(tempfile.mkdtemp())
+    try:
+        _FD_MISSING_FROM_PAGES.clear()
+        # Nothing published yet, no Import workbook, no marker: nothing to guard.
+        verify_flight_dispatch_pages(["2026-12"], root_dir=root)
+
+        # The marker proves the last build used the Import workbook. Losing it
+        # later must fail the build instead of silently dropping the card.
+        marker = root / "rosters" / ".versions" / "2026-12" / "last_import_used.txt"
+        marker.parent.mkdir(parents=True)
+        marker.write_text("0" * 64, encoding="utf-8")
+        try:
+            verify_flight_dispatch_pages(["2026-12"], root_dir=root)
+        except RuntimeError as exc:
+            assert "Flight Dispatch" in str(exc)
+        else:
+            raise AssertionError("missing Import source must fail the build")
+    finally:
+        _FD_MISSING_FROM_PAGES.clear()
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def test_export_generation_guards_flight_dispatch():
+    gen = (ROOT / "generate_and_send.py").read_text(encoding="utf-8")
+    assert "FLIGHT_DISPATCH_CARD_MARKER" in gen
+    # A page that already shows Flight Dispatch is never overwritten without it.
+    assert "previous_had_fd" in gen
+    assert "_FD_MISSING_FROM_PAGES.append" in gen
+    # main runs the hard verification before any email can be sent.
+    main_body = gen.split("def main():", 1)[1]
+    assert "verify_flight_dispatch_pages(month_keys)" in main_body
+    assert main_body.index("verify_flight_dispatch_pages(month_keys)") < main_body.index("send_email(subject")
+
+
 def test_mantle_version_rewrite_keeps_roster_diff_script_parseable():
     import sys
 
