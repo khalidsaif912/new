@@ -669,32 +669,32 @@
       --sh-ink: #08245C; --sh-chev: #0B3A8F;
     }
     html.blueMono .shiftCard[data-shift="Night"] .shiftSummary {
-      --sh-bg: linear-gradient(135deg,#3F5F8F 0%,#223F6B 55%,#0B1C35 100%);
-      --sh-ink: #FFFFFF; --sh-chev: #FFFFFF;
+      --sh-bg: linear-gradient(160deg,#CFE6FF 0%,#9CC9F5 55%,#5E9BE0 100%);
+      --sh-ink: #08245C; --sh-chev: #0B3A8F;
     }
     html.blueMono .shiftCard[data-shift="Standby"] .shiftSummary {
       --sh-bg: linear-gradient(135deg,#DCEBFF 0%,#A9CDF5 55%,#6E9FDB 100%);
       --sh-ink: #0B2A6B; --sh-chev: #1D4ED8;
     }
     html.blueMono .shiftCard[data-shift="Off Day"] .shiftSummary {
-      --sh-bg: linear-gradient(135deg,#5F86C4 0%,#35588F 55%,#17325C 100%);
-      --sh-ink: #FFFFFF; --sh-chev: #FFFFFF;
+      --sh-bg: linear-gradient(135deg,#C3E0FF 0%,#8FBFF0 55%,#5A93D6 100%);
+      --sh-ink: #08245C; --sh-chev: #0B3A8F;
     }
     html.blueMono .shiftCard[data-shift="Annual Leave"] .shiftSummary {
       --sh-bg: linear-gradient(135deg,#B7D9FF 0%,#6FA9EE 55%,#2F6FC9 100%);
       --sh-ink: #08245C; --sh-chev: #0B3A8F;
     }
     html.blueMono .shiftCard[data-shift="Sick Leave"] .shiftSummary {
-      --sh-bg: linear-gradient(135deg,#4F7BB8 0%,#29558F 55%,#102A4D 100%);
-      --sh-ink: #FFFFFF; --sh-chev: #FFFFFF;
+      --sh-bg: linear-gradient(135deg,#D8EAFF 0%,#A8CCF1 55%,#729FD8 100%);
+      --sh-ink: #0B2A6B; --sh-chev: #1D4ED8;
     }
     html.blueMono .shiftCard[data-shift="Training"] .shiftSummary {
       --sh-bg: linear-gradient(135deg,#E2F0FF 0%,#B7D6FA 55%,#7FAEE6 100%);
       --sh-ink: #0B2A6B; --sh-chev: #1D4ED8;
     }
     html.blueMono .shiftCard[data-shift="Other"] .shiftSummary {
-      --sh-bg: linear-gradient(135deg,#8AA9CF 0%,#5B7EA8 55%,#2C466B 100%);
-      --sh-ink: #FFFFFF; --sh-chev: #FFFFFF;
+      --sh-bg: linear-gradient(135deg,#E4EEFA 0%,#B9CEE4 55%,#8AA6C4 100%);
+      --sh-ink: #0B2A6B; --sh-chev: #1D4ED8;
     }
     html.blueMono .shiftBody { background:#fff !important; }
     html.blueMono .empRow { border-top-color:#E3EEFB !important; }
@@ -1918,9 +1918,6 @@
     /* Training tile: lives inside the Actions button group, phones only. */
     .qaCard .qaTrainingTile { display: none; }
     @media (max-width: 640px) {
-      /* Move the training shortcut from the summary bar into the button group. */
-      .summaryBar #trainingBtn,
-      .summaryBar a.summaryChip.trainingChip { display: none !important; }
       .qaCard .qaTrainingTile {
         display: flex;
         flex-direction: row; align-items: center; justify-content: space-between; gap: 10px;
@@ -2251,19 +2248,13 @@
           <span class="qaArrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
         </a>
       </div>
-      <div class="qaFlow" id="qaFlow">
-        <a class="roster-cta-btn roster-cta-btn--training qaTrainingTile" id="trainingBtnBottom" href="#" style="text-decoration:none;">
-          <span class="roster-cta-icon"><svg class="chip-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
-          <span class="roster-cta-label"><span class="qaEn">Training</span><span class="qaAr" lang="ar">التدريب</span></span>
-        </a>
-      </div>
     </div>
   </section>
 
   <!-- ════ FOOTER (status panel) ════ -->
   <div class="footer qaFooter">
     <div class="qaStatusMeta">
-      <div><strong>Last Updated:</strong> <span id="siteLastUpdated" data-site-last-updated="1">6 December 2026 / 23:27</span></div>
+      <div><strong>Last Updated:</strong> <span id="siteLastUpdated" data-site-last-updated="1">6 December 2026 / 23:36</span></div>
       <div><strong>Source:</strong> <span>Export New Roster DECEMBER  2026.xlsx</span></div>
     </div>
   </div>

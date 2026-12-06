@@ -51,7 +51,6 @@ from roster_cta_snippets import (  # noqa: E402
     QA_ICON_ALUMNI,
     QA_ICON_COPY,
     QA_ICON_ROSTER,
-    MOBILE_BOTTOM_QUICK_HTML,
     MOBILE_BOTTOM_QUICK_CSS,
     IOS_PERF_VER,
     LOAD_LOCAL_ENHANCEMENTS_EXPORT,
@@ -1329,32 +1328,32 @@ SUMMARY_TRAIN_CSS = r"""
       --sh-ink: #08245C; --sh-chev: #0B3A8F;
     }
     html.blueMono .shiftCard[data-shift="Night"] .shiftSummary {
-      --sh-bg: linear-gradient(135deg,#3F5F8F 0%,#223F6B 55%,#0B1C35 100%);
-      --sh-ink: #FFFFFF; --sh-chev: #FFFFFF;
+      --sh-bg: linear-gradient(160deg,#CFE6FF 0%,#9CC9F5 55%,#5E9BE0 100%);
+      --sh-ink: #08245C; --sh-chev: #0B3A8F;
     }
     html.blueMono .shiftCard[data-shift="Standby"] .shiftSummary {
       --sh-bg: linear-gradient(135deg,#DCEBFF 0%,#A9CDF5 55%,#6E9FDB 100%);
       --sh-ink: #0B2A6B; --sh-chev: #1D4ED8;
     }
     html.blueMono .shiftCard[data-shift="Off Day"] .shiftSummary {
-      --sh-bg: linear-gradient(135deg,#5F86C4 0%,#35588F 55%,#17325C 100%);
-      --sh-ink: #FFFFFF; --sh-chev: #FFFFFF;
+      --sh-bg: linear-gradient(135deg,#C3E0FF 0%,#8FBFF0 55%,#5A93D6 100%);
+      --sh-ink: #08245C; --sh-chev: #0B3A8F;
     }
     html.blueMono .shiftCard[data-shift="Annual Leave"] .shiftSummary {
       --sh-bg: linear-gradient(135deg,#B7D9FF 0%,#6FA9EE 55%,#2F6FC9 100%);
       --sh-ink: #08245C; --sh-chev: #0B3A8F;
     }
     html.blueMono .shiftCard[data-shift="Sick Leave"] .shiftSummary {
-      --sh-bg: linear-gradient(135deg,#4F7BB8 0%,#29558F 55%,#102A4D 100%);
-      --sh-ink: #FFFFFF; --sh-chev: #FFFFFF;
+      --sh-bg: linear-gradient(135deg,#D8EAFF 0%,#A8CCF1 55%,#729FD8 100%);
+      --sh-ink: #0B2A6B; --sh-chev: #1D4ED8;
     }
     html.blueMono .shiftCard[data-shift="Training"] .shiftSummary {
       --sh-bg: linear-gradient(135deg,#E2F0FF 0%,#B7D6FA 55%,#7FAEE6 100%);
       --sh-ink: #0B2A6B; --sh-chev: #1D4ED8;
     }
     html.blueMono .shiftCard[data-shift="Other"] .shiftSummary {
-      --sh-bg: linear-gradient(135deg,#8AA9CF 0%,#5B7EA8 55%,#2C466B 100%);
-      --sh-ink: #FFFFFF; --sh-chev: #FFFFFF;
+      --sh-bg: linear-gradient(135deg,#E4EEFA 0%,#B9CEE4 55%,#8AA6C4 100%);
+      --sh-ink: #0B2A6B; --sh-chev: #1D4ED8;
     }
     html.blueMono .shiftBody { background:#fff !important; }
     html.blueMono .empRow { border-top-color:#E3EEFB !important; }
@@ -2753,9 +2752,6 @@ def page_shell_html(date_label: str, iso_date: str, employees_total: int, depart
           <span class="roster-cta-label"><span class="qaEn">QuickList</span><span class="qaAr" lang="ar">قائمة سريعة</span></span>
           <span class="qaArrow" aria-hidden="true">{QA_ARROW_SVG}</span>
         </a>
-      </div>
-      <div class="qaFlow" id="qaFlow">
-        {MOBILE_BOTTOM_QUICK_HTML}
       </div>
     </div>
   </section>

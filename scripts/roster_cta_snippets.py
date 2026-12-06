@@ -1919,9 +1919,6 @@ MOBILE_BOTTOM_QUICK_HTML = """<a class="roster-cta-btn roster-cta-btn--training 
 MOBILE_BOTTOM_QUICK_CSS = """    /* Training tile: lives inside the Actions button group, phones only. */
     .qaCard .qaTrainingTile { display: none; }
     @media (max-width: 640px) {
-      /* Move the training shortcut from the summary bar into the button group. */
-      .summaryBar #trainingBtn,
-      .summaryBar a.summaryChip.trainingChip { display: none !important; }
       .qaCard .qaTrainingTile {
         display: flex;
         flex-direction: row; align-items: center; justify-content: space-between; gap: 10px;
