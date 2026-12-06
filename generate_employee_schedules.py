@@ -616,6 +616,19 @@ def main():
     except Exception as exc:
         print(f"⚠️  OFF month projection skipped: {exc}")
 
+    # Schedules just changed; rebuild the leaves page data from the new files.
+    # Without this the leaves page lags one roster run behind (it was rebuilt
+    # by generate_and_send before these schedules were written).
+    try:
+        _scripts = Path(__file__).resolve().parent / "scripts"
+        if str(_scripts) not in sys.path:
+            sys.path.insert(0, str(_scripts))
+        from leaves_data_build import rebuild as rebuild_leaves_data
+
+        rebuild_leaves_data(Path(__file__).resolve().parent)
+    except Exception as exc:
+        print(f"⚠️  Leaves data rebuild skipped: {exc}")
+
     print("\n" + "=" * 60)
     print("✅ All done!")
     print("=" * 60)
