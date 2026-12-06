@@ -68,6 +68,16 @@
     } catch (e) {}
   }
 
+  // Pages with the summary rail already expose these as chips, so pinning one
+  // here would be a duplicate. Hidden only on rail pages; the saved list is
+  // left untouched.
+  var RAIL_DUPLICATE_IDS = ['share', 'acceptance', 'labels', 'book', 'ideas', 'store'];
+
+  function isRailDuplicate(id) {
+    if (!document.getElementById('summaryRail')) return false;
+    return RAIL_DUPLICATE_IDS.indexOf(id) !== -1;
+  }
+
   /* ── saved actions ───────────────────────────────────────────── */
 
   function readActions() {
@@ -134,7 +144,7 @@
         return map[saved.id] || saved;
       })
       .filter(function (item) {
-        return item && item.href && item.title;
+        return item && item.href && item.title && !isRailDuplicate(item.id);
       });
   }
 

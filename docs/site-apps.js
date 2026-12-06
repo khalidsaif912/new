@@ -655,6 +655,31 @@
     });
   }
 
+  // These pages already have a chip in the homepage summary rail (#summaryRail).
+  // On pages that show the rail they must not be repeated in the bottom Actions
+  // launcher; the Add Action picker reads the same grid and follows along.
+  // Leaves is intentionally not listed: it sat in the rail before this rule.
+  var RAIL_DUPLICATE_APP_IDS = {
+    share: 1,
+    acceptance: 1,
+    labels: 1,
+    book: 1,
+    ideas: 1,
+    store: 1
+  };
+
+  function pruneRailDuplicateApps() {
+    var grid = document.getElementById('siteAppsGrid');
+    if (!grid || !document.getElementById('summaryRail')) return;
+    Object.keys(RAIL_DUPLICATE_APP_IDS).forEach(function (id) {
+      grid
+        .querySelectorAll('[data-app-id="' + id + '"], .siteAppsLink--' + id)
+        .forEach(function (el) {
+          el.parentNode && el.parentNode.removeChild(el);
+        });
+    });
+  }
+
   function ensureIdeasAppLink() {
     var grid = document.getElementById('siteAppsGrid');
     if (!grid) return;
@@ -986,6 +1011,7 @@
     var grid = document.getElementById('siteAppsGrid');
     if (!grid) return;
     removeFlightsAppLink();
+    pruneRailDuplicateApps();
 
     function findApp(id) {
       return (
