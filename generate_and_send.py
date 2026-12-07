@@ -113,6 +113,16 @@ ROSTER_PWA_HEAD_SNIPPET = """
   <meta name="mobile-web-app-capable" content="yes">
   <script>
   (function () {
+    try {
+      var on = false;
+      try { on = localStorage.getItem('rosterBlueMono') === '1'; } catch (e1) {}
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', on ? '#1d4ed8' : '#f4354b');
+    } catch (e) {}
+  })();
+  </script>
+  <script>
+  (function () {
     function siteRoot() {
       if (location.protocol === 'file:') return '';
       var path = location.pathname || '/';
@@ -4135,12 +4145,18 @@ startSummarySwitchLoop();
 
 (function bindBlueMonoChip() {{
   var chip = document.getElementById('blueMonoChip');
+  function syncThemeColor() {{
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) return;
+    meta.setAttribute('content', document.documentElement.classList.contains('blueMono') ? '#1d4ed8' : '#f4354b');
+  }}
   function sync() {{
     var on = document.documentElement.classList.contains('blueMono');
     if (chip) {{
       chip.classList.toggle('is-on', on);
       chip.setAttribute('aria-pressed', on ? 'true' : 'false');
     }}
+    syncThemeColor();
   }}
   if (chip) {{
     chip.addEventListener('click', function () {{
