@@ -46,7 +46,11 @@
       appsHint: 'Everything you used in Actions',
       issue: 'Issue',
       none: 'No audio available yet',
-      error: 'Could not load this audio'
+      error: 'Could not load this audio',
+      fabHidden: 'Audio button hidden. Long-press the cup in the player (or use the button on the home card) to bring it back.',
+      fabShown: 'Audio button is back',
+      fabHint: 'long-press to hide',
+      fabToggle: 'Floating audio button'
     },
     ar: {
       eyebrow: 'فنجان من كتاب · استمع',
@@ -65,7 +69,11 @@
       appsHint: 'كل ما كان في قائمة الإجراءات',
       issue: 'العدد',
       none: 'لا توجد مقالات صوتية بعد',
-      error: 'تعذر تحميل الصوت'
+      error: 'تعذر تحميل الصوت',
+      fabHidden: 'تم إخفاء زر الصوت. اضغط مطولاً على الفنجان في المشغّل (أو زر البطاقة في الرئيسية) لإظهاره.',
+      fabShown: 'عاد زر الصوت',
+      fabHint: 'اضغط مطولاً للإخفاء',
+      fabToggle: 'زر الصوت العائم'
     }
   };
 
@@ -321,13 +329,16 @@
     list: function () { return list.slice(); },
     titleOf: titleOf,
     cover: cover,
-    mount: mount
+    mount: mount,
+    showFab: function () { setFabHidden(false); },
+    hideFab: function () { setFabHidden(true); }
   };
 
   /* ───────────────────────── styles ───────────────────────── */
 
   var CSS = [
     '.ca,.ca *{box-sizing:border-box}',
+    '.ca{--ca-r:18px}.ca--bar{--ca-r:13px}',
     '.ca{position:relative;overflow:hidden;direction:ltr;color:#fff;border-radius:22px;padding:14px;',
     'background:radial-gradient(120% 150% at 0% 0%,#2078bd 0%,#0f4d82 46%,#0a2f52 100%);',
     'box-shadow:0 12px 30px rgba(10,47,82,.30),inset 0 1px 0 rgba(255,255,255,.2);',
@@ -343,7 +354,7 @@
 
     /* layout: card */
     '.ca--card{display:grid;grid-template-columns:58px 1fr;grid-template-areas:"cup info" "seek seek" "ctrl ctrl" "list list";gap:10px 13px;align-items:center}',
-    '.ca-cup{grid-area:cup;width:58px;height:58px;border-radius:18px;background:rgba(255,255,255,.13);',
+    '.ca-cup{grid-area:cup;width:58px;height:58px;border-radius:var(--ca-r);background:rgba(255,255,255,.13);',
     'box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);display:grid;place-items:center;transition:transform .2s,background .2s}',
     '.ca-cup:active{transform:scale(.94)}',
     '.ca-cup svg{width:44px;height:44px;overflow:visible}',
@@ -391,15 +402,15 @@
     '.ca-skip:hover{background:rgba(255,255,255,.14)}.ca-skip:active{transform:scale(.9)}',
     '.ca-skip svg,.ca-pill svg{width:20px;height:20px;fill:currentColor}',
     '.ca-pill svg{width:15px;height:15px}',
-    '.ca-play{position:relative;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:#0a2f52;',
+    '.ca-play{position:relative;width:58px;height:58px;border-radius:var(--ca-r);display:grid;place-items:center;color:#0a2f52;',
     'background:linear-gradient(160deg,#fff,#ffe3bd);box-shadow:0 6px 18px rgba(0,0,0,.28);transition:transform .15s}',
     '.ca-play:active{transform:scale(.94)}',
-    '.ca-play .ca-ring{position:absolute;inset:-5px;width:68px;height:68px;transform:rotate(-90deg);pointer-events:none}',
-    '.ca-ring circle{fill:none;stroke-width:3;stroke-linecap:round}',
+    '.ca-play .ca-ring{position:absolute;left:-5px;top:-5px;width:calc(100% + 10px);height:calc(100% + 10px);pointer-events:none;overflow:visible}',
+    '.ca-ring rect{fill:none;stroke-width:3;stroke-linecap:round}',
     '.ca-ring .bg{stroke:rgba(255,255,255,.18)}',
     '.ca-ring .fg{stroke:#ffd49a;transition:stroke-dashoffset .35s linear}',
     '.ca-play svg.ico{width:24px;height:24px;fill:currentColor}',
-    '.ca.is-playing .ca-play::before,.ca.is-blocked .ca-play::before{content:"";position:absolute;inset:0;border-radius:50%;animation:caPulse 2s ease-out infinite}',
+    '.ca.is-playing .ca-play::before,.ca.is-blocked .ca-play::before{content:"";position:absolute;inset:0;border-radius:inherit;animation:caPulse 2s ease-out infinite}',
     '@keyframes caPulse{0%{box-shadow:0 0 0 0 rgba(255,212,154,.55)}100%{box-shadow:0 0 0 16px rgba(255,212,154,0)}}',
     '.ca.is-blocked .ca-eyebrow{color:#ffd49a;opacity:1}',
     '.ca.is-loading .ca-play svg.ico{animation:caSpin .9s linear infinite}',
@@ -419,7 +430,7 @@
 
     /* bar variant (compact, used on the reading page) */
     '.ca--bar{display:grid;grid-template-columns:42px 1fr auto;grid-template-areas:"cup info ctrl";gap:10px;align-items:center;padding:9px 12px 12px;border-radius:18px}',
-    '.ca--bar .ca-cup{width:42px;height:42px;border-radius:13px}',
+    '.ca--bar .ca-cup{width:42px;height:42px}',
     '.ca--bar .ca-cup svg{width:32px;height:32px}',
     '.ca--bar .ca-title{font-size:14px;margin-top:1px}',
     '.ca--bar .ca-eyebrow{font-size:10px}',
@@ -427,7 +438,7 @@
     '.ca--bar .ca-speed,.ca--bar .ca-listbtn,.ca--bar .ca-t0,.ca--bar .ca-t1,.ca--bar .ca-list{display:none}',
     '.ca--bar .ca-skip{width:34px;height:34px}',
     '.ca--bar .ca-play{width:42px;height:42px}',
-    '.ca--bar .ca-play .ca-ring{inset:-4px;width:50px;height:50px}',
+    '.ca--bar .ca-play .ca-ring{left:-4px;top:-4px;width:calc(100% + 8px);height:calc(100% + 8px)}',
     '.ca--bar .ca-play svg.ico{width:20px;height:20px}',
     '.ca--bar .ca-seekrow{position:absolute;left:0;right:0;bottom:-6px;height:16px;display:block}',
     '.ca--bar .ca-seek{position:absolute;left:0;right:0;width:100%;bottom:0;height:16px}',
@@ -435,19 +446,32 @@
     '.ca--bar .ca-seek::-webkit-slider-thumb{width:11px;height:11px;margin-top:-4px}',
     '.caBarWrap{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:60;margin:0 0 12px}',
 
-    /* floating mini bar */
-    '.ca-mini{position:fixed;left:50%;bottom:calc(54px + env(safe-area-inset-bottom,0px));z-index:9000;width:min(94vw,430px);',
-    'transform:translate(-50%,160%);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.9,.25,1.1),opacity .3s}',
-    '.ca-mini.is-on{transform:translate(-50%,0);opacity:1;pointer-events:auto}',
-    '.ca-mini .ca{padding:8px 10px 11px;border-radius:999px}',
-    '.ca-mini .ca--bar{grid-template-columns:38px 1fr auto auto}',
-    '.ca-mini .ca-cup{width:38px;height:38px;border-radius:50%}',
-    '.ca-mini .ca-cup svg{width:28px;height:28px}',
-    '.ca-mini .ca-seekrow{left:18px;right:18px;bottom:2px}',
-    '.ca-mini .ca-close{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;opacity:.7}',
-    '.ca-mini .ca-close:hover{opacity:1;background:rgba(255,255,255,.14)}',
-    '.ca-mini .ca-close svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}',
 
+    /* floating play button */
+    '.ca-fab{position:fixed;right:14px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:9000;width:52px;height:52px;border:0;padding:0;',
+    'border-radius:16px;display:grid;place-items:center;color:#fff;cursor:pointer;direction:ltr;',
+    'background:linear-gradient(150deg,#2078bd,#0a2f52);box-shadow:0 8px 22px rgba(10,47,82,.4),inset 0 1px 0 rgba(255,255,255,.25);',
+    '-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;',
+    'transition:transform .25s cubic-bezier(.2,.9,.25,1.2),opacity .2s}',
+    '.ca-fab.is-off{transform:scale(.4);opacity:0;pointer-events:none}',
+    '.ca-fab:active{transform:scale(.94)}',
+    '.ca-fab.is-pressing{transform:scale(.8);transition:transform .65s ease-in}',
+    '.ca-fab-ico svg{width:22px;height:22px;fill:currentColor;display:block}',
+    '.ca-fab-ring{position:absolute;left:-4px;top:-4px;width:calc(100% + 8px);height:calc(100% + 8px);pointer-events:none;overflow:visible}',
+    '.ca-fab-ring rect{fill:none;stroke-width:2.6;stroke-linecap:round}',
+    '.ca-fab-ring .bg{stroke:rgba(10,47,82,.16)}',
+    '.ca-fab-ring .fg{stroke:#f2b25f;transition:stroke-dashoffset .35s linear}',
+    '.ca-fab.is-playing::before,.ca-fab.is-blocked::before{content:"";position:absolute;inset:0;border-radius:inherit;animation:caPulse 2s ease-out infinite}',
+    '.ca-fab.is-loading .ca-fab-ico svg{animation:caSpin .9s linear infinite}',
+    '.ca-toast{position:fixed;left:50%;bottom:calc(128px + env(safe-area-inset-bottom,0px));z-index:9600;max-width:min(92vw,380px);padding:10px 16px;border-radius:14px;',
+    'background:rgba(10,25,45,.94);color:#fff;font-family:inherit;font-weight:600;font-size:13px;line-height:1.45;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.3);',
+    'transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:transform .3s,opacity .3s}',
+    '.ca-toast.is-on{transform:translate(-50%,0);opacity:1}',
+    '.ca-fabbtn{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;',
+    'background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);opacity:.75;transition:opacity .2s,background .2s}',
+    '.ca-fabbtn:hover{opacity:1}.ca-fabbtn.is-on{background:rgba(255,212,154,.28);opacity:1;box-shadow:inset 0 0 0 1px rgba(255,212,154,.6)}',
+    '.ca-fabbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
+    '.ca--card .ca-info{padding-right:34px}',
     /* Home: replaces the Actions card */
     '.caHome{margin:14px 0}',
 
@@ -475,7 +499,7 @@
     '.caApps-lbl{font-size:14px;font-weight:800;line-height:1.25}',
     'html.caNoScroll{overflow:hidden}',
     '@media (min-width:640px){.caApps{align-items:center}}',
-    '@media (prefers-reduced-motion:reduce){.ca *,.ca::after,.ca-mini{animation:none!important;transition:none!important}}'
+    '@media (prefers-reduced-motion:reduce){.ca *,.ca::after,.ca-fab,.ca-fab::before{animation:none!important;transition:none!important}}'
   ].join('');
 
   function injectCss() {
@@ -500,10 +524,10 @@
       '<path d="M47 30h2.6a6.2 6.2 0 0 1 0 12.4H45" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>' +
       '<ellipse cx="30" cy="27" rx="17" ry="3.6" fill="#b86a35"/><ellipse cx="30" cy="26.4" rx="12" ry="1.6" fill="#d99157" opacity=".7"/>' +
       '<ellipse cx="30" cy="54" rx="23" ry="3.2" fill="rgba(255,255,255,.32)"/></svg>',
-    close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+    close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    fabtoggle: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M10 8.8v6.4l5-3.2z" fill="currentColor" stroke="none"/></svg>'
   };
-  var RING_LEN = 2 * Math.PI * 32; // r=32 in a 68px box
-
+  
   function fmt(s) {
     if (!isFinite(s) || s < 0) s = 0;
     var m = Math.floor(s / 60), r = Math.floor(s % 60);
@@ -518,22 +542,21 @@
     injectCss();
     opts = opts || {};
     var variant = opts.variant === 'bar' ? 'bar' : 'card';
-    var mini = !!opts.mini;
     var root = document.createElement('div');
     root.className = 'ca ca--' + (variant === 'bar' ? 'bar' : 'card');
     root.setAttribute('dir', 'ltr');
     root.innerHTML =
       '<button type="button" class="ca-cup">' + ICON.cup + '</button>' +
+      (variant === 'card' ? '<button type="button" class="ca-fabbtn">' + ICON.fabtoggle + '</button>' : '') +
       '<div class="ca-info"><div class="ca-eyebrow"><span class="ca-eq"><i></i><i></i><i></i><i></i></span><span class="ca-eb"></span></div>' +
       '<div class="ca-title"><span></span></div></div>' +
       '<div class="ca-seekrow"><span class="ca-t0">0:00</span><input class="ca-seek" type="range" min="0" max="1000" value="0" step="1"><span class="ca-t1">0:00</span></div>' +
       '<div class="ca-ctrl">' +
       '<button type="button" class="ca-pill ca-speed">1×</button>' +
       '<button type="button" class="ca-skip ca-prev">' + ICON.prev + '</button>' +
-      '<button type="button" class="ca-play"><svg class="ca-ring" viewBox="0 0 68 68"><circle class="bg" cx="34" cy="34" r="32"/><circle class="fg" cx="34" cy="34" r="32" stroke-dasharray="' + RING_LEN.toFixed(1) + '" stroke-dashoffset="' + RING_LEN.toFixed(1) + '"/></svg><span class="ca-pi"></span></button>' +
+      '<button type="button" class="ca-play"><svg class="ca-ring" viewBox="0 0 68 68" preserveAspectRatio="none"><rect class="bg" x="1.5" y="1.5" width="65" height="65" rx="22"/><rect class="fg" x="1.5" y="1.5" width="65" height="65" rx="22" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><span class="ca-pi"></span></button>' +
       '<button type="button" class="ca-skip ca-next">' + ICON.next + '</button>' +
       '<button type="button" class="ca-pill ca-listbtn">' + ICON.list + '<span class="ca-lb"></span></button>' +
-      (mini ? '<button type="button" class="ca-close" aria-label="close">' + ICON.close + '</button>' : '') +
       '</div>' +
       '<div class="ca-list"></div>';
     container.appendChild(root);
@@ -618,11 +641,35 @@
         elT0.textContent = fmt(c);
       }
       elT1.textContent = d && isFinite(d) ? fmt(d) : '0:00';
-      elFg.setAttribute('stroke-dashoffset', (RING_LEN * (1 - frac)).toFixed(1));
+      elFg.setAttribute('stroke-dashoffset', (100 * (1 - frac)).toFixed(1));
     }
 
     elPlay.addEventListener('click', function () { window.CupAudio.toggle(); });
-    elCup.addEventListener('click', function () { window.CupAudio.toggle(); });
+    // Tap the cup = play/pause; long-press the cup = show/hide the floating button.
+    (function () {
+      var t = 0, long = false;
+      elCup.addEventListener('pointerdown', function () {
+        long = false;
+        t = setTimeout(function () { long = true; setFabHidden(!fabHidden()); }, LONG_MS);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) { elCup.addEventListener(n, function () { clearTimeout(t); }); });
+      elCup.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      elCup.addEventListener('click', function (e) {
+        if (long) { long = false; e.preventDefault(); return; }
+        window.CupAudio.toggle();
+      });
+    })();
+    var fabBtn = q('.ca-fabbtn');
+    if (fabBtn) {
+      var syncFabBtn = function () {
+        fabBtn.classList.toggle('is-on', !fabHidden());
+        fabBtn.setAttribute('aria-label', tr('fabToggle'));
+        fabBtn.title = tr('fabToggle');
+      };
+      fabBtn.addEventListener('click', function () { setFabHidden(!fabHidden(), true); });
+      on('fab', syncFabBtn);
+      syncFabBtn();
+    }
     elPrev.addEventListener('click', function () { window.CupAudio.prev(); });
     elNext.addEventListener('click', function () { window.CupAudio.next(); });
     elSpeed.addEventListener('click', function () { window.CupAudio.cycleRate(); });
@@ -647,8 +694,6 @@
       window.CupAudio.seek(elSeek.value / 1000);
       dragging = false;
     });
-    var closeBtn = q('.ca-close');
-    if (closeBtn) closeBtn.addEventListener('click', function () { window.CupAudio.stop(); });
 
     var offs = [
       ['state', render], ['track', function () { render(); if (elList.children.length) renderList(); }],
@@ -657,16 +702,16 @@
     offs.forEach(function (o) { on(o[0], o[1]); });
     window.addEventListener('resize', fitTitle);
 
-    var entry = { root: root, variant: variant, mini: mini, render: render };
+    var entry = { root: root, variant: variant, render: render };
     mounted.push(entry);
 
-    if (!mini && opts.primary !== false) observePrimary(root);
+    if (opts.primary !== false) observePrimary(root);
     render();
     return entry;
   }
 
   function observePrimary(el) {
-    if (!('IntersectionObserver' in window)) { primaryVisible = 1; return; }
+    if (!('IntersectionObserver' in window)) { primaryVisible = 1; syncFab(); return; }
     if (!io) {
       io = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) {
@@ -675,33 +720,111 @@
           if (en.isIntersecting && !was) primaryVisible++;
           if (!en.isIntersecting && was) primaryVisible--;
         });
-        syncMini();
+        syncFab();
       }, { threshold: 0.35 });
     }
     io.observe(el);
   }
 
-  /* ───────────────────────── floating mini bar ───────────────────────── */
+  /* ───────────────────────── floating play button (every page) ───────────────────────── */
 
-  var miniWrap = null;
+  var FAB_KEY = 'cupAudio:fab';
+  var LONG_MS = 650;
+  var fab = null;
+  var fabEls = null;
+  var toastEl = null, toastTimer = 0;
 
-  function ensureMini() {
-    if (miniWrap) return;
+  function fabHidden() {
+    try { return localStorage.getItem(FAB_KEY) === '0'; } catch (e) { return false; }
+  }
+  function setFabHidden(h, silent) {
+    try {
+      if (h) localStorage.setItem(FAB_KEY, '0'); else localStorage.removeItem(FAB_KEY);
+    } catch (e) {}
+    syncFab();
+    emit('fab');
+    if (!silent) toast(h ? tr('fabHidden') : tr('fabShown'));
+  }
+
+  function toast(msg) {
     injectCss();
-    miniWrap = document.createElement('div');
-    miniWrap.className = 'ca-mini';
-    miniWrap.setAttribute('role', 'region');
-    miniWrap.setAttribute('aria-label', 'A Cup of Book');
-    document.body.appendChild(miniWrap);
-    mount(miniWrap, { variant: 'bar', mini: true });
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'ca-toast';
+      toastEl.setAttribute('role', 'status');
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('is-on'); }, 3200);
   }
 
-  function syncMini() {
-    var show = hasSession && primaryVisible <= 0 && !window.CupAudioNoMini;
-    if (show) ensureMini();
-    if (miniWrap) miniWrap.classList.toggle('is-on', show);
+  function ensureFab() {
+    if (fab || window.top !== window.self || !document.body) return;
+    injectCss();
+    fab = document.createElement('button');
+    fab.type = 'button';
+    fab.className = 'ca-fab is-off';
+    fab.innerHTML =
+      '<svg class="ca-fab-ring" viewBox="0 0 68 68" preserveAspectRatio="none" aria-hidden="true"><rect class="bg" x="1.5" y="1.5" width="65" height="65" rx="22"/>' +
+      '<rect class="fg" x="1.5" y="1.5" width="65" height="65" rx="22" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>' +
+      '<span class="ca-fab-ico"></span>';
+    document.body.appendChild(fab);
+    fabEls = { ico: fab.querySelector('.ca-fab-ico'), fg: fab.querySelector('.fg') };
+
+    var timer = 0, longDone = false, sx = 0, sy = 0;
+    function cancel() { clearTimeout(timer); fab.classList.remove('is-pressing'); }
+    fab.addEventListener('pointerdown', function (e) {
+      longDone = false;
+      sx = e.clientX; sy = e.clientY;
+      fab.classList.add('is-pressing');
+      timer = setTimeout(function () {
+        longDone = true;
+        fab.classList.remove('is-pressing');
+        try { if (navigator.vibrate) navigator.vibrate(18); } catch (err) {}
+        setFabHidden(true);
+      }, LONG_MS);
+    });
+    fab.addEventListener('pointermove', function (e) {
+      if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) cancel();
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) { fab.addEventListener(n, cancel); });
+    fab.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    fab.addEventListener('click', function (e) {
+      if (longDone) { longDone = false; e.preventDefault(); return; }
+      if (!ready) { readyPromise.then(function () { window.CupAudio.toggle(); }); return; }
+      window.CupAudio.toggle();
+    });
+    on('state', renderFab);
+    on('time', renderFab);
+    on('track', renderFab);
+    renderFab();
+    setTimeout(syncFab, 250); // let the first IntersectionObserver pass decide
   }
-  on('session', syncMini);
+
+  function renderFab() {
+    if (!fab) return;
+    var playing = isPlaying();
+    var loading = playing && audio.readyState < 3;
+    fab.classList.toggle('is-playing', playing && !loading);
+    fab.classList.toggle('is-blocked', blocked && !playing);
+    fabEls.ico.innerHTML = loading ? ICON.load : playing ? ICON.pause : ICON.play;
+    var label = (playing ? tr('pause') : tr('play')) + ' · A Cup of Book';
+    fab.setAttribute('aria-label', label);
+    fab.title = label + ' — ' + tr('fabHint');
+    var d = audio.duration, frac = d && isFinite(d) ? (audio.currentTime || 0) / d : 0;
+    fabEls.fg.setAttribute('stroke-dashoffset', (100 * (1 - frac)).toFixed(1));
+  }
+
+  // Hidden by the user (long press), or while a full player is on screen.
+  function syncFab() {
+    if (!fab) { ensureFab(); return; }
+    var off = fabHidden() || primaryVisible > 0 || window.CupAudioNoFab;
+    fab.classList.toggle('is-off', !!off);
+    fab.setAttribute('aria-hidden', off ? 'true' : 'false');
+    fab.tabIndex = off ? -1 : 0;
+  }
 
   /* ───────────────────────── Home: replace the Actions card ───────────────────────── */
 
@@ -829,6 +952,7 @@
     } else if (document.getElementById('summaryBar')) {
       addAppChip();
     }
+    ensureFab();
     // Language switch re-renders labels.
     if (window.MutationObserver && document.body) {
       new MutationObserver(function () {

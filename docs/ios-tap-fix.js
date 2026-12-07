@@ -2,6 +2,25 @@
  * iOS / iPadOS touch fixes — summary chips, CTA bar, training dock, lang/banner.
  * Loaded synchronously from <head> when possible.
  */
+/* A Cup of Book audio: this file is already on nearly every page, so it also pulls in
+ * the shared audio player (floating play button). Runs on every platform. */
+(function () {
+  try {
+    var me = document.currentScript && document.currentScript.src;
+    if (!me || window.CupAudio || window.top !== window.self) return;
+    var add = function () {
+      if (window.CupAudio || document.querySelector('script[data-ca-audio]')) return;
+      var s = document.createElement('script');
+      s.src = new URL('site-audio.js?v=20261207b', me).href;
+      s.async = true;
+      s.setAttribute('data-ca-audio', '1');
+      document.body.appendChild(s);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add);
+    else add();
+  } catch (e) {}
+})();
+
 (function () {
   'use strict';
 
