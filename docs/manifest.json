@@ -3,7 +3,7 @@
   "short_name": "الصادر",
   "description": "جدول مناوبات الصادر",
   "start_url": "./",
-  "scope": "/roster-site/",
+  "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#1d4ed8",
