@@ -265,6 +265,8 @@
   });
   // Audio files live in audio/ and share the image name (cup_of_book_NN.mp3).
   // Add a name here when a new article's audio is uploaded.
+  // audio/manifest.json (written by the "A Cup of Book Audio" workflow) overrides
+  // this fallback list, so new narrations appear without editing this file.
   var AUDIO = ["cup_of_book_23", "cup_of_book_24", "cup_of_book_25"];
   var AUDIO_DIR = 'audio/';
   var audioBox = document.getElementById('audioBox');
@@ -328,6 +330,18 @@
     selectIdx(0);
   } else {
     empty.style.display = 'block';
+  }
+
+  // Pick up newly generated narrations without editing this page.
+  if (window.fetch) {
+    fetch(AUDIO_DIR + 'manifest.json', { cache: 'no-cache' })
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(m) {
+        if (!m || !Array.isArray(m.audio)) return;
+        AUDIO = m.audio;
+        if (loaded.length && audioEl.paused) selectIdx(cur);
+      })
+      .catch(function() {});
   }
 
   // Share (same banner pill style)

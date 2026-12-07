@@ -1,0 +1,38 @@
+name: A Cup of Book Audio
+
+# Creates an MP3 narration (Gemini vision + Gemini TTS) for every article image
+# that has none yet. Runs every 6 hours so a new image gets its audio soon after
+# it is published, and so a run stopped by the free daily quota resumes later.
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "17 */6 * * *"
+
+concurrency:
+  group: docs-main
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Generate missing audio
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 scripts/cup_of_book_audio.py --max 3
+
+      - name: Commit and push audio
+        run: |
+          git add docs/a-cup-of-book/audio
+          bash scripts/ci_commit_and_push.sh "A Cup of Book: add generated article audio"
