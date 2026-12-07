@@ -1650,7 +1650,7 @@
     if (document.querySelector('script[data-ca-audio]')) return;
     var root = typeof getSiteRootUrl === 'function' ? getSiteRootUrl() : '';
     var s = document.createElement('script');
-    s.src = root + '/site-audio.js?v=20261207j';
+    s.src = root + '/site-audio.js?v=20261207k';
     s.defer = true;
     s.setAttribute('data-ca-audio', '1');
     (document.body || document.documentElement).appendChild(s);

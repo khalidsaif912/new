@@ -11,7 +11,7 @@
     var add = function () {
       if (window.CupAudio || document.querySelector('script[data-ca-audio]')) return;
       var s = document.createElement('script');
-      s.src = new URL('site-audio.js?v=20261207j', me).href;
+      s.src = new URL('site-audio.js?v=20261207k', me).href;
       s.async = true;
       s.setAttribute('data-ca-audio', '1');
       document.body.appendChild(s);
@@ -29,7 +29,7 @@
     if (!me || window.__rosterBlueLoaded || window.top !== window.self) return;
     var load = function (name, cb) {
       var s = document.createElement('script');
-      s.src = new URL(name + '?v=20261207j', me).href;
+      s.src = new URL(name + '?v=20261207k', me).href;
       s.async = true;
       if (cb) { s.onload = cb; s.onerror = cb; }
       document.body.appendChild(s);
