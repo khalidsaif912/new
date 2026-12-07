@@ -48,7 +48,7 @@ DEFAULT_VISION_MODELS = [
 
 EXTRACT_PROMPT = (
     "هذه صورة مقال عربي من سلسلة «فنجان من كتاب». اكتب النص الذي يُقرأ صوتياً لهذا المقال "
-    "بالعربية الفصحى، بالترتيب التالي: عنوان المقال، ثم اسم الكتاب والمؤلف بصيغة جملة "
+    "بالعربية الفصحى، بالترتيب التالي: عنوان المقال وحده في السطر الأول ثم سطر فارغ، ثم اسم الكتاب والمؤلف بصيغة جملة "
     "(من كتاب ... للمؤلف ...)، ثم نص المقال كاملاً كما هو دون تلخيص أو إضافة، بما في ذلك "
     "العناوين الفرعية المرقمة (اقرأ الرقم كلمة، مثل: أولاً، ثانياً). "
     "تجاهل الشعارات والترويسة والتذييل وتاريخ الإصدار وأي نص إنجليزي وأي نص داخل الصور. "
@@ -188,9 +188,25 @@ def article_no(path):
 
 
 def write_manifest(audio_dir):
+    """audio/manifest.json = {"audio": [keys], "titles": {key: title}} for the page player."""
+    path = audio_dir / "manifest.json"
+    titles = {}
+    if path.exists():
+        try:
+            titles = dict(json.loads(path.read_text(encoding="utf-8")).get("titles") or {})
+        except Exception:
+            titles = {}
     keys = sorted(p.stem for p in audio_dir.glob("*.mp3"))
-    (audio_dir / "manifest.json").write_text(
-        json.dumps({"audio": keys}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+    for k in keys:
+        txt = audio_dir / f"{k}.txt"
+        if k not in titles and txt.exists():
+            first = txt.read_text(encoding="utf-8").strip().splitlines()[0].strip()
+            if 3 <= len(first) <= 90:
+                titles[k] = first
+    titles = {k: v for k, v in titles.items() if k in keys}
+    path.write_text(
+        json.dumps({"audio": keys, "titles": titles}, ensure_ascii=False, indent=1) + "\n",
+        encoding="utf-8",
     )
     return keys
 

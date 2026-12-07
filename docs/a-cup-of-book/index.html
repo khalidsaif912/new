@@ -166,11 +166,6 @@
     .nav-btn:active{transform:translateY(0);filter:brightness(.98)}
 
     /* ── Empty ── */
-    .audio-box{display:none;margin:10px 12px 4px;padding:10px 12px;border-radius:14px;background:#eef4ff;direction:rtl;text-align:right}
-    .audio-box .audio-title{font:800 13px/1.4 'Plus Jakarta Sans','Sora',sans-serif;color:#1e40af;margin-bottom:6px}
-    .audio-box audio{width:100%;height:40px;display:block}
-    .audio-box a{display:inline-block;margin-top:6px;font:700 12px/1 'Plus Jakarta Sans','Sora',sans-serif;color:#1976d2;text-decoration:none}
-
     .empty{
       display:none;
       margin-top:14px;
@@ -208,6 +203,9 @@
 <body>
 <div class="wrap">
 
+  <!-- Audio player (docs/site-audio.js): compact bar, sticks to the top while reading -->
+  <div class="caBarWrap" id="caMount"></div>
+
   <div class="header">
     <div class="hCircle hCircle1"></div>
     <div class="hCircle hCircle2"></div>
@@ -236,11 +234,6 @@
     <div class="viewer-screen">
       <img id="bigImg" src="" alt="Book page">
     </div>
-    <div class="audio-box" id="audioBox">
-      <div class="audio-title">🎧 استمع إلى المقال</div>
-      <audio id="audioEl" controls preload="none"></audio>
-      <a id="audioDl" download>تحميل الصوت</a>
-    </div>
     <div class="viewer-bar">
       <span class="viewer-label" id="viewerLabel"></span>
       <div class="viewer-nav">
@@ -254,6 +247,7 @@
 
 </div>
 
+<script src="../site-audio.js?v=20261207a"></script>
 <script>
 (function(){
   var FILES = ["cup_of_book_01.jpg", "cup_of_book_02.jpg", "cup_of_book_03.jpg", "cup_of_book_04.jpg", "cup_of_book_05.jpg", "cup_of_book_06.jpg", "cup_of_book_07.jpg", "cup_of_book_09.jpg", "cup_of_book_10.jpg", "cup_of_book_11.jpg", "cup_of_book_12.jpg", "cup_of_book_13.jpg", "cup_of_book_14.jpg", "cup_of_book_15.jpg", "cup_of_book_16.jpg", "cup_of_book_17.jpg", "cup_of_book_18.jpg", "cup_of_book_19.jpg", "cup_of_book_20.jpg", "cup_of_book_21.jpg", "cup_of_book_22.jpg", "cup_of_book_23.jpg", "cup_of_book_24.jpg", "cup_of_book_25.jpg"];
@@ -263,15 +257,6 @@
     var nb = parseInt((b.match(/(\d+)/) || [0, 0])[1], 10);
     return nb - na;
   });
-  // Audio files live in audio/ and share the image name (cup_of_book_NN.mp3).
-  // Add a name here when a new article's audio is uploaded.
-  // audio/manifest.json (written by the "A Cup of Book Audio" workflow) overrides
-  // this fallback list, so new narrations appear without editing this file.
-  var AUDIO = ["cup_of_book_23", "cup_of_book_24", "cup_of_book_25"];
-  var AUDIO_DIR = 'audio/';
-  var audioBox = document.getElementById('audioBox');
-  var audioEl = document.getElementById('audioEl');
-  var audioDl = document.getElementById('audioDl');
   var BASE = 'images/';
   var loaded = [];
   var cur = 0;
@@ -282,7 +267,11 @@
   var lbl     = document.getElementById('viewerLabel');
   var empty   = document.getElementById('empty');
 
-  function selectIdx(i) {
+  var CA = window.CupAudio;
+
+  // fromUser: a tap on a cover / Prev / Next. Programmatic syncs from the player do not
+  // call back into it, so a resumed session is never overridden by the first cover.
+  function selectIdx(i, fromUser) {
     if (!loaded.length) return;
     cur = i;
     strip.querySelectorAll('.car-btn').forEach(function(b, idx) {
@@ -294,21 +283,16 @@
     lbl.textContent = label;
     viewer.style.display = 'block';
     var key = loaded[i].name.replace(/\.[^.]+$/, '');
-    audioEl.pause();
-    if (AUDIO.indexOf(key) !== -1) {
-      var url = AUDIO_DIR + key + '.mp3';
-      audioEl.src = url;
-      audioDl.href = url;
-      audioBox.style.display = 'block';
-    } else {
-      audioEl.removeAttribute('src');
-      audioBox.style.display = 'none';
+    if (fromUser && CA) {
+      CA.ready.then(function () {
+        if (CA.list().indexOf(key) !== -1) CA.select(key, { autoplay: CA.isPlaying() });
+      });
     }
   }
 
   window.nav = function(dir) {
     if (!loaded.length) return;
-    selectIdx((cur + dir + loaded.length) % loaded.length);
+    selectIdx((cur + dir + loaded.length) % loaded.length, true);
   };
 
   FILES.forEach(function(name, idx) {
@@ -322,7 +306,7 @@
     btn.innerHTML =
       (idx === 0 ? '<span class="car-new-badge">جديد</span>' : '') +
       '<img src="' + src + '" alt="Book ' + (idx + 1) + '" loading="' + (idx < 3 ? 'eager' : 'lazy') + '">';
-    btn.addEventListener('click', function(){ selectIdx(idx); });
+    btn.addEventListener('click', function(){ selectIdx(idx, true); });
     strip.appendChild(btn);
   });
 
@@ -332,16 +316,17 @@
     empty.style.display = 'block';
   }
 
-  // Pick up newly generated narrations without editing this page.
-  if (window.fetch) {
-    fetch(AUDIO_DIR + 'manifest.json', { cache: 'no-cache' })
-      .then(function(r) { return r.ok ? r.json() : null; })
-      .then(function(m) {
-        if (!m || !Array.isArray(m.audio)) return;
-        AUDIO = m.audio;
-        if (loaded.length && audioEl.paused) selectIdx(cur);
-      })
-      .catch(function() {});
+  // Audio: compact player bar at the top; keeps the cover and the player in step.
+  if (CA) {
+    CA.mount(document.getElementById('caMount'), { variant: 'bar' });
+    CA.on('track', function (e) {
+      for (var j = 0; j < loaded.length; j++) {
+        if (loaded[j].name.replace(/\.[^.]+$/, '') === e.key) {
+          if (j !== cur) selectIdx(j, false);
+          return;
+        }
+      }
+    });
   }
 
   // Share (same banner pill style)

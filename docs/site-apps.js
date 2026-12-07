@@ -1642,3 +1642,17 @@
     applyWelcomeEmoji();
   }
 })();
+
+/* A Cup of Book audio player + APP chip (docs/site-audio.js). Loaded from here so
+ * every page that already loads the apps launcher gets it without regenerating. */
+(function () {
+  try {
+    if (document.querySelector('script[data-ca-audio]')) return;
+    var root = typeof getSiteRootUrl === 'function' ? getSiteRootUrl() : '';
+    var s = document.createElement('script');
+    s.src = root + '/site-audio.js?v=20261207a';
+    s.defer = true;
+    s.setAttribute('data-ca-audio', '1');
+    (document.body || document.documentElement).appendChild(s);
+  } catch (e) {}
+})();
