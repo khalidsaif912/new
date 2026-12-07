@@ -12,7 +12,7 @@ HEAD_INJECT = """
       var on = false;
       try { on = localStorage.getItem('rosterBlueMono') === '1'; } catch (e1) {}
       var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', on ? '#1d4ed8' : '#f4354b');
+      if (meta) meta.setAttribute('content', on ? '#6fa9ee' : '#f4354b');
     } catch (e) {}
   })();
   </script>
@@ -32,7 +32,7 @@ HEAD_INJECT = """
     var p = siteRoot();
     var base = location.origin + p + (p && p.charAt(p.length - 1) !== '/' ? '/' : '');
     if (!p) base = location.origin + '/';
-    var pv = '16';
+    var pv = '17';
     var imp = (location.pathname || '').indexOf('/import/') !== -1;
     var man = base + (imp ? 'import/manifest.json' : 'manifest.json') + '?v=' + pv;
     var mlinks = document.querySelectorAll('link[rel="manifest"]');
