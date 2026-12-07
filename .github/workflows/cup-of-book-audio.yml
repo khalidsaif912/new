@@ -4,7 +4,11 @@ name: A Cup of Book Audio
 # that has none yet. Runs every 6 hours so a new image gets its audio soon after
 # it is published, and so a run stopped by the free daily quota resumes later.
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      max:
+        description: "Max articles to convert in this run"
+        default: "3"
   schedule:
     - cron: "17 */6 * * *"
 
@@ -30,7 +34,7 @@ jobs:
       - name: Generate missing audio
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python3 scripts/cup_of_book_audio.py --max 3
+        run: python3 scripts/cup_of_book_audio.py --max "${{ github.event.inputs.max || '3' }}"
 
       - name: Commit and push audio
         run: |
