@@ -83,6 +83,11 @@ def main():
 
 
 RUNTIME = r"""
+  var OLD_BASE = 'https://khalidsaif912.github.io/roster-site/';
+  var SRC = (document.currentScript && document.currentScript.src) || '';
+  // Chips point at this site's own copy (…/docs/), as the export page does.
+  var BASE = SRC ? new URL('./', SRC).href : OLD_BASE;
+
   function init() {
     var bar = document.getElementById('summaryBar') || document.querySelector('.summaryBar');
     if (!bar || bar.getAttribute('data-chips-done')) return;
@@ -104,6 +109,8 @@ RUNTIME = r"""
         var tpl = document.createElement('div');
         tpl.innerHTML = CHIPS[id];
         el = tpl.firstElementChild;
+        var href = el.getAttribute('href') || '';
+        if (href.indexOf(OLD_BASE) === 0) el.setAttribute('href', BASE + href.slice(OLD_BASE.length));
         if (prev && prev.parentNode === bar) bar.insertBefore(el, prev.nextSibling);
         else {
           var firstOwn = bar.firstElementChild;
