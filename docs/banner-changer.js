@@ -16,6 +16,64 @@
     'drop-shadow(0 1px 1px rgba(0,0,0,.7)) drop-shadow(0 0 2px rgba(255,255,255,.45))';
   const BANNER_NAME_RE = /^(banner\d+\.jpg|custom:[a-z0-9]{8,32})$/i;
 
+  const BANNER_I18N = {
+    ar: {
+      changeTitle: 'تغيير خلفية الهيدر',
+      pickerTitle: 'اختر خلفية الهيدر',
+      settings: 'إعدادات',
+      menuAria: 'إعدادات البنر والأزرار',
+      reset: 'إعادة الخلفية الافتراضية',
+      banner: 'بانر',
+      bannerNum: 'بانر رقم ',
+      menuTitle: 'ماذا يظهر على البنر؟',
+      menuSub: 'اضغط للاختيار — القائمة تنطوي بعد التحديد',
+      fabsTitle: 'أزرار الصفحة',
+      fabsSub: 'إظهار أو إخفاء الأزرار العائمة',
+      alertName: 'زر التنبيه',
+      alertHint: 'جرس التغييرات والإجازات',
+      ideasName: 'نجمة الاقتراحات',
+      ideasHint: 'فتح صفحة الاقتراحات والأفكار',
+      options: [
+        { value: 'off', name: 'بدون إخفاء', hint: 'كل العناصر تبقى ظاهرة' },
+        { value: 'title', name: 'العنوان فقط', hint: 'يبقى العنوان ويخفى الباقي' },
+        { value: 'date', name: 'التاريخ فقط', hint: 'يبقى التاريخ ويخفى الباقي' },
+        { value: 'all', name: 'إخفاء الكل', hint: 'يخفى العنوان والتاريخ والأزرار' }
+      ]
+    },
+    en: {
+      changeTitle: 'Change header background',
+      pickerTitle: 'Choose header background',
+      settings: 'Settings',
+      menuAria: 'Banner and buttons settings',
+      reset: 'Reset to default background',
+      banner: 'Banner',
+      bannerNum: 'Banner number ',
+      menuTitle: 'What shows on the banner?',
+      menuSub: 'Tap to choose — the list closes after selecting',
+      fabsTitle: 'Page buttons',
+      fabsSub: 'Show or hide the floating buttons',
+      alertName: 'Alert button',
+      alertHint: 'Changes and leave bell',
+      ideasName: 'Ideas star',
+      ideasHint: 'Open the ideas and suggestions page',
+      options: [
+        { value: 'off', name: 'No hiding', hint: 'All elements stay visible' },
+        { value: 'title', name: 'Title only', hint: 'Keep the title and hide the rest' },
+        { value: 'date', name: 'Date only', hint: 'Keep the date and hide the rest' },
+        { value: 'all', name: 'Hide everything', hint: 'Hide the title, date and buttons' }
+      ]
+    }
+  };
+
+  function pickerStrings() {
+    var l = 'en';
+    try {
+      l = localStorage.getItem('rosterLang') || document.documentElement.getAttribute('lang') || 'en';
+    } catch (e) {}
+    if (document.body && document.body.classList.contains('ar')) l = 'ar';
+    return l === 'ar' ? BANNER_I18N.ar : BANNER_I18N.en;
+  }
+
   function isIOSDevice() {
     return (
       /iP(hone|ad|od)/i.test(navigator.userAgent) ||
@@ -933,8 +991,9 @@
     const btn = document.createElement('button');
     btn.id = 'banner-changer-btn';
     btn.type = 'button';
-    btn.title = 'تغيير خلفية الهيدر';
-    btn.setAttribute('aria-label', 'Change header background');
+    const bs = pickerStrings();
+    btn.title = bs.changeTitle;
+    btn.setAttribute('aria-label', bs.changeTitle);
     btn.innerHTML =
       '<span class="banner-changer-icon" aria-hidden="true">' +
       '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" ' +
@@ -1005,10 +1064,18 @@
 
   function showBannerPicker() {
     if (document.getElementById('banner-picker')) return;
-
-    ensureCatalog(true).finally(function () {
-      openBannerPickerSheet();
-    });
+    // Open immediately with the cached catalog; refresh it in the background so
+    // pressing the button never waits on the network.
+    openBannerPickerSheet();
+    ensureCatalog(true).then(function () {
+      if (!document.getElementById('banner-picker')) return;
+      var grid = document.getElementById('bannerGrid');
+      if (grid && !grid.children.length) {
+        var sheet = document.getElementById('banner-picker');
+        if (sheet) sheet.remove();
+        openBannerPickerSheet();
+      }
+    }).catch(function () {});
   }
 
   function injectBannerPickerStyles() {
@@ -1377,6 +1444,7 @@
     if (document.getElementById('banner-picker')) return;
 
     injectBannerPickerStyles();
+    const ps = pickerStrings();
 
     const overlay = document.createElement('div');
     overlay.id = 'banner-picker';
@@ -1416,16 +1484,16 @@
     sheet.innerHTML =
       '<div id="bannerPickerHead">' +
         '<div id="bannerPickerHeadMain">' +
-          '<span id="bannerPickerTitle">اختر خلفية الهيدر</span>' +
+          '<span id="bannerPickerTitle">' + ps.pickerTitle + '</span>' +
           '<button type="button" id="bannerChromeSettingsBtn" aria-expanded="false" aria-controls="bannerChromeFadeMenu">' +
-            '<span class="bcf-gear" aria-hidden="true">⚙</span>إعدادات' +
+            '<span class="bcf-gear" aria-hidden="true">⚙</span>' + ps.settings +
           '</button>' +
         '</div>' +
         '<button type="button" id="closePicker" style="background:rgba(255,255,255,0.06);border:none;color:#b8a57a;width:28px;height:28px;border-radius:8px;font-size:15px;cursor:pointer;flex-shrink:0;">✕</button>' +
       '</div>' +
-      '<div id="bannerChromeFadeMenu" role="region" aria-label="إعدادات البنر والأزرار"></div>' +
+      '<div id="bannerChromeFadeMenu" role="region" aria-label="' + ps.menuAria + '"></div>' +
       '<div id="bannerGrid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;"></div>' +
-      '<button type="button" id="resetBanner" style="margin-top:10px;width:100%;border:none;border-radius:10px;padding:9px;font-size:12px;font-weight:700;cursor:pointer;color:#b8a57a;background:rgba(255,255,255,0.05);">إعادة الخلفية الافتراضية</button>';
+      '<button type="button" id="resetBanner" style="margin-top:10px;width:100%;border:none;border-radius:10px;padding:9px;font-size:12px;font-weight:700;cursor:pointer;color:#b8a57a;background:rgba(255,255,255,0.05);">' + ps.reset + '</button>';
 
     overlay.appendChild(sheet);
     document.body.appendChild(overlay);
@@ -1444,7 +1512,7 @@
         (name === current ? '#e0bd63' : 'transparent') +
         ';transition:border .15s;';
       const img = document.createElement('img');
-      img.alt = num ? ('بانر ' + num) : '';
+      img.alt = num ? (ps.bannerNum + num) : '';
       img.dataset.bannerName = name;
       img.style.cssText = 'width:100%;height:78px;object-fit:cover;display:block;background:#2a2b31;';
       img.onerror = function () {
@@ -1488,7 +1556,7 @@
         }
         wrap.setAttribute('role', 'button');
         wrap.setAttribute('tabindex', '0');
-        wrap.setAttribute('aria-label', num ? ('بانر رقم ' + num) : 'بانر');
+        wrap.setAttribute('aria-label', num ? (ps.bannerNum + num) : ps.banner);
         wrap.style.touchAction = 'pan-y';
         wrap.style.webkitTapHighlightColor = 'transparent';
         wrap.addEventListener('click', pick);
@@ -1727,18 +1795,36 @@
     } catch (e3) {}
   }
 
+  function refreshPickerLanguage() {
+    var ps = pickerStrings();
+    var title = document.getElementById('bannerPickerTitle');
+    if (title) title.textContent = ps.pickerTitle;
+    var settingsBtn = document.getElementById('bannerChromeSettingsBtn');
+    if (settingsBtn) {
+      settingsBtn.innerHTML = '<span class="bcf-gear" aria-hidden="true">⚙</span>' + ps.settings;
+    }
+    var reset = document.getElementById('resetBanner');
+    if (reset) reset.textContent = ps.reset;
+    var menu = document.getElementById('bannerChromeFadeMenu');
+    if (menu) {
+      menu.setAttribute('aria-label', ps.menuAria);
+      mountChromeFadeSettingsMenu();
+    }
+    var changerBtn = document.getElementById('banner-changer-btn');
+    if (changerBtn) {
+      changerBtn.title = ps.changeTitle;
+      changerBtn.setAttribute('aria-label', ps.changeTitle);
+    }
+  }
+
   function mountChromeFadeSettingsMenu() {
     var menu = document.getElementById('bannerChromeFadeMenu');
     var btn = document.getElementById('bannerChromeSettingsBtn');
     if (!menu || !btn) return;
 
     var mode = getChromeFadeMode();
-    var options = [
-      { value: 'off', name: 'بدون إخفاء', hint: 'كل العناصر تبقى ظاهرة' },
-      { value: 'title', name: 'العنوان فقط', hint: 'يبقى العنوان ويخفى الباقي' },
-      { value: 'date', name: 'التاريخ فقط', hint: 'يبقى التاريخ ويخفى الباقي' },
-      { value: 'all', name: 'إخفاء الكل', hint: 'يخفى العنوان والتاريخ والأزرار' }
-    ];
+    var ps = pickerStrings();
+    var options = ps.options;
     var alertOn = fabPrefOn('rosterFabAlertVisible');
     var ideasOn = fabPrefOn('rosterFabIdeasVisible');
 
@@ -1752,8 +1838,8 @@
     var currentOpt = optionByValue(mode);
 
     menu.innerHTML =
-      '<div class="bcf-title">ماذا يظهر على البنر؟</div>' +
-      '<div class="bcf-sub">اضغط للاختيار — القائمة تنطوي بعد التحديد</div>' +
+      '<div class="bcf-title">' + ps.menuTitle + '</div>' +
+      '<div class="bcf-sub">' + ps.menuSub + '</div>' +
       '<div class="bcf-select" id="bcfFadeSelect">' +
       '<button type="button" class="bcf-select-btn" id="bcfSelectBtn" aria-expanded="false" aria-controls="bcfFadeList">' +
       '<span class="bcf-select-main">' +
@@ -1793,12 +1879,12 @@
       '</div>' +
       '</div>' +
       '<div class="bcf-fabs">' +
-      '<div class="bcf-title">أزرار الصفحة</div>' +
-      '<div class="bcf-sub">إظهار أو إخفاء الأزرار العائمة</div>' +
+      '<div class="bcf-title">' + ps.fabsTitle + '</div>' +
+      '<div class="bcf-sub">' + ps.fabsSub + '</div>' +
       '<label class="bcf-toggle">' +
       '<span class="bcf-toggle-text">' +
-      '<span class="bcf-name">زر التنبيه</span>' +
-      '<span class="bcf-hint">جرس التغييرات والإجازات</span>' +
+      '<span class="bcf-name">' + ps.alertName + '</span>' +
+      '<span class="bcf-hint">' + ps.alertHint + '</span>' +
       '</span>' +
       '<input type="checkbox" id="bcfToggleAlertFab"' +
       (alertOn ? ' checked' : '') +
@@ -1806,8 +1892,8 @@
       '</label>' +
       '<label class="bcf-toggle">' +
       '<span class="bcf-toggle-text">' +
-      '<span class="bcf-name">نجمة الاقتراحات</span>' +
-      '<span class="bcf-hint">فتح صفحة الاقتراحات والأفكار</span>' +
+      '<span class="bcf-name">' + ps.ideasName + '</span>' +
+      '<span class="bcf-hint">' + ps.ideasHint + '</span>' +
       '</span>' +
       '<input type="checkbox" id="bcfToggleIdeasFab"' +
       (ideasOn ? ' checked' : '') +
@@ -1846,11 +1932,11 @@
       if (!open) setSelectOpen(false);
     }
 
-    btn.addEventListener('click', function (e) {
+    btn.onclick = function (e) {
       e.preventDefault();
       e.stopPropagation();
       setOpen(!menu.classList.contains('is-open'));
-    });
+    };
 
     if (selectBtn) {
       selectBtn.addEventListener('click', function (e) {
@@ -2004,6 +2090,14 @@
     });
     observer.observe(document.body, { childList: true, subtree: true });
   }
+
+  document.addEventListener('rosterLangChanged', refreshPickerLanguage);
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest('#langToggle, .langToggle')) {
+      setTimeout(refreshPickerLanguage, 140);
+    }
+  });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', waitForHeader);

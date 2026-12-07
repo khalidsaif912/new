@@ -2003,7 +2003,7 @@ IOS_PERF_VER = "20261112a"
 # Employee alert FAB + popup (striped card). Keep in both loaders.
 CHANGE_ALERT_VER = "20261207b"
 # Ticker + banners + announce popups + visit counts (Mantle backoff/cache). Bump when those JS files change.
-MANTLE_CLIENT_VER = "20261206b"
+MANTLE_CLIENT_VER = "20261207c"
 # Related apps launcher (docs/site-apps.js). Bump when the launcher JS/CSS changes.
 SITE_APPS_VER = "20261206c"
 # Quick Actions card behaviour (docs/quick-actions.js): collapse + Add Action picker.
