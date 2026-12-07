@@ -1,7 +1,7 @@
 (function () {
   let deferredPrompt = null;
 
-  const PWA_VER = '14';
+  const PWA_VER = '15';
 
   function pwaSiteRoot() {
     if (location.protocol === 'file:') return '';

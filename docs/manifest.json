@@ -6,8 +6,8 @@
   "scope": "/roster-site/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f4354b",
-  "theme_color": "#f4354b",
+  "background_color": "#1d4ed8",
+  "theme_color": "#1d4ed8",
   "lang": "ar",
   "dir": "rtl",
   "icons": [

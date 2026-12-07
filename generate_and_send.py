@@ -137,7 +137,7 @@ ROSTER_PWA_HEAD_SNIPPET = """
     var p = siteRoot();
     var base = location.origin + p + (p && p.charAt(p.length - 1) !== '/' ? '/' : '');
     if (!p) base = location.origin + '/';
-    var pv = '14';
+    var pv = '15';
     var imp = (location.pathname || '').indexOf('/import/') !== -1;
     var man = base + (imp ? 'import/manifest.json' : 'manifest.json') + '?v=' + pv;
     var mlinks = document.querySelectorAll('link[rel="manifest"]');
@@ -157,57 +157,57 @@ ROSTER_PWA_HEAD_SNIPPET = """
       document.head.appendChild(touch);
     }
     touch.href = base + 'assets/icons/icon-192.png';
-    try {{
+    try {
       var iOS = /iP(hone|ad|od)/i.test(navigator.userAgent) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      if (iOS && 'serviceWorker' in navigator) {{
-        navigator.serviceWorker.getRegistrations().then(function(regs) {{
-          regs.forEach(function(r) {{ r.unregister(); }});
-        }});
-      }}
-    }} catch (swIosErr) {{}}
-    try {{
+      if (iOS && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function(regs) {
+          regs.forEach(function(r) { r.unregister(); });
+        });
+      }
+    } catch (swIosErr) {}
+    try {
       var bn = localStorage.getItem('roster_banner_choice');
-      var paintRe = /^(banner\d+\.jpg|custom:[a-z0-9]{{8,32}})$/i;
-      if (bn && paintRe.test(bn)) {{
+      var paintRe = /^(banner\d+\.jpg|custom:[a-z0-9]{8,32})$/i;
+      if (bn && paintRe.test(bn)) {
         var bUrl = '';
         var bPos = '62% center';
-        try {{
+        try {
           var cached = JSON.parse(sessionStorage.getItem('roster_banner_paint_cache') || 'null');
-          if (!(cached && cached.name === bn && cached.url)) {{
+          if (!(cached && cached.name === bn && cached.url)) {
             cached = JSON.parse(localStorage.getItem('roster_banner_paint_cache') || 'null');
-          }}
-          if (cached && cached.name === bn && cached.url) {{
+          }
+          if (cached && cached.name === bn && cached.url) {
             bUrl = cached.url;
             if (cached.pos) bPos = cached.pos;
-          }}
-        }} catch (cacheErr) {{}}
-        if (!bUrl && /^banner\\d+\\.jpg$/i.test(bn)) {{
+          }
+        } catch (cacheErr) {}
+        if (!bUrl && /^banner\\d+\\.jpg$/i.test(bn)) {
           bUrl = base + 'assets/banners/' + bn;
-        }}
-        if (bUrl) {{
-          if (!document.getElementById('banner-early-style')) {{
+        }
+        if (bUrl) {
+          if (!document.getElementById('banner-early-style')) {
             var bes = document.createElement('style');
             bes.id = 'banner-early-style';
             bes.textContent =
-              'html.roster-banner-early .header,html.roster-banner-early .topbar{{background-image:url("' + bUrl.replace(/"/g, '') + '")!important;background-size:cover!important;background-position:' + bPos + '!important;background-repeat:no-repeat!important}}' +
-              'html.roster-banner-early .header::before,html.roster-banner-early .header::after,html.roster-banner-early .topbar::before,html.roster-banner-early .topbar::after{{content:none!important;opacity:0!important;display:none!important}}' +
-              'html.roster-banner-early .header.homeDateSplit{{padding:26px 18px 12px!important}}';
+              'html.roster-banner-early .header,html.roster-banner-early .topbar{background-image:url("' + bUrl.replace(/"/g, '') + '")!important;background-size:cover!important;background-position:' + bPos + '!important;background-repeat:no-repeat!important}' +
+              'html.roster-banner-early .header::before,html.roster-banner-early .header::after,html.roster-banner-early .topbar::before,html.roster-banner-early .topbar::after{content:none!important;opacity:0!important;display:none!important}' +
+              'html.roster-banner-early .header.homeDateSplit{padding:26px 18px 12px!important}';
             document.head.appendChild(bes);
-          }}
-          if (!document.querySelector('link[data-banner-preload="1"]')) {{
+          }
+          if (!document.querySelector('link[data-banner-preload="1"]')) {
             var bp = document.createElement('link');
             bp.rel = 'preload';
             bp.as = 'image';
             bp.href = bUrl;
             bp.setAttribute('data-banner-preload', '1');
             document.head.appendChild(bp);
-          }}
+          }
           document.documentElement.classList.add('roster-banner-early');
-        }}
-      }}
-    }} catch (bannerEarlyErr) {{}}
-  }})();
+        }
+      }
+    } catch (bannerEarlyErr) {}
+  })();
   </script>
 """
 
