@@ -501,7 +501,6 @@
       align-items:stretch;
       gap:10px;
       margin-top:0;
-      margin-inline-start:30px;
       overflow-x:auto;
       overflow-y:hidden;
       overscroll-behavior-x:contain;
@@ -595,7 +594,7 @@
       box-shadow:0 8px 20px rgba(15,23,42,.12);
       border-color:#475569;
     }
-    /* Keep the employee chip (or Schedule when logged out) fixed while the train scrolls. */
+    /* Keep the employee chip (or Schedule when logged out) fixed at the far edge. */
     .summaryRail.has-overflow .summaryBar .summaryChip.is-pinned {
       position: sticky;
       inset-inline-start: 2px;
@@ -2156,7 +2155,7 @@
       <div class="chipLabel" id="welcomeName"></div>
     </a>
     <button type="button" class="summaryChip statsChip" id="qaStatsBtn" title="Employees / Departments">
-      <div class="chipVal" id="qaStatsNum">53</div>
+      <div class="chipVal" id="qaStatsNum">58</div>
       <div class="chipLabel" id="qaStatsWord" data-key="employees">Employees</div>
     </button>
     <a href="https://khalidsaif912.github.io/roster-site/training/" id="trainingBtn" class="summaryChip trainingChip" title="Training" aria-label="Training" style="text-decoration:none;">
@@ -3057,7 +3056,7 @@
   <!-- ════ FOOTER (status panel) ════ -->
   <div class="footer qaFooter">
     <div class="qaStatusMeta">
-      <div><strong>Last Updated:</strong> <span id="siteLastUpdated" data-site-last-updated="1">7 December 2026 / 00:03</span></div>
+      <div><strong>Last Updated:</strong> <span id="siteLastUpdated" data-site-last-updated="1">7 December 2026 / 05:49</span></div>
       <div><strong>Source:</strong> <span>Export New Roster DECEMBER  2026.xlsx</span></div>
     </div>
   </div>
@@ -4160,7 +4159,7 @@ function goToEmployeeSchedule(empName) {
 // Language Toggle
 // ══════════════════════════════════════════════════
 var LANG = localStorage.getItem('rosterLang') || 'en';
-window.__summaryCounts = window.__summaryCounts || { employees: 53, departments: 7 };
+window.__summaryCounts = window.__summaryCounts || { employees: 58, departments: 7 };
 window.__summarySwitchMode = 'employees';
 var T = {
   en: {
@@ -4211,7 +4210,7 @@ function updateQaStats() {
     word.dataset.key = 'departments';
     if(btn) btn.classList.add('is-alt');
   } else {
-    num.textContent = counts.employees != null ? counts.employees : 53;
+    num.textContent = counts.employees != null ? counts.employees : 58;
     word.textContent = t.employees;
     word.dataset.key = 'employees';
     if(btn) btn.classList.remove('is-alt');

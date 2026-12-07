@@ -1160,7 +1160,6 @@ SUMMARY_TRAIN_CSS = r"""
       align-items:stretch;
       gap:10px;
       margin-top:0;
-      margin-inline-start:30px;
       overflow-x:auto;
       overflow-y:hidden;
       overscroll-behavior-x:contain;
@@ -1254,7 +1253,7 @@ SUMMARY_TRAIN_CSS = r"""
       box-shadow:0 8px 20px rgba(15,23,42,.12);
       border-color:#475569;
     }
-    /* Keep the employee chip (or Schedule when logged out) fixed while the train scrolls. */
+    /* Keep the employee chip (or Schedule when logged out) fixed at the far edge. */
     .summaryRail.has-overflow .summaryBar .summaryChip.is-pinned {
       position: sticky;
       inset-inline-start: 2px;
