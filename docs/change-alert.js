@@ -421,6 +421,9 @@
   }
 
   function buildAlertFromDiff(empId, diffData, lang) {
+    var diffMonth = String((diffData && diffData.month) || '').trim();
+    var rosterMonth = currentRosterMonth();
+    if (diffMonth && rosterMonth && diffMonth !== rosterMonth) return null;
     var rows = (diffData && diffData.changes) || [];
     if (!rows.length) return null;
 
@@ -508,8 +511,31 @@
     return !!(alert && alert.kind === 'org');
   }
 
+  function currentRosterMonth() {
+    var path = String(window.location.pathname || '');
+    var m = path.match(/\/date\/(\d{4}-\d{2})-\d{2}/);
+    if (m) return m[1];
+    m = path.match(/\/(\d{4}-\d{2})-\d{2}\//);
+    if (m) return m[1];
+    try {
+      var parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Muscat', year: 'numeric', month: '2-digit'
+      }).formatToParts(new Date());
+      var map = {};
+      parts.forEach(function (p) { if (p.type !== 'literal') map[p.type] = p.value; });
+      return (map.year || '') + '-' + (map.month || '');
+    } catch (e) {
+      var d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    }
+  }
+
   /** When a new roster is published, show a notice even if this employee's own days did not change. */
   function buildOrgWideAlertFromDiff(diffData, lang) {
+    var diffMonth = String((diffData && diffData.month) || '').trim();
+    var rosterMonth = currentRosterMonth();
+    // Ignore a stale diff from another month: it is not an update to this roster.
+    if (diffMonth && rosterMonth && diffMonth !== rosterMonth) return null;
     var rows = (diffData && diffData.changes) || [];
     var newFile = prettyRosterName(diffData && diffData.new_file);
     var oldFile = prettyRosterName(diffData && diffData.old_file);
@@ -1629,11 +1655,7 @@
     return [
       siteKind(),
       rosterUpdateFingerprint(alert) || '-',
-      diffFingerprint(meta.diffData) || '-',
-      absenceListFingerprint(meta.absData) || '-',
-      personal || '-',
-      trainingFingerprint(meta.trainData) || '-',
-      siteUpdateFingerprint(meta.siteData) || '-'
+      diffFingerprint(meta.diffData) || '-'
     ].join('::');
   }
 
@@ -1652,8 +1674,6 @@
       sources.push('absence');
     }
     if (trainingFingerprint(meta.trainData)) sources.push('training');
-    // Site stamp alone still forces a popup for other publishes (banners, etc.).
-    if (!sources.length && siteUpdateFingerprint(meta.siteData)) sources.push('site');
     return sources;
   }
 
@@ -1756,11 +1776,7 @@
     var meta = normalizeUpdateMeta(updateMeta);
     var hasAny =
       !!(alert && alert.is_active) ||
-      !!(meta.absData && Number(meta.absData.total_records) > 0) ||
-      !!(meta.personalAbsences && meta.personalAbsences.length) ||
-      !!trainingFingerprint(meta.trainData) ||
-      !!diffFingerprint(meta.diffData) ||
-      !!siteUpdateFingerprint(meta.siteData);
+      !!diffFingerprint(meta.diffData);
     if (!hasAny) return false;
     var fp = buildUpdateFingerprint(alert, meta);
     lastUpdateFingerprint = fp;
@@ -2153,45 +2169,7 @@ function renderGlobalGuestAlerts() {
       siteData: siteData,
       personalAbsences: []
     };
-    var orgAlert = buildOrgWideAlertFromDiff(diffData, lang);
-    var absCount = Number((absData && absData.total_records) || 0) ||
-      ((absData && absData.records && absData.records.length) || 0);
-    var guestAbsAlert = null;
-    if (absCount) {
-      guestAbsAlert = {
-        is_active: true,
-        force_show: true,
-        kind: 'absences-list',
-        change_hash: 'guestabs_' + absenceListFingerprint(absData),
-        total_changed_days: 0,
-        summary: {
-          ar: t('guestAbsenceSummary', 'ar'),
-          en: t('guestAbsenceSummary', 'en')
-        },
-        days: []
-      };
-    }
-    var trainAlert = buildTrainingAlert(trainData);
-    var alert = null;
-    if (orgAlert && guestAbsAlert) {
-      var merged = mergeGuestSummary(orgAlert, guestAbsAlert);
-      alert = {
-        is_active: true,
-        force_show: true,
-        kind: 'org',
-        roster_name: orgAlert.roster_name || '',
-        change_hash: 'guestcombo_' + orgAlert.change_hash + '_' + guestAbsAlert.change_hash,
-        total_changed_days: 0,
-        summary: merged,
-        days: [],
-        diff_meta: orgAlert.diff_meta || null
-      };
-    } else {
-      alert = orgAlert || guestAbsAlert || trainAlert || buildSiteAlert(siteData);
-    }
-    if (alert && trainAlert && alert !== trainAlert) {
-      alert.change_hash = String(alert.change_hash || '') + '|train|' + trainAlert.change_hash;
-    }
+    var alert = buildOrgWideAlertFromDiff(diffData, lang);
     if (alert) alert = enrichAlertSummary(alert, [], updateMeta);
 
     if (!alert || !alert.is_active) {
@@ -2270,11 +2248,7 @@ function renderForEmployee(empId) {
         siteData: result.siteData || null,
         personalAbsences: absences
       };
-      var hasAbsList = !!(absData && Number(absData.total_records) > 0);
-      var trainAlert = buildTrainingAlert(updateMeta.trainData);
-      var siteAlert = buildSiteAlert(updateMeta.siteData);
-
-      if ((!alert || !alert.is_active) && !absences.length && !hasAbsList && !trainAlert && !siteAlert) {
+      if (!alert || !alert.is_active) {
         if (currentEmpId === empId) {
           clearAlertState();
         }
@@ -2282,7 +2256,7 @@ function renderForEmployee(empId) {
       }
 
       if (absences.length) {
-        var baseHash = (alert && alert.is_active && alert.change_hash) ? alert.change_hash : 'absence';
+        var baseHash = (alert && alert.change_hash) ? alert.change_hash : 'roster';
         var hasShiftDays = !!(alert && alert.days && alert.days.length);
         var keepOrg = isOrgAlert(alert);
         alert = {
@@ -2290,7 +2264,7 @@ function renderForEmployee(empId) {
           force_show: true,
           kind: keepOrg ? 'org' : (alert && alert.kind) || '',
           roster_name: (alert && alert.roster_name) || '',
-          change_hash: baseHash + '|abs|' + absences.join('|'),
+          change_hash: baseHash,
           total_changed_days: hasShiftDays ? alert.total_changed_days : absences.length,
           summary: (hasShiftDays || keepOrg)
             ? alert.summary
@@ -2301,45 +2275,8 @@ function renderForEmployee(empId) {
           days: hasShiftDays ? alert.days : [],
           diff_meta: (alert && alert.diff_meta) || null
         };
-      } else if ((!alert || !alert.is_active) && hasAbsList) {
-        // Site-wide new absences list even when this employee has no personal rows.
-        var dr = (absData && absData.date_range) || {};
-        var range = [dr.from, dr.to].filter(Boolean).join(' — ');
-        var nRec = Number(absData.total_records) || 0;
-        var arLines = [t('newAbsencesList', 'ar')];
-        var enLines = [t('newAbsencesList', 'en')];
-        if (range) {
-          arLines.push(t('absencesListRange', 'ar', range));
-          enLines.push(t('absencesListRange', 'en', range));
-        }
-        if (nRec) {
-          arLines.push(t('absencesListCount', 'ar', nRec));
-          enLines.push(t('absencesListCount', 'en', nRec));
-        }
-        alert = {
-          is_active: true,
-          force_show: true,
-          kind: 'absences-list',
-          change_hash: 'abslist_' + absenceListFingerprint(absData),
-          total_changed_days: 0,
-          summary: {
-            ar: arLines.join('\n'),
-            en: enLines.join('\n')
-          },
-          days: []
-        };
-      } else if (!alert || !alert.is_active) {
-        alert = trainAlert || siteAlert;
       }
 
-      if (!alert || !alert.is_active) {
-        if (currentEmpId === empId) clearAlertState();
-        return;
-      }
-
-      if (trainAlert && alert.kind !== 'training') {
-        alert.change_hash = String(alert.change_hash || '') + '|train|' + trainAlert.change_hash;
-      }
       alert = enrichAlertSummary(alert, absences, updateMeta);
 
       lastRenderedEmpId = empId;

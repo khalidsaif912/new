@@ -2001,7 +2001,7 @@ I18N_APPS_AR = "moreApps:'Ã˜ÂªÃ˜Â·Ã˜Â¨Ã™Å Ã™â€šÃ˜Â§�
 # Ã¢â€â‚¬Ã¢â€â‚¬ iOS performance: defer heavy scripts, no duplicate ios-tap-fix Ã¢â€â‚¬Ã¢â€â‚¬
 IOS_PERF_VER = "20261112a"
 # Employee alert FAB + popup (striped card). Keep in both loaders.
-CHANGE_ALERT_VER = "20261020a"
+CHANGE_ALERT_VER = "20261207a"
 # Ticker + banners + announce popups + visit counts (Mantle backoff/cache). Bump when those JS files change.
 MANTLE_CLIENT_VER = "20261206b"
 # Related apps launcher (docs/site-apps.js). Bump when the launcher JS/CSS changes.
