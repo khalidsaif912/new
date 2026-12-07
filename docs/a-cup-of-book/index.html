@@ -166,6 +166,11 @@
     .nav-btn:active{transform:translateY(0);filter:brightness(.98)}
 
     /* ── Empty ── */
+    .audio-box{display:none;margin:10px 12px 4px;padding:10px 12px;border-radius:14px;background:#eef4ff;direction:rtl;text-align:right}
+    .audio-box .audio-title{font:800 13px/1.4 'Plus Jakarta Sans','Sora',sans-serif;color:#1e40af;margin-bottom:6px}
+    .audio-box audio{width:100%;height:40px;display:block}
+    .audio-box a{display:inline-block;margin-top:6px;font:700 12px/1 'Plus Jakarta Sans','Sora',sans-serif;color:#1976d2;text-decoration:none}
+
     .empty{
       display:none;
       margin-top:14px;
@@ -231,6 +236,11 @@
     <div class="viewer-screen">
       <img id="bigImg" src="" alt="Book page">
     </div>
+    <div class="audio-box" id="audioBox">
+      <div class="audio-title">🎧 استمع إلى المقال</div>
+      <audio id="audioEl" controls preload="none"></audio>
+      <a id="audioDl" download>تحميل الصوت</a>
+    </div>
     <div class="viewer-bar">
       <span class="viewer-label" id="viewerLabel"></span>
       <div class="viewer-nav">
@@ -253,6 +263,13 @@
     var nb = parseInt((b.match(/(\d+)/) || [0, 0])[1], 10);
     return nb - na;
   });
+  // Audio files live in audio/ and share the image name (cup_of_book_NN.mp3).
+  // Add a name here when a new article's audio is uploaded.
+  var AUDIO = ["cup_of_book_23", "cup_of_book_24", "cup_of_book_25"];
+  var AUDIO_DIR = 'audio/';
+  var audioBox = document.getElementById('audioBox');
+  var audioEl = document.getElementById('audioEl');
+  var audioDl = document.getElementById('audioDl');
   var BASE = 'images/';
   var loaded = [];
   var cur = 0;
@@ -274,6 +291,17 @@
     if (i === 0) label = 'جديد · ' + label;
     lbl.textContent = label;
     viewer.style.display = 'block';
+    var key = loaded[i].name.replace(/\.[^.]+$/, '');
+    audioEl.pause();
+    if (AUDIO.indexOf(key) !== -1) {
+      var url = AUDIO_DIR + key + '.mp3';
+      audioEl.src = url;
+      audioDl.href = url;
+      audioBox.style.display = 'block';
+    } else {
+      audioEl.removeAttribute('src');
+      audioBox.style.display = 'none';
+    }
   }
 
   window.nav = function(dir) {
