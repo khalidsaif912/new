@@ -457,7 +457,13 @@
     '.ca-fab.is-off{transform:scale(.4);opacity:0;pointer-events:none}',
     '.ca-fab:active{transform:scale(.94)}',
     '.ca-fab.is-pressing{transform:scale(.8);transition:transform .65s ease-in}',
-    '.ca-fab-ico svg{width:22px;height:22px;fill:currentColor;display:block}',
+    '.ca-fab-ico svg{width:36px;height:36px;display:block;overflow:visible}',
+    '.ca-fab .ca-steam path{opacity:.5;transform-box:fill-box;transform-origin:50% 100%}',
+    '.ca-fab.is-playing .ca-steam path{animation:caSteam 2.8s ease-in-out infinite}',
+    '.ca-fab.is-playing .ca-steam path:nth-child(2){animation-delay:.7s}',
+    '.ca-fab.is-playing .ca-steam path:nth-child(3){animation-delay:1.4s}',
+    '.ca-fab.is-playing .ca-fab-ico{animation:caBob 3s ease-in-out infinite}',
+    '.ca-fab.is-blue .ca-steam path{stroke:#08245C}.ca-fab.is-blue .cb{fill:#fff}.ca-fab.is-blue .ch{stroke:#fff}.ca-fab.is-blue .cs{fill:rgba(8,36,92,.28)}',
     /* Blue theme: same blue as the Afternoon shift card */
     '.ca-fab.is-blue{background:linear-gradient(135deg,#CDE7FF 0%,#8CC4FA 55%,#4A90E2 100%);color:#08245C;box-shadow:0 8px 22px rgba(47,111,201,.38),inset 0 1px 0 rgba(255,255,255,.65)}',
     '.ca-fab.is-blue .ca-fab-ring .bg{stroke:rgba(8,36,92,.16)}.ca-fab.is-blue .ca-fab-ring .fg{stroke:#0B3A8F}',
@@ -468,7 +474,6 @@
     '.ca-fab-ring .bg{stroke:rgba(10,47,82,.16)}',
     '.ca-fab-ring .fg{stroke:#f2b25f;transition:stroke-dashoffset .35s linear}',
     '.ca-fab.is-playing::before,.ca-fab.is-blocked::before{content:"";position:absolute;inset:0;border-radius:inherit;animation:caPulse 2s ease-out infinite}',
-    '.ca-fab.is-loading .ca-fab-ico svg{animation:caSpin .9s linear infinite}',
     '.ca-toast{position:fixed;left:50%;bottom:calc(128px + env(safe-area-inset-bottom,0px));z-index:9600;max-width:min(92vw,380px);padding:10px 16px;border-radius:14px;',
     'background:rgba(10,25,45,.94);color:#fff;font-family:inherit;font-weight:600;font-size:13px;line-height:1.45;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.3);',
     'transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:transform .3s,opacity .3s}',
@@ -526,10 +531,10 @@
     next: '<svg viewBox="0 0 24 24"><path d="M15.8 5H18v14h-2.2zM5 5.7v12.6a.8.8 0 0 0 1.25.66l8.15-5.1a.8.8 0 0 0 0-1.32L6.25 5.04A.8.8 0 0 0 5 5.7z"/></svg>',
     list: '<svg viewBox="0 0 24 24"><path d="M4 6.5h16v2H4zM4 11h16v2H4zM4 15.5h10v2H4z"/></svg>',
     cup: '<svg viewBox="0 0 64 64" aria-hidden="true"><g class="ca-steam"><path d="M24 21c-4-3.5 3-6 0-10.5"/><path d="M32 21c-4-3.5 3-6 0-10.5"/><path d="M40 21c-4-3.5 3-6 0-10.5"/></g>' +
-      '<path d="M13 27h34v9.5A14.5 14.5 0 0 1 32.5 51h-5A14.5 14.5 0 0 1 13 36.5z" fill="#fff"/>' +
-      '<path d="M47 30h2.6a6.2 6.2 0 0 1 0 12.4H45" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>' +
+      '<path class="cb" d="M13 27h34v9.5A14.5 14.5 0 0 1 32.5 51h-5A14.5 14.5 0 0 1 13 36.5z" fill="#fff"/>' +
+      '<path class="ch" d="M47 30h2.6a6.2 6.2 0 0 1 0 12.4H45" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>' +
       '<ellipse cx="30" cy="27" rx="17" ry="3.6" fill="#b86a35"/><ellipse cx="30" cy="26.4" rx="12" ry="1.6" fill="#d99157" opacity=".7"/>' +
-      '<ellipse cx="30" cy="54" rx="23" ry="3.2" fill="rgba(255,255,255,.32)"/></svg>',
+      '<ellipse class="cs" cx="30" cy="54" rx="23" ry="3.2" fill="rgba(255,255,255,.32)"/></svg>',
     close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     fabtoggle: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M10 8.8v6.4l5-3.2z" fill="currentColor" stroke="none"/></svg>'
   };
@@ -775,7 +780,7 @@
     fab.innerHTML =
       '<svg class="ca-fab-ring" viewBox="0 0 68 68" preserveAspectRatio="none" aria-hidden="true"><rect class="bg" x="1.5" y="1.5" width="65" height="65" rx="22"/>' +
       '<rect class="fg" x="1.5" y="1.5" width="65" height="65" rx="22" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>' +
-      '<span class="ca-fab-ico"></span>';
+      '<span class="ca-fab-ico">' + ICON.cup + '</span>';
     document.body.appendChild(fab);
     fabEls = { ico: fab.querySelector('.ca-fab-ico'), fg: fab.querySelector('.fg') };
 
@@ -854,8 +859,8 @@
     var playing = isPlaying();
     var loading = playing && audio.readyState < 3;
     fab.classList.toggle('is-playing', playing && !loading);
+    fab.classList.toggle('is-loading', loading);
     fab.classList.toggle('is-blocked', blocked && !playing);
-    fabEls.ico.innerHTML = loading ? ICON.load : playing ? ICON.pause : ICON.play;
     var label = (playing ? tr('pause') : tr('play')) + ' · A Cup of Book';
     fab.setAttribute('aria-label', label);
     fab.title = label + ' — ' + tr('fabHint');
