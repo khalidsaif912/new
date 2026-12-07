@@ -88,6 +88,20 @@
       pointer-events:none;
     }
 
+    .caSoon{
+      display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+      margin:8px auto 0;padding:8px 16px;width:max-content;max-width:100%;
+      border-radius:999px;font-size:12.5px;font-weight:800;
+      color:#0b4a6f;background:linear-gradient(135deg,#e1f5fe,#dbeafe);
+      border:1px solid rgba(14,127,168,.28);box-shadow:0 4px 14px rgba(14,127,168,.14);
+      animation:caSoonIn .28s ease both;
+    }
+    .caSoon[hidden]{display:none}
+    .caSoon-sep{opacity:.45}
+    .caSoon-en{font-weight:700;opacity:.8}
+    .caSoon-dot{width:8px;height:8px;border-radius:50%;background:#0e7fa8;animation:caSoonPulse 1.4s ease-in-out infinite}
+    @keyframes caSoonPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.6);opacity:.4}}
+    @keyframes caSoonIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
     .car-done-badge{
       position:absolute;bottom:2px;inset-inline-end:2px;z-index:2;
       width:18px;height:18px;border-radius:50%;
@@ -222,6 +236,12 @@
 
   <!-- Audio player (docs/site-audio.js): compact bar, sticks to the top while reading -->
   <div class="caBarWrap" id="caMount"></div>
+  <div class="caSoon" id="caSoon" role="status" aria-live="polite" hidden>
+    <span class="caSoon-dot" aria-hidden="true"></span>
+    <span class="caSoon-ar">الصوت قادم قريباً</span>
+    <span class="caSoon-sep" aria-hidden="true">·</span>
+    <span class="caSoon-en">Audio coming soon</span>
+  </div>
 
   <div class="header">
     <div class="hCircle hCircle1"></div>
@@ -264,7 +284,7 @@
 
 </div>
 
-<script src="../site-audio.js?v=20261207i"></script>
+<script src="../site-audio.js?v=20261207j"></script>
 <script>
 (function(){
   var FILES = ["cup_of_book_01.jpg", "cup_of_book_02.jpg", "cup_of_book_03.jpg", "cup_of_book_04.jpg", "cup_of_book_05.jpg", "cup_of_book_06.jpg", "cup_of_book_07.jpg", "cup_of_book_09.jpg", "cup_of_book_10.jpg", "cup_of_book_11.jpg", "cup_of_book_12.jpg", "cup_of_book_13.jpg", "cup_of_book_14.jpg", "cup_of_book_15.jpg", "cup_of_book_16.jpg", "cup_of_book_17.jpg", "cup_of_book_18.jpg", "cup_of_book_19.jpg", "cup_of_book_20.jpg", "cup_of_book_21.jpg", "cup_of_book_22.jpg", "cup_of_book_23.jpg", "cup_of_book_24.jpg", "cup_of_book_25.jpg"];
@@ -300,6 +320,12 @@
     lbl.textContent = label;
     viewer.style.display = 'block';
     var key = loaded[i].name.replace(/\.[^.]+$/, '');
+    if (CA) {
+      CA.ready.then(function () {
+        var soon = document.getElementById('caSoon');
+        if (soon && cur === i) soon.hidden = CA.list().indexOf(key) !== -1;
+      });
+    }
     if (CA && CA.isListened(key)) {
       var tag = document.createElement('span');
       tag.className = 'done-tag';
