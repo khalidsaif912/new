@@ -41,3 +41,11 @@ def test_import_pages_get_app_and_blue_chips():
     assert "site-blue.js" in _read("docs/ios-tap-fix.js")
     assert ".summaryBar" in _read("docs/site-audio.js")
     assert "blueMonoChip" in _read("docs/site-blue.js")
+
+
+def test_import_and_acceptance_get_full_chip_train():
+    assert "site-chips.js" in _read("docs/ios-tap-fix.js")
+    assert "ios-tap-fix.js" in _read("generate_acceptance.py")
+    chips = _read("docs/site-chips.js")
+    for cid in ("leavesChip", "summaryShareBtn", "gamesChipBtn", "addPageChip"):
+        assert cid in chips, cid

@@ -11,7 +11,7 @@
     var add = function () {
       if (window.CupAudio || document.querySelector('script[data-ca-audio]')) return;
       var s = document.createElement('script');
-      s.src = new URL('site-audio.js?v=20261207g', me).href;
+      s.src = new URL('site-audio.js?v=20261207h', me).href;
       s.async = true;
       s.setAttribute('data-ca-audio', '1');
       document.body.appendChild(s);
@@ -21,17 +21,24 @@
   } catch (e) {}
 })();
 
-/* Blue theme chip + CSS for pages that do not carry them inline (import roster). */
+/* Shortcuts train + Blue theme chip for pages that do not carry them inline
+ * (import roster, acceptance). The export page has both, so nothing loads there. */
 (function () {
   try {
     var me = document.currentScript && document.currentScript.src;
     if (!me || window.__rosterBlueLoaded || window.top !== window.self) return;
+    var load = function (name, cb) {
+      var s = document.createElement('script');
+      s.src = new URL(name + '?v=20261207h', me).href;
+      s.async = true;
+      if (cb) { s.onload = cb; s.onerror = cb; }
+      document.body.appendChild(s);
+    };
     var add = function () {
       if (window.__rosterBlueLoaded || document.getElementById('blueMonoChip')) return;
-      var s = document.createElement('script');
-      s.src = new URL('site-blue.js?v=20261207g', me).href;
-      s.async = true;
-      document.body.appendChild(s);
+      if (!document.querySelector('.summaryBar')) return;
+      if (document.getElementById('addPageChip')) { load('site-blue.js'); return; }
+      load('site-chips.js', function () { load('site-blue.js'); });
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add);
     else add();
