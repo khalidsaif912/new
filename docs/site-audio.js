@@ -120,6 +120,24 @@
   function currentKey() { return keyAt(idx >= 0 ? idx : 0); }
   function isPlaying() { return !audio.paused && !audio.ended; }
 
+  /* Articles heard to the end. Stored on this device only. */
+  var DONE = 'cupAudio:done';
+  function doneList() {
+    try { var a = JSON.parse(localStorage.getItem(DONE) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function isListened(key) { return doneList().indexOf(key) !== -1; }
+  function markListened(key) {
+    var a = doneList();
+    if (a.indexOf(key) === -1) {
+      a.push(key);
+      try { localStorage.setItem(DONE, JSON.stringify(a)); } catch (e) {}
+    }
+    emit('listened', { key: key });
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key === DONE) emit('listened', {});
+  });
+
   function readState() {
     try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; }
   }
@@ -242,7 +260,11 @@
     if (!leaving) saveState(true);
     emit('state');
   });
-  audio.addEventListener('ended', function () { next(true); });
+  audio.addEventListener('ended', function () {
+    var k = currentKey();
+    if (k) markListened(k);
+    next(true);
+  });
   audio.addEventListener('waiting', function () { emit('state'); });
   audio.addEventListener('playing', function () { emit('state'); });
   audio.addEventListener('loadedmetadata', function () { emit('time'); });
@@ -325,6 +347,8 @@
     cycleRate: cycleRate,
     isPlaying: isPlaying,
     currentKey: currentKey,
+    isListened: isListened,
+    listened: doneList,
     hasTrack: function () { return idx >= 0; },
     list: function () { return list.slice(); },
     titleOf: titleOf,
