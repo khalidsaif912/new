@@ -558,6 +558,13 @@
     .summaryBar a.extChip .chipFavicon {
       width:22px; height:22px; border-radius:5px; object-fit:contain; background:#fff;
     }
+    .summaryBar a.extChip {
+      -webkit-touch-callout:none;
+      -webkit-user-select:none;
+      user-select:none;
+      transition:transform .15s ease, box-shadow .15s ease;
+    }
+    .summaryBar a.extChip:active { transform:scale(.97); }
     .summaryChip.shareChip .chipVal { color:#2563eb; }
     .summaryChip.shareChip:hover { transform:translateY(-3px); box-shadow:0 8px 20px rgba(37,99,235,.18); }
     a.summaryChip.acceptanceChip .chipVal { color:#15803d; }
@@ -755,6 +762,7 @@
     }
     .summaryAddBtn--primary { background:linear-gradient(135deg,#1e40af,#1976d2); color:#fff; }
     .summaryAddBtn--muted { background:#eef2ff; color:#1e40af; }
+    .summaryAddBtn--danger { grid-column:1 / -1; background:#fee2e2; color:#b91c1c; }
     .summaryAddBtn:disabled { opacity:.5; cursor:default; }
     .summaryAddList { display:flex; flex-direction:column; gap:8px; margin-top:14px; }
     .summaryAddRow {
@@ -3006,7 +3014,7 @@
   <!-- ════ FOOTER (status panel) ════ -->
   <div class="footer qaFooter">
     <div class="qaStatusMeta">
-      <div><strong>Last Updated:</strong> <span id="siteLastUpdated" data-site-last-updated="1">7 December 2026 / 05:59</span></div>
+      <div><strong>Last Updated:</strong> <span id="siteLastUpdated" data-site-last-updated="1">7 December 2026 / 06:14</span></div>
       <div><strong>Source:</strong> <span>Export New Roster DECEMBER  2026.xlsx</span></div>
     </div>
   </div>
@@ -3118,6 +3126,7 @@
       <div class="summaryAddActions">
         <button type="submit" class="summaryAddBtn summaryAddBtn--primary" id="summaryAddSubmit">Add</button>
         <button type="button" class="summaryAddBtn summaryAddBtn--muted" id="summaryAddCancel">Cancel</button>
+        <button type="button" class="summaryAddBtn summaryAddBtn--danger" id="summaryAddDelete" hidden>Delete</button>
       </div>
     </form>
     <div class="summaryAddList" id="summaryAddList"></div>
@@ -4900,21 +4909,25 @@ function goToRosterDiff(event) {
   function isAr() { return lang() === 'ar'; }
   function strings() {
     return isAr() ? {
-      addTitle: 'إضافة صفحة', addHint: 'أضف أي رابط كزر. حتى 3 أزرار.',
+      addTitle: 'إضافة صفحة', addHint: 'أضف أي رابط كزر. حتى 3 أزرار. اضغط مطولًا على الزر لتعديله أو حذفه.',
       name: 'اسم الصفحة', namePh: 'مثال: بوابة الطاقم',
       url: 'الرابط', urlPh: 'https://example.com',
       icon: 'رابط الأيقونة', iconOptional: 'اختياري — اتركه فارغاً لأخذ أيقونة الموقع',
       add: 'إضافة', cancel: 'إلغاء', remove: 'حذف', close: 'إغلاق',
+      editTitle: 'تعديل الصفحة', editHint: 'عدّل الاسم أو الرابط، أو احذف الزر.',
+      save: 'حفظ', delete: 'حذف الزر',
       empty: 'لا توجد صفحات مضافة بعد.', maxNote: 'وصلت للحد الأقصى (3).',
       required: 'اكتب اسم الصفحة والرابط.', badUrl: 'الرابط غير صالح. أضف https://',
       limit: 'يمكنك إضافة 3 صفحات فقط.',
       scrollLeft: 'تمرير لليسار', scrollRight: 'تمرير لليمين'
     } : {
-      addTitle: 'Add a page', addHint: 'Turn any link into a chip. Up to 3.',
+      addTitle: 'Add a page', addHint: 'Turn any link into a chip. Up to 3. Long-press a chip to edit or remove it.',
       name: 'Page name', namePh: 'e.g. Crew Portal',
       url: 'URL', urlPh: 'https://example.com',
       icon: 'Icon URL', iconOptional: 'Optional — leave blank to use the site favicon',
       add: 'Add', cancel: 'Cancel', remove: 'Remove', close: 'Close',
+      editTitle: 'Edit page', editHint: 'Change the name or URL, or delete the chip.',
+      save: 'Save', delete: 'Delete chip',
       empty: 'No custom pages yet.', maxNote: 'You have reached the limit (3).',
       required: 'Enter a page name and URL.', badUrl: 'Invalid URL. Try adding https://',
       limit: 'You can add up to 3 pages.',
@@ -4939,6 +4952,7 @@ function goToRosterDiff(event) {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(arr.slice(0, MAX_LINKS))); } catch (e) {}
   }
   var links = loadLinks();
+  var editingIndex = -1;
 
   function normalizeUrl(raw) {
     raw = String(raw || '').trim();
@@ -4990,7 +5004,7 @@ function goToRosterDiff(event) {
     Array.prototype.slice.call(bar.querySelectorAll('a.extChip')).forEach(function (n) {
       if (n.parentNode) n.parentNode.removeChild(n);
     });
-    links.forEach(function (item) {
+    links.forEach(function (item, idx) {
       var a = document.createElement('a');
       a.className = 'summaryChip extChip';
       a.href = item.url;
@@ -4998,6 +5012,7 @@ function goToRosterDiff(event) {
       a.rel = 'noopener noreferrer';
       a.style.textDecoration = 'none';
       a.title = item.name + ' — ' + item.url;
+      a.setAttribute('data-ext-index', String(idx));
       var val = document.createElement('div');
       val.className = 'chipVal';
       val.appendChild(makeIcon(item, 22));
@@ -5006,6 +5021,7 @@ function goToRosterDiff(event) {
       lbl.textContent = item.name;
       a.appendChild(val);
       a.appendChild(lbl);
+      bindExtLongPress(a, idx);
       bar.insertBefore(a, add);
     });
     renderSheetList();
@@ -5053,6 +5069,86 @@ function goToRosterDiff(event) {
     if (note) note.textContent = atMax ? s.maxNote : '';
   }
 
+  function applyMode() {
+    var s = strings();
+    var editing = editingIndex >= 0 && !!links[editingIndex];
+    var title = document.getElementById('summaryAddTitle');
+    var hint = document.getElementById('summaryAddHint');
+    var submit = document.getElementById('summaryAddSubmit');
+    var del = document.getElementById('summaryAddDelete');
+    if (title) title.textContent = editing ? s.editTitle : s.addTitle;
+    if (hint) hint.textContent = editing ? s.editHint : s.addHint;
+    if (submit) {
+      submit.textContent = editing ? s.save : s.add;
+      submit.disabled = !editing && links.length >= MAX_LINKS;
+    }
+    if (del) del.hidden = !editing;
+  }
+
+  function fillEditFields(index) {
+    var item = links[index];
+    if (!item) return;
+    var nameEl = document.getElementById('summaryAddName');
+    var urlEl = document.getElementById('summaryAddUrl');
+    var iconEl = document.getElementById('summaryAddIcon');
+    if (nameEl) nameEl.value = item.name || '';
+    if (urlEl) urlEl.value = item.url || '';
+    if (iconEl) iconEl.value = item.icon || '';
+  }
+
+  function startEdit(index) {
+    var item = links[index];
+    if (!item) return;
+    var sheet = document.getElementById('summaryAddSheet');
+    if (sheet && sheet.classList.contains('open') && editingIndex === index) return;
+    editingIndex = index;
+    openSheet();
+    fillEditFields(index);
+    var err = document.getElementById('summaryAddError');
+    if (err) err.textContent = '';
+  }
+
+  function bindExtLongPress(el, index) {
+    var timer = null;
+    var fired = false;
+    var sx = 0;
+    var sy = 0;
+    function stop() {
+      if (timer) { clearTimeout(timer); timer = null; }
+    }
+    el.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      fired = false;
+      sx = e.clientX || 0;
+      sy = e.clientY || 0;
+      stop();
+      timer = setTimeout(function () {
+        timer = null;
+        fired = true;
+        try { if (navigator.vibrate) navigator.vibrate(15); } catch (e2) {}
+        startEdit(index);
+      }, 550);
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (Math.abs((e.clientX || 0) - sx) > 8 || Math.abs((e.clientY || 0) - sy) > 8) stop();
+    });
+    el.addEventListener('pointerup', stop);
+    el.addEventListener('pointercancel', stop);
+    el.addEventListener('pointerleave', stop);
+    el.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+      stop();
+      startEdit(index);
+    });
+    el.addEventListener('click', function (e) {
+      if (fired) {
+        e.preventDefault();
+        e.stopPropagation();
+        fired = false;
+      }
+    }, true);
+  }
+
   function applyStrings() {
     var s = strings();
     function set(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; }
@@ -5075,12 +5171,17 @@ function goToRosterDiff(event) {
     var sheet = document.getElementById('summaryAddSheet');
     if (sheet) sheet.setAttribute('dir', isAr() ? 'rtl' : 'ltr');
     renderSheetList();
+    applyMode();
   }
 
   function openSheet() {
     var sheet = document.getElementById('summaryAddSheet');
     if (!sheet) return;
     applyStrings();
+    if (editingIndex < 0) {
+      var formEl = document.getElementById('summaryAddForm');
+      if (formEl) { try { formEl.reset(); } catch (e) {} }
+    }
     var err = document.getElementById('summaryAddError');
     if (err) err.textContent = '';
     sheet.classList.add('open');
@@ -5095,10 +5196,18 @@ function goToRosterDiff(event) {
     sheet.classList.remove('open');
     sheet.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('summaryAddOpen');
+    editingIndex = -1;
+    var formEl = document.getElementById('summaryAddForm');
+    if (formEl) { try { formEl.reset(); } catch (e) {} }
+    applyMode();
   }
 
   var addBtn = document.getElementById('addPageChip');
-  if (addBtn) addBtn.addEventListener('click', function (e) { e.preventDefault(); openSheet(); });
+  if (addBtn) addBtn.addEventListener('click', function (e) {
+    e.preventDefault();
+    editingIndex = -1;
+    openSheet();
+  });
 
   // Share chip reuses the existing site share sheet; graceful fallback if it is not loaded yet.
   var shareBtn = document.getElementById('summaryShareBtn');
@@ -5121,6 +5230,15 @@ function goToRosterDiff(event) {
   if (cancelBtn) cancelBtn.addEventListener('click', closeSheet);
   var closeBtn = document.getElementById('summaryAddClose');
   if (closeBtn) closeBtn.addEventListener('click', closeSheet);
+  var deleteBtn = document.getElementById('summaryAddDelete');
+  if (deleteBtn) deleteBtn.addEventListener('click', function () {
+    if (editingIndex < 0 || !links[editingIndex]) return;
+    links.splice(editingIndex, 1);
+    saveLinks(links);
+    renderLinks();
+    closeSheet();
+    setTimeout(updateArrows, 60);
+  });
   var sheetEl = document.getElementById('summaryAddSheet');
   if (sheetEl) sheetEl.addEventListener('click', function (e) { if (e.target === sheetEl) closeSheet(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
@@ -5139,6 +5257,14 @@ function goToRosterDiff(event) {
     if (errEl) errEl.textContent = '';
     if (!name) { if (errEl) errEl.textContent = s.required; return; }
     if (!url) { if (errEl) errEl.textContent = s.badUrl; return; }
+    if (editingIndex >= 0 && links[editingIndex]) {
+      links[editingIndex] = { name: name.slice(0, 24), url: url, icon: icon };
+      saveLinks(links);
+      renderLinks();
+      closeSheet();
+      setTimeout(updateArrows, 60);
+      return;
+    }
     if (links.length >= MAX_LINKS) { if (errEl) errEl.textContent = s.limit; return; }
     links.push({ name: name.slice(0, 24), url: url, icon: icon });
     saveLinks(links);
@@ -5346,10 +5472,9 @@ function goToRosterDiff(event) {
     addScript(root + '/install-pwa.js?v=20260814pwa');
     addScript(root + '/bg-texture-shuffle.js?v=' + ver);
     addScript(root + '/alert-sound.js?v=20260814t');
-    addScript(root + '/change-alert.js?v=20261207a');
+    addScript(root + '/change-alert.js?v=20261207b');
     addScript(root + '/ideas-prompt.js?v=20261020h');
     addScript(root + '/holiday-ticker.js?v=20261206b');
-    addScript(root + '/feature-update-badge.js?v=20260814k');
     addScript(root + '/training-new-badge.js?v=20260819n');
     addScript(root + '/shift-swap.js?v=' + ver);
   }

@@ -2369,7 +2369,8 @@ function boot() {
       }
     } catch (forceErr) {}
     boot();
-    loadFeatureUpdateBadge();
+    // Feature update badge (Chat ticker) is disabled.
+    // loadFeatureUpdateBadge();
     // One delayed retry in case another script sets the saved employee id shortly after load.
     setTimeout(boot, 1800);
   }
