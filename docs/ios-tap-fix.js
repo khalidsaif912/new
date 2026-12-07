@@ -11,9 +11,26 @@
     var add = function () {
       if (window.CupAudio || document.querySelector('script[data-ca-audio]')) return;
       var s = document.createElement('script');
-      s.src = new URL('site-audio.js?v=20261207f', me).href;
+      s.src = new URL('site-audio.js?v=20261207g', me).href;
       s.async = true;
       s.setAttribute('data-ca-audio', '1');
+      document.body.appendChild(s);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add);
+    else add();
+  } catch (e) {}
+})();
+
+/* Blue theme chip + CSS for pages that do not carry them inline (import roster). */
+(function () {
+  try {
+    var me = document.currentScript && document.currentScript.src;
+    if (!me || window.__rosterBlueLoaded || window.top !== window.self) return;
+    var add = function () {
+      if (window.__rosterBlueLoaded || document.getElementById('blueMonoChip')) return;
+      var s = document.createElement('script');
+      s.src = new URL('site-blue.js?v=20261207g', me).href;
+      s.async = true;
       document.body.appendChild(s);
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add);

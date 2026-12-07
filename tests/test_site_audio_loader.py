@@ -35,3 +35,9 @@ def test_cup_page_keeps_player_and_listened_badge():
     html = _read("docs/a-cup-of-book/index.html")
     assert "site-audio.js" in html and 'id="caMount"' in html
     assert "car-done-badge" in html
+
+
+def test_import_pages_get_app_and_blue_chips():
+    assert "site-blue.js" in _read("docs/ios-tap-fix.js")
+    assert ".summaryBar" in _read("docs/site-audio.js")
+    assert "blueMonoChip" in _read("docs/site-blue.js")

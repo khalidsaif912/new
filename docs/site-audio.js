@@ -995,7 +995,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeApps(); });
 
   function addAppChip() {
-    var bar = document.getElementById('summaryBar');
+    var bar = document.getElementById('summaryBar') || document.querySelector('.summaryBar');
     if (!bar || document.getElementById('appChipBtn')) return;
     injectCss();
     var btn = document.createElement('button');
@@ -1024,7 +1024,7 @@
     if (document.querySelector('section.qaCard')) {
       addAppChip();
       replaceActionsCard();
-    } else if (document.getElementById('summaryBar')) {
+    } else if (document.getElementById('summaryBar') || document.querySelector('.summaryBar')) {
       addAppChip();
     }
     ensureFab();
