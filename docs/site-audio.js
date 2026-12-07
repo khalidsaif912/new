@@ -409,7 +409,8 @@
     '.ca-ring rect{fill:none;stroke-width:3;stroke-linecap:round}',
     '.ca-ring .bg{stroke:rgba(255,255,255,.18)}',
     '.ca-ring .fg{stroke:#ffd49a;transition:stroke-dashoffset .35s linear}',
-    '.ca-play svg.ico{width:24px;height:24px;fill:currentColor}',
+    '.ca-play svg.ico{width:24px;height:24px;fill:currentColor;display:block}',
+    '.ca-pi,.ca-fab-ico{display:grid;place-items:center;line-height:0;width:100%;height:100%}',
     '.ca.is-playing .ca-play::before,.ca.is-blocked .ca-play::before{content:"";position:absolute;inset:0;border-radius:inherit;animation:caPulse 2s ease-out infinite}',
     '@keyframes caPulse{0%{box-shadow:0 0 0 0 rgba(255,212,154,.55)}100%{box-shadow:0 0 0 16px rgba(255,212,154,0)}}',
     '.ca.is-blocked .ca-eyebrow{color:#ffd49a;opacity:1}',
@@ -437,9 +438,9 @@
     '.ca--bar .ca-ctrl{display:flex;gap:2px}',
     '.ca--bar .ca-speed,.ca--bar .ca-listbtn,.ca--bar .ca-t0,.ca--bar .ca-t1,.ca--bar .ca-list{display:none}',
     '.ca--bar .ca-skip{width:34px;height:34px}',
-    '.ca--bar .ca-play{width:42px;height:42px}',
+    '.ca--bar .ca-play{width:36px;height:36px}',
     '.ca--bar .ca-play .ca-ring{left:-4px;top:-4px;width:calc(100% + 8px);height:calc(100% + 8px)}',
-    '.ca--bar .ca-play svg.ico{width:20px;height:20px}',
+    '.ca--bar .ca-play svg.ico{width:18px;height:18px}',
     '.ca--bar .ca-seekrow{position:absolute;left:0;right:0;bottom:-6px;height:16px;display:block}',
     '.ca--bar .ca-seek{position:absolute;left:0;right:0;width:100%;bottom:0;height:16px}',
     '.ca--bar .ca-seek::-webkit-slider-runnable-track{height:3px;border-radius:0}',
@@ -448,7 +449,7 @@
 
 
     /* floating play button */
-    '.ca-fab{position:fixed;right:14px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:9000;width:52px;height:52px;border:0;padding:0;',
+    '.ca-fab{position:fixed;left:16px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:9000;width:52px;height:52px;border:0;padding:0;',
     'border-radius:16px;display:grid;place-items:center;color:#fff;cursor:pointer;direction:ltr;',
     'background:linear-gradient(150deg,#2078bd,#0a2f52);box-shadow:0 8px 22px rgba(10,47,82,.4),inset 0 1px 0 rgba(255,255,255,.25);',
     '-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;',
@@ -457,6 +458,11 @@
     '.ca-fab:active{transform:scale(.94)}',
     '.ca-fab.is-pressing{transform:scale(.8);transition:transform .65s ease-in}',
     '.ca-fab-ico svg{width:22px;height:22px;fill:currentColor;display:block}',
+    /* Blue theme: same blue as the Afternoon shift card */
+    '.ca-fab.is-blue{background:linear-gradient(135deg,#CDE7FF 0%,#8CC4FA 55%,#4A90E2 100%);color:#08245C;box-shadow:0 8px 22px rgba(47,111,201,.38),inset 0 1px 0 rgba(255,255,255,.65)}',
+    '.ca-fab.is-blue .ca-fab-ring .bg{stroke:rgba(8,36,92,.16)}.ca-fab.is-blue .ca-fab-ring .fg{stroke:#0B3A8F}',
+    '.ca-fab.is-blue.is-playing::before,.ca-fab.is-blue.is-blocked::before{animation-name:caPulseBlue}',
+    '@keyframes caPulseBlue{0%{box-shadow:0 0 0 0 rgba(74,144,226,.55)}100%{box-shadow:0 0 0 16px rgba(74,144,226,0)}}',
     '.ca-fab-ring{position:absolute;left:-4px;top:-4px;width:calc(100% + 8px);height:calc(100% + 8px);pointer-events:none;overflow:visible}',
     '.ca-fab-ring rect{fill:none;stroke-width:2.6;stroke-linecap:round}',
     '.ca-fab-ring .bg{stroke:rgba(10,47,82,.16)}',
@@ -513,7 +519,7 @@
   /* ───────────────────────── UI: player ───────────────────────── */
 
   var ICON = {
-    play: '<svg class="ico" viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>',
+    play: '<svg class="ico" viewBox="0 0 24 24"><path d="M7.6 6.82v10.36c0 .79.87 1.27 1.54.84l8.14-5.18c.62-.39.62-1.29 0-1.69L9.14 5.98C8.47 5.55 7.6 6.03 7.6 6.82z"/></svg>',
     pause: '<svg class="ico" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4.4" height="15" rx="1.4"/><rect x="13.6" y="4.5" width="4.4" height="15" rx="1.4"/></svg>',
     load: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-2.6A6.4 6.4 0 1 1 12 5.6z"/></svg>',
     prev: '<svg viewBox="0 0 24 24"><path d="M6 5h2.2v14H6zM19 5.7v12.6a.8.8 0 0 1-1.25.66L9.6 13.2a.8.8 0 0 1 0-1.32l8.15-5.1A.8.8 0 0 1 19 5.7z"/></svg>',
@@ -799,8 +805,48 @@
     on('state', renderFab);
     on('time', renderFab);
     on('track', renderFab);
+    layoutFab();
+    applyBlue();
+    window.addEventListener('resize', layoutFab);
+    window.addEventListener('storage', function (e) { if (e.key === 'rosterBlueMono') applyBlue(); });
+    if (window.MutationObserver) {
+      new MutationObserver(applyBlue).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      // the star button is added after load and can move (alert beside it)
+      new MutationObserver(layoutFab).observe(document.body, { childList: true });
+    }
+    [400, 1200, 2500, 5000].forEach(function (ms) { setTimeout(layoutFab, ms); });
     renderFab();
     setTimeout(syncFab, 250); // let the first IntersectionObserver pass decide
+  }
+
+  // Sit directly above the star button (#ideasFab) — and the updates button if present.
+  var STAR_IDS = ['ideasFab', 'featureNotesFab'];
+  function layoutFab() {
+    if (!fab) return;
+    var top = null, cx = null;
+    STAR_IDS.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el || el.hidden) return;
+      var cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return;
+      var r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0 || r.left > window.innerWidth / 2) return;
+      if (top === null || r.top < top) { top = r.top; cx = r.left + r.width / 2; }
+    });
+    if (top !== null) {
+      fab.style.left = Math.max(8, Math.round(cx - 26)) + 'px';
+      fab.style.bottom = Math.round(window.innerHeight - top + 12) + 'px';
+    } else {
+      fab.style.left = '';
+      fab.style.bottom = '';
+    }
+  }
+
+  function applyBlue() {
+    if (!fab) return;
+    var on = document.documentElement.classList.contains('blueMono');
+    if (!on) { try { on = localStorage.getItem('rosterBlueMono') === '1'; } catch (e) {} }
+    fab.classList.toggle('is-blue', !!on);
   }
 
   function renderFab() {
