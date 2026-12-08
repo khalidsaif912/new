@@ -49,3 +49,10 @@ def test_import_and_acceptance_get_full_chip_train():
     chips = _read("docs/site-chips.js")
     for cid in ("leavesChip", "summaryShareBtn", "gamesChipBtn", "addPageChip"):
         assert cid in chips, cid
+
+
+def test_floating_icons_share_one_stack():
+    js = _read("docs/site-audio.js")
+    assert "STACK_GAP" in js and "bindLongHide" in js
+    for pref in ("rosterFabAlertVisible", "rosterFabIdeasVisible"):
+        assert pref in js

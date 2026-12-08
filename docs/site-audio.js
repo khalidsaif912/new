@@ -49,6 +49,7 @@
       error: 'Could not load this audio',
       fabHidden: 'Audio button hidden. Long-press the cup in the player (or use the button on the home card) to bring it back.',
       fabShown: 'Audio button is back',
+      iconHidden: 'Icon hidden. Bring it back from the banner settings.',
       fabHint: 'long-press to hide',
       fabToggle: 'Floating audio button'
     },
@@ -72,6 +73,7 @@
       error: 'تعذر تحميل الصوت',
       fabHidden: 'تم إخفاء زر الصوت. اضغط مطولاً على الفنجان في المشغّل (أو زر البطاقة في الرئيسية) لإظهاره.',
       fabShown: 'عاد زر الصوت',
+      iconHidden: 'تم إخفاء الأيقونة. يمكنك إظهارها من إعدادات البنر.',
       fabHint: 'اضغط مطولاً للإخفاء',
       fabToggle: 'زر الصوت العائم'
     }
@@ -837,9 +839,11 @@
     layoutFab();
     applyBlue();
     window.addEventListener('resize', layoutFab);
+    window.addEventListener('rosterFabPrefsChange', layoutFab);
+    window.addEventListener('storage', layoutFab);
     window.addEventListener('storage', function (e) { if (e.key === 'rosterBlueMono') applyBlue(); });
     if (window.MutationObserver) {
-      new MutationObserver(applyBlue).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      new MutationObserver(function () { applyBlue(); layoutFab(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
       // the star button is added after load and can move (alert beside it)
       new MutationObserver(layoutFab).observe(document.body, { childList: true });
     }
@@ -848,27 +852,93 @@
     setTimeout(syncFab, 250); // let the first IntersectionObserver pass decide
   }
 
-  // Sit directly above the star button (#ideasFab) — and the updates button if present.
+  /* One column of floating icons, bottom-left: alert (bottom) -> star -> cup (top).
+   * Every visible icon is 48px with the same 12px gap; hide one and the rest close the gap. */
+  var STACK_GAP = 12, STACK_SIZE = 48;
   var STAR_IDS = ['ideasFab', 'featureNotesFab'];
+  var HIDE_PREFS = {
+    chg: { key: 'rosterFabAlertVisible', cls: 'roster-hide-alert-fab' },
+    star: { key: 'rosterFabIdeasVisible', cls: 'roster-hide-ideas-fab' }
+  };
+
+  function stackShown(el) {
+    if (!el || el.hidden) return false;
+    if (el === fab) return !fab.classList.contains('is-off');
+    var cs = getComputedStyle(el);
+    return cs.display !== 'none' && cs.visibility !== 'hidden';
+  }
+  function starEl() {
+    for (var i = 0; i < STAR_IDS.length; i++) {
+      var el = document.getElementById(STAR_IDS[i]);
+      if (stackShown(el)) return el;
+    }
+    return null;
+  }
+
+  function hideByPref(def) {
+    try { localStorage.setItem(def.key, '0'); } catch (e) {}
+    document.documentElement.classList.add(def.cls);
+    try { window.dispatchEvent(new CustomEvent('rosterFabPrefsChange')); } catch (e2) {}
+    toast(tr('iconHidden'));
+    layoutFab();
+  }
+
+  // Long-press (650 ms) hides the icon; the click that follows is swallowed.
+  function bindLongHide(el, hide) {
+    if (!el || el.getAttribute('data-ca-lp')) return;
+    el.setAttribute('data-ca-lp', '1');
+    var timer = 0, done = false, sx = 0, sy = 0;
+    function cancel() { clearTimeout(timer); }
+    el.addEventListener('pointerdown', function (e) {
+      done = false; sx = e.clientX; sy = e.clientY;
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        done = true;
+        try { if (navigator.vibrate) navigator.vibrate(18); } catch (err) {}
+        hide();
+      }, LONG_MS);
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) cancel();
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) { el.addEventListener(n, cancel); });
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    el.addEventListener('click', function (e) {
+      if (done) { done = false; e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+  }
+
+  var layoutQueued = false;
   function layoutFab() {
-    if (!fab) return;
-    var top = null, cx = null;
+    if (layoutQueued) return;
+    layoutQueued = true;
+    setTimeout(function () { layoutQueued = false; doLayout(); }, 0);
+  }
+  function doLayout() {
+    var root = document.documentElement;
+    var raised = root.classList.contains('has-news-ticker') || root.classList.contains('has-float-dock');
+    var base = (raised ? '48px' : '16px') + ' + env(safe-area-inset-bottom, 0px)';
+    var chg = document.getElementById('chg-dot');
+    var star = starEl();
+    if (chg) bindLongHide(chg, function () { hideByPref(HIDE_PREFS.chg); });
     STAR_IDS.forEach(function (id) {
       var el = document.getElementById(id);
-      if (!el || el.hidden) return;
-      var cs = getComputedStyle(el);
-      if (cs.display === 'none' || cs.visibility === 'hidden') return;
-      var r = el.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0 || r.left > window.innerWidth / 2) return;
-      if (top === null || r.top < top) { top = r.top; cx = r.left + r.width / 2; }
+      if (el && id === 'ideasFab') bindLongHide(el, function () { hideByPref(HIDE_PREFS.star); });
     });
-    if (top !== null) {
-      fab.style.left = Math.max(8, Math.round(cx - fab.offsetWidth / 2)) + 'px';
-      fab.style.bottom = Math.round(window.innerHeight - top + 12) + 'px';
-    } else {
-      fab.style.left = '';
-      fab.style.bottom = '';
-    }
+    var slot = 0;
+    [chg, star, fab].forEach(function (el) {
+      if (el && el !== fab && !el.getAttribute('data-ca-watch') && window.MutationObserver) {
+        el.setAttribute('data-ca-watch', '1');
+        new MutationObserver(layoutFab).observe(el, { attributes: true, attributeFilter: ['hidden', 'class'] });
+      }
+      if (!stackShown(el)) return;
+      var off = slot * (STACK_SIZE + STACK_GAP);
+      el.style.setProperty('position', 'fixed', 'important');
+      el.style.setProperty('left', '16px', 'important');
+      el.style.setProperty('right', 'auto', 'important');
+      el.style.setProperty('bottom', 'calc(' + base + ' + ' + off + 'px)', 'important');
+      slot++;
+    });
   }
 
   function applyBlue() {
@@ -899,6 +969,7 @@
     fab.classList.toggle('is-off', !!off);
     fab.setAttribute('aria-hidden', off ? 'true' : 'false');
     fab.tabIndex = off ? -1 : 0;
+    layoutFab();
   }
 
   /* ───────────────────────── Home: replace the Actions card ───────────────────────── */
