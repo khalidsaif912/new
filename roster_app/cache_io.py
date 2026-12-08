@@ -313,7 +313,58 @@ def _response_meta(response: requests.Response, data: bytes) -> dict[str, str]:
         "content_length": str(len(data)),
         "content_type": ctype,
         "final_url": response.url,
+        "content_disposition": (response.headers.get("Content-Disposition") or "").strip(),
     }
+
+
+def looks_like_html_text(text: str) -> bool:
+    """True when a 'name file' fetch returned a web page instead of plain text."""
+    head = (text or "").lstrip("\ufeff \t\r\n")[:400].lower()
+    return head.startswith(("<!doctype", "<html", "<head", "<?xml")) or "<html" in head
+
+
+def filename_from_content_disposition(value: str) -> str:
+    """Extract the file name from a Content-Disposition header (RFC 5987 aware)."""
+    from urllib.parse import unquote
+
+    value = value or ""
+    m = re.search(r"filename\*\s*=\s*[^']*'[^']*'([^;]+)", value, re.I)
+    if m:
+        return unquote(m.group(1)).strip().strip('"')
+    m = re.search(r'filename\s*=\s*"?([^";]+)"?', value, re.I)
+    return unquote(m.group(1)).strip() if m else ""
+
+
+def resolve_import_source_name(name_url: str, excel_url: str, previous: str = "") -> str:
+    """Name of the current Import workbook.
+
+    1. The plain-text name file (IMPORT_SOURCE_NAME_URL), when it really is text.
+    2. The file name SharePoint reports when the Excel itself is downloaded.
+    3. The previously processed name (content changes are still caught by the hash).
+    """
+    if name_url:
+        try:
+            r = requests.get(name_url, timeout=25, headers={"Cache-Control": "no-cache"})
+            r.raise_for_status()
+            text = r.text.strip()
+            if text and not looks_like_html_text(text):
+                return text
+            print("::warning::IMPORT_SOURCE_NAME_URL did not return plain text; using the Excel file name instead")
+        except requests.RequestException as e:
+            print(f"::warning::Could not read IMPORT_SOURCE_NAME_URL ({e}); using the Excel file name instead")
+    if excel_url:
+        try:
+            _data, meta = download_excel_with_meta(excel_url)
+            name = filename_from_content_disposition(meta.get("content_disposition", ""))
+            if name:
+                print(f"Import file name from download headers: {name}")
+                return name
+            print("::warning::Download response carried no file name")
+        except Exception as e:
+            print(f"::warning::Could not download import Excel to read its name: {e}")
+    if previous:
+        print(f"::warning::Falling back to the previous import file name: {previous}")
+    return previous or ""
 
 
 def _log_download_attempt(response: requests.Response, data: bytes) -> None:

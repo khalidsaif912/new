@@ -41,7 +41,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
-from roster_app.cache_io import looks_like_roster_month_filename, month_key_from_filename, workbook_content_fingerprint  # noqa: E402
+from roster_app.cache_io import looks_like_roster_month_filename, month_key_from_filename, resolve_import_source_name, workbook_content_fingerprint  # noqa: E402
 from roster_app.text_utils import append_range_suffix  # noqa: E402
 from roster_app import name_i18n  # noqa: E402
 from roster_cta_snippets import (  # noqa: E402
@@ -1836,16 +1836,13 @@ def build_employee_json(
 
 
 def get_source_filename() -> str:
-    """Read original Excel filename from IMPORT_SOURCE_NAME_URL env variable."""
+    """Original Excel filename: IMPORT_SOURCE_NAME_URL when it is plain text, else the
+    name SharePoint reports for the Excel download, else the last processed name."""
     source_url = os.getenv("IMPORT_SOURCE_NAME_URL", "").strip()
-    if not source_url:
-        return ""
-    try:
-        r = requests.get(source_url, timeout=15)
-        r.raise_for_status()
-        return r.text.strip()
-    except Exception:
-        return ""
+    excel_url = os.getenv("IMPORT_EXCEL_URL", "").strip()
+    prev_file = Path(__file__).resolve().parent / "import_last_filename.txt"
+    previous = prev_file.read_text(encoding="utf-8").strip() if prev_file.is_file() else ""
+    return resolve_import_source_name(source_url, excel_url, previous)
 
 
 def write_legacy_roster_site_import_redirect(repo_root: Path) -> None:

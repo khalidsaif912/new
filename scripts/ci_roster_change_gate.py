@@ -37,6 +37,7 @@ from roster_app.cache_io import (  # noqa: E402
     looks_like_roster_month_filename,
     month_key_from_filename,
     publish_month_keys,
+    resolve_import_source_name,
     workbook_content_fingerprint,
 )
 
@@ -268,16 +269,16 @@ def gate_export() -> int:
 def gate_import() -> int:
     source_url = (os.getenv("IMPORT_SOURCE_NAME_URL") or "").strip()
     excel_url = (os.getenv("IMPORT_EXCEL_URL") or "").strip()
-    if not source_url:
-        print("::error::Missing IMPORT_SOURCE_NAME_URL")
+    if not source_url and not excel_url:
+        print("::error::Missing IMPORT_SOURCE_NAME_URL and IMPORT_EXCEL_URL")
         return 1
 
-    current_name = _http_get_text(source_url)
+    old_name = _read_text(ROOT / "import_last_filename.txt") or "none"
+    current_name = resolve_import_source_name(source_url, excel_url, "" if old_name == "none" else old_name)
     if not current_name:
         print("::error::Import source name is empty")
         return 1
 
-    old_name = _read_text(ROOT / "import_last_filename.txt") or "none"
     name_changed = old_name != current_name
     month_key = month_key_from_filename(current_name) or ""
     if looks_like_roster_month_filename(current_name) and not month_key:
