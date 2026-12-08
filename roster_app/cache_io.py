@@ -703,6 +703,39 @@ def looks_like_roster_month_filename(name: str) -> bool:
     return bool(_ROSTER_MONTH_HINT.search(name))
 
 
+def _month_key_without_year(n: str, today: tuple[int, int] | None = None) -> str | None:
+    """Month name but no year in a roster file name (e.g. 'Export New Roster MARCH.xlsx').
+
+    The year is the one that puts the month closest to today (Muscat): a March file
+    that arrives in December belongs to next year, a September file to this year.
+    Only roster-looking names are considered, and never when a year is present.
+    """
+    if "roster" not in n or re.search(r"\b20\d{2}\b", n):
+        return None
+    found = {
+        MONTH_NAME_TO_NUM[w]
+        for w in re.findall(
+            r"\b(january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sep|sept|october|oct|november|nov|december|dec)\b",
+            n,
+        )
+        if w in MONTH_NAME_TO_NUM
+    }
+    if len(found) != 1:
+        return None
+    mon = found.pop()
+    if today is None:
+        from datetime import datetime, timedelta, timezone
+
+        now = datetime.now(timezone(timedelta(hours=4)))
+        today = (now.year, now.month)
+    ty, tm = today
+    best = min(
+        (ty - 1, ty, ty + 1),
+        key=lambda y: (abs((y * 12 + mon) - (ty * 12 + tm)), -y),
+    )
+    return f"{best:04d}-{mon:02d}"
+
+
 def month_key_from_filename(name: str) -> str | None:
     if not name:
         return None
@@ -719,7 +752,7 @@ def month_key_from_filename(name: str) -> str | None:
         n,
     )
     if not m:
-        return None
+        return _month_key_without_year(n)
     mon_name, year_s = m.group(1), m.group(2)
     mon = MONTH_NAME_TO_NUM.get(mon_name)
     if not mon:
