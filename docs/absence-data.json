@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-09-28T14:07:01.229406",
-  "total_records": 131,
+  "generated_at": "2026-12-08T08:47:03.840174",
+  "total_records": 194,
   "date_range": {
-    "from": "2026-08-01",
-    "to": "2026-08-31"
+    "from": "2026-09-07",
+    "to": "2026-10-31"
   },
   "groups": [
     {
@@ -12,27 +12,22 @@
       "title_ar": "الغيابات",
       "employees": [
         {
+          "empNo": "82113",
+          "name": "Abdallah Ali Mohammed Al Sawaai",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-07"
+          ]
+        },
+        {
           "empNo": "990465",
           "name": "Abdul Fattah Mubarak Sulaiym Al Shekaili",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-02"
-          ]
-        },
-        {
-          "empNo": "82542",
-          "name": "Abdullah Khalaf Saleh Al-Maawali",
-          "section": "Cargo - Exp/Imp Operation",
-          "dates": [
-            "2026-08-28"
-          ]
-        },
-        {
-          "empNo": "82539",
-          "name": "Abdullah Khalaif Rashid Al Aamri",
-          "section": "Cargo - Exp/Imp Operation",
-          "dates": [
-            "2026-08-28"
+            "2026-10-15",
+            "2026-10-16",
+            "2026-10-30",
+            "2026-10-31"
           ]
         },
         {
@@ -40,20 +35,25 @@
           "name": "Abid Yahya Ramadhan Al Zadjali",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-02",
-            "2026-08-03",
-            "2026-08-11",
-            "2026-08-17"
+            "2026-10-15"
           ]
         },
         {
-          "empNo": "8941",
-          "name": "Adil Mohamedd Sbeit Al Araimi",
+          "empNo": "81392",
+          "name": "Adil Ali Mohammed Al Balushi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-07",
-            "2026-08-14",
-            "2026-08-29"
+            "2026-10-21"
+          ]
+        },
+        {
+          "empNo": "8931",
+          "name": "Adil Hassan Sabeel Al Bulushi",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-01",
+            "2026-10-15",
+            "2026-10-28"
           ]
         },
         {
@@ -61,33 +61,37 @@
           "name": "Ahmed Darwish Abdullah Al Farsi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-26"
+            "2026-10-15",
+            "2026-10-16",
+            "2026-10-28"
           ]
         },
         {
-          "empNo": "82283",
-          "name": "Ahmed Nasser Said Al Mawali",
+          "empNo": "82575",
+          "name": "Ahmed Majid Suwaid Al Kharusi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-06",
-            "2026-08-08",
-            "2026-08-29"
+            "2026-10-05",
+            "2026-10-13",
+            "2026-10-21",
+            "2026-10-29"
           ]
         },
         {
-          "empNo": "82476",
-          "name": "Ahmed Thunai Masaud Al Rujaibi",
+          "empNo": "82585",
+          "name": "Ahmed Nasser Said Al Julandani",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-23"
+            "2026-10-22"
           ]
         },
         {
-          "empNo": "82577",
-          "name": "Ali Rashid Salim Al Marjabi",
+          "empNo": "82659",
+          "name": "Ammar Nasser Hamed Al Hashmi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-23"
+            "2026-10-30",
+            "2026-10-31"
           ]
         },
         {
@@ -95,24 +99,61 @@
           "name": "Ammar Yasir Marzouq Al Hadabi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-16",
-            "2026-08-29"
+            "2026-10-01",
+            "2026-10-25"
           ]
         },
         {
-          "empNo": "82566",
-          "name": "Anwar Hamed Khamis Al Amri",
+          "empNo": "8591",
+          "name": "Aziz Zayid Mohammed Al Bulushi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-23"
+            "2026-10-05",
+            "2026-10-15"
           ]
         },
         {
-          "empNo": "990758",
-          "name": "Anwar Mohammed Juma Al Balushi",
+          "empNo": "82583",
+          "name": "Badar Ali Abdullah Al-Shehhi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-28"
+            "2026-10-04",
+            "2026-10-05",
+            "2026-10-06",
+            "2026-10-07",
+            "2026-10-08"
+          ]
+        },
+        {
+          "empNo": "82414",
+          "name": "Badar Yousuf Nasser Al Busaidi",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-05",
+            "2026-10-06",
+            "2026-10-07",
+            "2026-10-22"
+          ]
+        },
+        {
+          "empNo": "82672",
+          "name": "Dawood Sulaiman Salim Al-Siyabi",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-25"
+          ]
+        },
+        {
+          "empNo": "82465",
+          "name": "Dhaigham Anees Khalfan Al Sulaimi",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-09-20",
+            "2026-09-21",
+            "2026-09-22",
+            "2026-09-23",
+            "2026-09-24",
+            "2026-10-18"
           ]
         },
         {
@@ -120,37 +161,47 @@
           "name": "Faisal Mohamed Rafiq Al Balushi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-01",
-            "2026-08-02",
-            "2026-08-24",
-            "2026-08-25",
-            "2026-08-29",
-            "2026-08-30",
-            "2026-08-31"
+            "2026-10-02",
+            "2026-10-08",
+            "2026-10-09",
+            "2026-10-10",
+            "2026-10-11",
+            "2026-10-16",
+            "2026-10-18",
+            "2026-10-19",
+            "2026-10-24",
+            "2026-10-25",
+            "2026-10-26",
+            "2026-10-28"
           ]
         },
         {
-          "empNo": "81022",
-          "name": "Faisal Noor Mohamed Doost Mohamed Al Balushi",
+          "empNo": "82588",
+          "name": "Ghassan Suwaid Ali Al Tarshi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-01"
+            "2026-10-01",
+            "2026-10-17"
           ]
         },
         {
-          "empNo": "80535",
-          "name": "Froilan Domingo Alvarez",
+          "empNo": "82439",
+          "name": "Ghith Zayid Saif Al Habsi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-29"
+            "2026-10-03"
           ]
         },
         {
-          "empNo": "82600",
-          "name": "Habib Mohamed Janjan Al Balushi",
+          "empNo": "990801",
+          "name": "Haitham Mohamed Khamis Al Amri",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-11"
+            "2026-10-01",
+            "2026-10-02",
+            "2026-10-10",
+            "2026-10-11",
+            "2026-10-12"
           ]
         },
         {
@@ -158,17 +209,10 @@
           "name": "Haitham Mubarak Marhoon Al Hadabi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-01",
-            "2026-08-15",
-            "2026-08-29"
-          ]
-        },
-        {
-          "empNo": "82596",
-          "name": "Hamed Saif Hamed Al Fulaiti",
-          "section": "Cargo - Exp/Imp Operation",
-          "dates": [
-            "2026-08-30"
+            "2026-09-20",
+            "2026-09-21",
+            "2026-10-04",
+            "2026-10-12"
           ]
         },
         {
@@ -176,11 +220,13 @@
           "name": "Hilal Khalaf Khalfan Al Shammakhi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-09",
-            "2026-08-18",
-            "2026-08-28",
-            "2026-08-29",
-            "2026-08-31"
+            "2026-09-07",
+            "2026-09-20",
+            "2026-09-21",
+            "2026-09-30",
+            "2026-10-07",
+            "2026-10-22",
+            "2026-10-31"
           ]
         },
         {
@@ -188,8 +234,7 @@
           "name": "Hosni Mubarak Juma Al Sulti",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-12",
-            "2026-08-15"
+            "2026-10-27"
           ]
         },
         {
@@ -197,7 +242,9 @@
           "name": "Humaid Barkat Humaid Al Balushi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-25"
+            "2026-10-15",
+            "2026-10-24",
+            "2026-10-31"
           ]
         },
         {
@@ -205,10 +252,15 @@
           "name": "Ibrahim Khalid Mohamed Al Hadhrami",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-05",
-            "2026-08-20",
-            "2026-08-28",
-            "2026-08-29"
+            "2026-10-02"
+          ]
+        },
+        {
+          "empNo": "82589",
+          "name": "Ibrahim Salim Nasser Al Gharibi",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-17"
           ]
         },
         {
@@ -216,7 +268,9 @@
           "name": "Imad Khamis Salim Al Makhmari",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-29"
+            "2026-10-13",
+            "2026-10-22",
+            "2026-10-23"
           ]
         },
         {
@@ -224,7 +278,7 @@
           "name": "Ismail Juma Mubarak Al Maharbi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-12"
+            "2026-09-10"
           ]
         },
         {
@@ -232,8 +286,7 @@
           "name": "Jabir Nasser Saif Al Julandani",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-05",
-            "2026-08-16"
+            "2026-10-16"
           ]
         },
         {
@@ -241,8 +294,57 @@
           "name": "Jaffar Abdul Redha Mohamed Al Ajmi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-05",
-            "2026-08-26"
+            "2026-10-10",
+            "2026-10-11"
+          ]
+        },
+        {
+          "empNo": "81399",
+          "name": "Jamal Nasser Al Sinani",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-05"
+          ]
+        },
+        {
+          "empNo": "80539",
+          "name": "Jeffrey Panopio Lopez",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-09-07"
+          ]
+        },
+        {
+          "empNo": "80712",
+          "name": "Khalid Karim Jan Jan Mohamed Al Balushi",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-26"
+          ]
+        },
+        {
+          "empNo": "82458",
+          "name": "Khalid Murad Adam Al Zadjali",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-08"
+          ]
+        },
+        {
+          "empNo": "82671",
+          "name": "Khalil Mohammed Salim Al Hinai",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-09"
+          ]
+        },
+        {
+          "empNo": "82467",
+          "name": "Khamis Juma Khamis Al Hinai",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-23",
+            "2026-10-29"
           ]
         },
         {
@@ -250,11 +352,11 @@
           "name": "Khamis Khalfan Kilaib Al Kasbi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-12",
-            "2026-08-13",
-            "2026-08-14",
-            "2026-08-15",
-            "2026-08-31"
+            "2026-10-15",
+            "2026-10-16",
+            "2026-10-17",
+            "2026-10-18",
+            "2026-10-19"
           ]
         },
         {
@@ -262,24 +364,15 @@
           "name": "Mahmood Abdullah Abid Al Hadidi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-29"
+            "2026-10-20"
           ]
         },
         {
-          "empNo": "82665",
-          "name": "Mahnad Khalid Abdallah Al-Hadi",
+          "empNo": "82286",
+          "name": "Mahmood Darwish Habib Al Shamsi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-15",
-            "2026-08-24"
-          ]
-        },
-        {
-          "empNo": "990347",
-          "name": "Maqbool Hussain Haji Al Balushi",
-          "section": "Cargo - Exp/Imp Operation",
-          "dates": [
-            "2026-08-26"
+            "2026-10-01"
           ]
         },
         {
@@ -287,16 +380,39 @@
           "name": "Marwa Mohsin Saleh Al Ismaili",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-30"
+            "2026-10-15"
           ]
         },
         {
-          "empNo": "82651",
-          "name": "Mazin Murad Ali Al Houti",
+          "empNo": "82547",
+          "name": "Mazin Mohammed Amur Al Hajri",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-16",
-            "2026-08-25"
+            "2026-10-19"
+          ]
+        },
+        {
+          "empNo": "81223",
+          "name": "Mazin Salim Harib Alsiyabi",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-29"
+          ]
+        },
+        {
+          "empNo": "81021",
+          "name": "Miss. Wafa Salim Mohamed Al Rahbi",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-15"
+          ]
+        },
+        {
+          "empNo": "82444",
+          "name": "Mohamde Nasser Saif Al Yaarubi",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-23"
           ]
         },
         {
@@ -304,17 +420,7 @@
           "name": "Mohamed Hamed Hilal Al Toobi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-26"
-          ]
-        },
-        {
-          "empNo": "82613",
-          "name": "Mohamed Ibrahim Shambeh Al Bulushi",
-          "section": "Cargo - Exp/Imp Operation",
-          "dates": [
-            "2026-08-07",
-            "2026-08-15",
-            "2026-08-22"
+            "2026-10-24"
           ]
         },
         {
@@ -322,21 +428,20 @@
           "name": "Mohamed Nasser Said Al Mazro'Ei",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-05",
-            "2026-08-16",
-            "2026-08-17",
-            "2026-08-18",
-            "2026-08-19",
-            "2026-08-20"
+            "2026-10-06",
+            "2026-10-07",
+            "2026-10-08",
+            "2026-10-14",
+            "2026-10-15",
+            "2026-10-22"
           ]
         },
         {
-          "empNo": "82420",
-          "name": "Mohamed Rashid Mabiwa Al Saadi",
+          "empNo": "82614",
+          "name": "Mohamed Saif Khalfan Al Ma'Wali",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-19",
-            "2026-08-22"
+            "2026-10-04"
           ]
         },
         {
@@ -344,38 +449,30 @@
           "name": "Mohamed Salim Surur Al Dughaishi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-22"
+            "2026-09-18",
+            "2026-09-26"
           ]
         },
         {
-          "empNo": "82643",
-          "name": "Mohamed Sulaiman Hamed Al-Alawi",
+          "empNo": "81402",
+          "name": "Mohammed Ali Salim Al Siyabi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-13",
-            "2026-08-16",
-            "2026-08-19"
+            "2026-10-08",
+            "2026-10-09",
+            "2026-10-10",
+            "2026-10-14",
+            "2026-10-15",
+            "2026-10-17",
+            "2026-10-18"
           ]
         },
         {
-          "empNo": "82661",
-          "name": "Mohammed Abdullah Khatim Al Maskari",
+          "empNo": "82592",
+          "name": "Mohammed Juma Salim Al Subhi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-24"
-          ]
-        },
-        {
-          "empNo": "81403",
-          "name": "Mohammed Anees Mohammed Al Kharusi",
-          "section": "Cargo - Exp/Imp Operation",
-          "dates": [
-            "2026-08-13",
-            "2026-08-16",
-            "2026-08-17",
-            "2026-08-24",
-            "2026-08-30",
-            "2026-08-31"
+            "2026-10-23"
           ]
         },
         {
@@ -383,16 +480,61 @@
           "name": "Mohammed Laluh Murad Al Zadjali",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-29"
+            "2026-10-12",
+            "2026-10-13",
+            "2026-10-14",
+            "2026-10-15",
+            "2026-10-16"
           ]
         },
         {
-          "empNo": "82114",
-          "name": "Mubarak Hassen Obaid Al Nofli",
+          "empNo": "81224",
+          "name": "Mohammed Rashid Thani Al-Amri",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-14",
-            "2026-08-22"
+            "2026-10-13"
+          ]
+        },
+        {
+          "empNo": "82593",
+          "name": "Mohammed Sulaiyam Abdullah Al-Kalbani",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-23",
+            "2026-10-24",
+            "2026-10-31"
+          ]
+        },
+        {
+          "empNo": "82536",
+          "name": "Moosa Nasser Humaid Al Hadi",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-24"
+          ]
+        },
+        {
+          "empNo": "82441",
+          "name": "Mudathir Abdullah Said Al Hajri",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-30"
+          ]
+        },
+        {
+          "empNo": "82670",
+          "name": "Mudrik Harib Nasser Al Harthi",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-19"
+          ]
+        },
+        {
+          "empNo": "82461",
+          "name": "Naif Mubarak Marzouq All Saad",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-16"
           ]
         },
         {
@@ -400,7 +542,7 @@
           "name": "Nassr Khamis Ghashim Al Omairi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-25"
+            "2026-10-20"
           ]
         },
         {
@@ -408,9 +550,12 @@
           "name": "Nayif Darwish Ali Al Balushi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-06",
-            "2026-08-16",
-            "2026-08-20"
+            "2026-09-13",
+            "2026-09-23",
+            "2026-10-05",
+            "2026-10-06",
+            "2026-10-22",
+            "2026-10-28"
           ]
         },
         {
@@ -418,10 +563,32 @@
           "name": "Omar Abdul Aziz Salim Al Harthy",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-10",
-            "2026-08-18",
-            "2026-08-19",
-            "2026-08-25"
+            "2026-10-05",
+            "2026-10-06",
+            "2026-10-07",
+            "2026-10-08",
+            "2026-10-09",
+            "2026-10-26",
+            "2026-10-27",
+            "2026-10-28",
+            "2026-10-29",
+            "2026-10-30"
+          ]
+        },
+        {
+          "empNo": "82551",
+          "name": "Omar Mubarak Musallam Al Obaidi",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-30"
+          ]
+        },
+        {
+          "empNo": "82669",
+          "name": "Qais Faisal Khalfan Al-Rawahi",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-31"
           ]
         },
         {
@@ -429,8 +596,21 @@
           "name": "Qais Khamis Salim Al Mukhaini",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-10",
-            "2026-08-21"
+            "2026-10-05",
+            "2026-10-06",
+            "2026-10-07",
+            "2026-10-08",
+            "2026-10-09"
+          ]
+        },
+        {
+          "empNo": "82409",
+          "name": "Qais Salmeen Suweilem Al Rashdi",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-04",
+            "2026-10-10",
+            "2026-10-11"
           ]
         },
         {
@@ -438,44 +618,16 @@
           "name": "Qasim Said Khamis Al Gharibi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-01",
-            "2026-08-22",
-            "2026-08-23"
+            "2026-10-17",
+            "2026-10-30"
           ]
         },
         {
-          "empNo": "81409",
-          "name": "Qasim Salim Qasim Al Maqbali",
+          "empNo": "990737",
+          "name": "Said Hamood Said Al Amri",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-05",
-            "2026-08-18"
-          ]
-        },
-        {
-          "empNo": "8899",
-          "name": "Rajaram Sivalingam",
-          "section": "Cargo - Exp/Imp Operation",
-          "dates": [
-            "2026-08-10"
-          ]
-        },
-        {
-          "empNo": "82555",
-          "name": "Riyadh Ahmed Said Al Jabri",
-          "section": "Cargo - Exp/Imp Operation",
-          "dates": [
-            "2026-08-07",
-            "2026-08-25",
-            "2026-08-26"
-          ]
-        },
-        {
-          "empNo": "80235",
-          "name": "Rodolfo Cruz Magcaling",
-          "section": "Cargo Export Operations",
-          "dates": [
-            "2026-08-04"
+            "2026-10-18"
           ]
         },
         {
@@ -483,7 +635,10 @@
           "name": "Said Nasser Hamed Al Fakhari",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-25"
+            "2026-10-15",
+            "2026-10-18",
+            "2026-10-22",
+            "2026-10-29"
           ]
         },
         {
@@ -491,8 +646,7 @@
           "name": "Saleh Ghuwainim Mohsin Al Aufi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-12",
-            "2026-08-13"
+            "2026-10-01"
           ]
         },
         {
@@ -500,28 +654,77 @@
           "name": "Saleh Hamed Saleh Al Rashdi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-07"
+            "2026-10-09"
           ]
         },
         {
-          "empNo": "82417",
-          "name": "Talal Hilal Hamood Al Huseini",
+          "empNo": "990894",
+          "name": "Sami Saleh Abdul Rahman Al Zadjali",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-06"
+            "2026-10-15"
           ]
         },
         {
-          "empNo": "82675",
-          "name": "Tariq Ibrahim Hamood Al Barwani",
+          "empNo": "990896",
+          "name": "Samir Mahmood Abdulsamad Al Balushi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-09",
-            "2026-08-10",
-            "2026-08-11",
-            "2026-08-12",
-            "2026-08-13",
-            "2026-08-26"
+            "2026-10-19"
+          ]
+        },
+        {
+          "empNo": "990738",
+          "name": "Shakil Moula Bakhsh Fir Mohamed Al Balushi",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-20"
+          ]
+        },
+        {
+          "empNo": "82660",
+          "name": "Sulaiman Rashid Sulaiman Al Hatmi",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-09-24",
+            "2026-10-11",
+            "2026-10-12",
+            "2026-10-19"
+          ]
+        },
+        {
+          "empNo": "80833",
+          "name": "Sulaiman Salim Saif Al Maharbi",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-02",
+            "2026-10-03",
+            "2026-10-31"
+          ]
+        },
+        {
+          "empNo": "81300",
+          "name": "Talal Mahmood Darwish Albalushi",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-02",
+            "2026-10-03"
+          ]
+        },
+        {
+          "empNo": "82443",
+          "name": "Tariq Said Hamed Al Shidhani",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-20"
+          ]
+        },
+        {
+          "empNo": "82470",
+          "name": "Waheb Abdallah Hamed Al Baraidai",
+          "section": "Cargo - Exp/Imp Operation",
+          "dates": [
+            "2026-10-06"
           ]
         },
         {
@@ -529,8 +732,7 @@
           "name": "Waleed Khalifa Khamis Al Haddabi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-10",
-            "2026-08-24"
+            "2026-10-31"
           ]
         },
         {
@@ -538,7 +740,8 @@
           "name": "Yaarab Khalfan Ruzaiq Al Raqadi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-24"
+            "2026-10-07",
+            "2026-10-08"
           ]
         },
         {
@@ -546,9 +749,11 @@
           "name": "Yasir Humaid Said Al Gharabi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-11",
-            "2026-08-12",
-            "2026-08-25"
+            "2026-09-19",
+            "2026-10-04",
+            "2026-10-16",
+            "2026-10-30",
+            "2026-10-31"
           ]
         },
         {
@@ -556,9 +761,7 @@
           "name": "Yousuf Mohamed Issa Al Balushi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-25",
-            "2026-08-26",
-            "2026-08-28"
+            "2026-10-03"
           ]
         },
         {
@@ -566,7 +769,7 @@
           "name": "Zainab Hamood Ali Al Hashimi",
           "section": "Cargo - Exp/Imp Operation",
           "dates": [
-            "2026-08-03"
+            "2026-10-15"
           ]
         }
       ]
@@ -574,20 +777,191 @@
   ],
   "records": [
     {
-      "date": "2026-08-01",
+      "date": "2026-09-07",
       "names": [
-        "Faisal Mohamed Rafiq Al Balushi",
-        "Qasim Said Khamis Al Gharibi",
+        "Jeffrey Panopio Lopez",
+        "Hilal Khalaf Khalfan Al Shammakhi"
+      ],
+      "empNos": [
+        "80539",
+        "81991"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-09-10",
+      "names": [
+        "Ismail Juma Mubarak Al Maharbi"
+      ],
+      "empNos": [
+        "82331"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-09-13",
+      "names": [
+        "Nayif Darwish Ali Al Balushi"
+      ],
+      "empNos": [
+        "82453"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-09-18",
+      "names": [
+        "Mohamed Salim Surur Al Dughaishi"
+      ],
+      "empNos": [
+        "82532"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-09-19",
+      "names": [
+        "Yasir Humaid Said Al Gharabi"
+      ],
+      "empNos": [
+        "990786"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-09-20",
+      "names": [
+        "Hilal Khalaf Khalfan Al Shammakhi",
+        "Dhaigham Anees Khalfan Al Sulaimi",
+        "Haitham Mubarak Marhoon Al Hadabi"
+      ],
+      "empNos": [
+        "81991",
+        "82465",
+        "82572"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-09-21",
+      "names": [
         "Haitham Mubarak Marhoon Al Hadabi",
-        "Faisal Noor Mohamed Doost Mohamed Al Balushi"
+        "Dhaigham Anees Khalfan Al Sulaimi",
+        "Hilal Khalaf Khalfan Al Shammakhi"
       ],
       "empNos": [
-        "82544",
-        "82412",
         "82572",
-        "81022"
+        "82465",
+        "81991"
       ],
       "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-09-22",
+      "names": [
+        "Dhaigham Anees Khalfan Al Sulaimi"
+      ],
+      "empNos": [
+        "82465"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-09-23",
+      "names": [
+        "Dhaigham Anees Khalfan Al Sulaimi",
+        "Nayif Darwish Ali Al Balushi"
+      ],
+      "empNos": [
+        "82465",
+        "82453"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-09-24",
+      "names": [
+        "Sulaiman Rashid Sulaiman Al Hatmi",
+        "Dhaigham Anees Khalfan Al Sulaimi"
+      ],
+      "empNos": [
+        "82660",
+        "82465"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-09-26",
+      "names": [
+        "Mohamed Salim Surur Al Dughaishi"
+      ],
+      "empNos": [
+        "82532"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-09-30",
+      "names": [
+        "Hilal Khalaf Khalfan Al Shammakhi"
+      ],
+      "empNos": [
+        "81991"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-10-01",
+      "names": [
+        "Ghassan Suwaid Ali Al Tarshi",
+        "Haitham Mohamed Khamis Al Amri",
+        "Adil Hassan Sabeel Al Bulushi",
+        "Mahmood Darwish Habib Al Shamsi",
+        "Saleh Ghuwainim Mohsin Al Aufi",
+        "Ammar Yasir Marzouq Al Hadabi"
+      ],
+      "empNos": [
+        "82588",
+        "990801",
+        "8931",
+        "82286",
+        "82550",
+        "82552"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
         "Cargo - Exp/Imp Operation",
         "Cargo - Exp/Imp Operation",
         "Cargo - Exp/Imp Operation",
@@ -595,64 +969,19 @@
       ]
     },
     {
-      "date": "2026-08-02",
+      "date": "2026-10-02",
       "names": [
+        "Talal Mahmood Darwish Albalushi",
+        "Sulaiman Salim Saif Al Maharbi",
+        "Haitham Mohamed Khamis Al Amri",
         "Faisal Mohamed Rafiq Al Balushi",
-        "Abid Yahya Ramadhan Al Zadjali",
-        "Abdul Fattah Mubarak Sulaiym Al Shekaili"
-      ],
-      "empNos": [
-        "82544",
-        "81034",
-        "990465"
-      ],
-      "sections": [
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation"
-      ]
-    },
-    {
-      "date": "2026-08-03",
-      "names": [
-        "Zainab Hamood Ali Al Hashimi",
-        "Abid Yahya Ramadhan Al Zadjali"
-      ],
-      "empNos": [
-        "82475",
-        "81034"
-      ],
-      "sections": [
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation"
-      ]
-    },
-    {
-      "date": "2026-08-04",
-      "names": [
-        "Rodolfo Cruz Magcaling"
-      ],
-      "empNos": [
-        "80235"
-      ],
-      "sections": [
-        "Cargo Export Operations"
-      ]
-    },
-    {
-      "date": "2026-08-05",
-      "names": [
-        "Mohamed Nasser Said Al Mazro'Ei",
-        "Jabir Nasser Saif Al Julandani",
-        "Jaffar Abdul Redha Mohamed Al Ajmi",
-        "Qasim Salim Qasim Al Maqbali",
         "Ibrahim Khalid Mohamed Al Hadhrami"
       ],
       "empNos": [
-        "82658",
-        "81983",
-        "80831",
-        "81409",
+        "81300",
+        "80833",
+        "990801",
+        "82544",
         "82668"
       ],
       "sections": [
@@ -664,36 +993,18 @@
       ]
     },
     {
-      "date": "2026-08-06",
+      "date": "2026-10-03",
       "names": [
-        "Talal Hilal Hamood Al Huseini",
-        "Ahmed Nasser Said Al Mawali",
-        "Nayif Darwish Ali Al Balushi"
+        "Ghith Zayid Saif Al Habsi",
+        "Sulaiman Salim Saif Al Maharbi",
+        "Talal Mahmood Darwish Albalushi",
+        "Yousuf Mohamed Issa Al Balushi"
       ],
       "empNos": [
-        "82417",
-        "82283",
-        "82453"
-      ],
-      "sections": [
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation"
-      ]
-    },
-    {
-      "date": "2026-08-07",
-      "names": [
-        "Adil Mohamedd Sbeit Al Araimi",
-        "Mohamed Ibrahim Shambeh Al Bulushi",
-        "Saleh Hamed Saleh Al Rashdi",
-        "Riyadh Ahmed Said Al Jabri"
-      ],
-      "empNos": [
-        "8941",
-        "82613",
-        "82546",
-        "82555"
+        "82439",
+        "80833",
+        "81300",
+        "82587"
       ],
       "sections": [
         "Cargo - Exp/Imp Operation",
@@ -703,161 +1014,20 @@
       ]
     },
     {
-      "date": "2026-08-08",
+      "date": "2026-10-04",
       "names": [
-        "Ahmed Nasser Said Al Mawali"
-      ],
-      "empNos": [
-        "82283"
-      ],
-      "sections": [
-        "Cargo - Exp/Imp Operation"
-      ]
-    },
-    {
-      "date": "2026-08-09",
-      "names": [
-        "Hilal Khalaf Khalfan Al Shammakhi",
-        "Tariq Ibrahim Hamood Al Barwani"
-      ],
-      "empNos": [
-        "81991",
-        "82675"
-      ],
-      "sections": [
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation"
-      ]
-    },
-    {
-      "date": "2026-08-10",
-      "names": [
-        "Omar Abdul Aziz Salim Al Harthy",
-        "Waleed Khalifa Khamis Al Haddabi",
-        "Tariq Ibrahim Hamood Al Barwani",
-        "Rajaram Sivalingam",
-        "Qais Khamis Salim Al Mukhaini"
-      ],
-      "empNos": [
-        "82662",
-        "80482",
-        "82675",
-        "8899",
-        "82435"
-      ],
-      "sections": [
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation"
-      ]
-    },
-    {
-      "date": "2026-08-11",
-      "names": [
-        "Tariq Ibrahim Hamood Al Barwani",
-        "Abid Yahya Ramadhan Al Zadjali",
-        "Yasir Humaid Said Al Gharabi",
-        "Habib Mohamed Janjan Al Balushi"
-      ],
-      "empNos": [
-        "82675",
-        "81034",
-        "990786",
-        "82600"
-      ],
-      "sections": [
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation"
-      ]
-    },
-    {
-      "date": "2026-08-12",
-      "names": [
-        "Khamis Khalfan Kilaib Al Kasbi",
-        "Tariq Ibrahim Hamood Al Barwani",
-        "Yasir Humaid Said Al Gharabi",
-        "Saleh Ghuwainim Mohsin Al Aufi",
-        "Ismail Juma Mubarak Al Maharbi",
-        "Hosni Mubarak Juma Al Sulti"
-      ],
-      "empNos": [
-        "990751",
-        "82675",
-        "990786",
-        "82550",
-        "82331",
-        "80695"
-      ],
-      "sections": [
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation"
-      ]
-    },
-    {
-      "date": "2026-08-13",
-      "names": [
-        "Khamis Khalfan Kilaib Al Kasbi",
-        "Tariq Ibrahim Hamood Al Barwani",
-        "Saleh Ghuwainim Mohsin Al Aufi",
-        "Mohammed Anees Mohammed Al Kharusi",
-        "Mohamed Sulaiman Hamed Al-Alawi"
-      ],
-      "empNos": [
-        "990751",
-        "82675",
-        "82550",
-        "81403",
-        "82643"
-      ],
-      "sections": [
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation"
-      ]
-    },
-    {
-      "date": "2026-08-14",
-      "names": [
-        "Khamis Khalfan Kilaib Al Kasbi",
-        "Adil Mohamedd Sbeit Al Araimi",
-        "Mubarak Hassen Obaid Al Nofli"
-      ],
-      "empNos": [
-        "990751",
-        "8941",
-        "82114"
-      ],
-      "sections": [
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation"
-      ]
-    },
-    {
-      "date": "2026-08-15",
-      "names": [
-        "Khamis Khalfan Kilaib Al Kasbi",
-        "Hosni Mubarak Juma Al Sulti",
-        "Mahnad Khalid Abdallah Al-Hadi",
         "Haitham Mubarak Marhoon Al Hadabi",
-        "Mohamed Ibrahim Shambeh Al Bulushi"
+        "Yasir Humaid Said Al Gharabi",
+        "Qais Salmeen Suweilem Al Rashdi",
+        "Mohamed Saif Khalfan Al Ma'Wali",
+        "Badar Ali Abdullah Al-Shehhi"
       ],
       "empNos": [
-        "990751",
-        "80695",
-        "82665",
         "82572",
-        "82613"
+        "990786",
+        "82409",
+        "82614",
+        "82583"
       ],
       "sections": [
         "Cargo - Exp/Imp Operation",
@@ -868,26 +1038,29 @@
       ]
     },
     {
-      "date": "2026-08-16",
+      "date": "2026-10-05",
       "names": [
-        "Mohamed Sulaiman Hamed Al-Alawi",
-        "Ammar Yasir Marzouq Al Hadabi",
+        "Ahmed Majid Suwaid Al Kharusi",
         "Nayif Darwish Ali Al Balushi",
-        "Mazin Murad Ali Al Houti",
-        "Mohamed Nasser Said Al Mazro'Ei",
-        "Jabir Nasser Saif Al Julandani",
-        "Mohammed Anees Mohammed Al Kharusi"
+        "Jamal Nasser Al Sinani",
+        "Qais Khamis Salim Al Mukhaini",
+        "Badar Yousuf Nasser Al Busaidi",
+        "Badar Ali Abdullah Al-Shehhi",
+        "Omar Abdul Aziz Salim Al Harthy",
+        "Aziz Zayid Mohammed Al Bulushi"
       ],
       "empNos": [
-        "82643",
-        "82552",
+        "82575",
         "82453",
-        "82651",
-        "82658",
-        "81983",
-        "81403"
+        "81399",
+        "82435",
+        "82414",
+        "82583",
+        "82662",
+        "8591"
       ],
       "sections": [
+        "Cargo - Exp/Imp Operation",
         "Cargo - Exp/Imp Operation",
         "Cargo - Exp/Imp Operation",
         "Cargo - Exp/Imp Operation",
@@ -898,159 +1071,60 @@
       ]
     },
     {
-      "date": "2026-08-17",
+      "date": "2026-10-06",
       "names": [
-        "Abid Yahya Ramadhan Al Zadjali",
+        "Nayif Darwish Ali Al Balushi",
+        "Qais Khamis Salim Al Mukhaini",
+        "Badar Ali Abdullah Al-Shehhi",
+        "Omar Abdul Aziz Salim Al Harthy",
+        "Badar Yousuf Nasser Al Busaidi",
         "Mohamed Nasser Said Al Mazro'Ei",
-        "Mohammed Anees Mohammed Al Kharusi"
+        "Waheb Abdallah Hamed Al Baraidai"
       ],
       "empNos": [
-        "81034",
+        "82453",
+        "82435",
+        "82583",
+        "82662",
+        "82414",
         "82658",
-        "81403"
+        "82470"
       ],
       "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
         "Cargo - Exp/Imp Operation",
         "Cargo - Exp/Imp Operation",
         "Cargo - Exp/Imp Operation"
       ]
     },
     {
-      "date": "2026-08-18",
+      "date": "2026-10-07",
       "names": [
         "Hilal Khalaf Khalfan Al Shammakhi",
+        "Badar Ali Abdullah Al-Shehhi",
+        "Badar Yousuf Nasser Al Busaidi",
         "Mohamed Nasser Said Al Mazro'Ei",
+        "Abdallah Ali Mohammed Al Sawaai",
+        "Yaarab Khalfan Ruzaiq Al Raqadi",
         "Omar Abdul Aziz Salim Al Harthy",
-        "Qasim Salim Qasim Al Maqbali"
-      ],
-      "empNos": [
-        "81991",
-        "82658",
-        "82662",
-        "81409"
-      ],
-      "sections": [
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation"
-      ]
-    },
-    {
-      "date": "2026-08-19",
-      "names": [
-        "Omar Abdul Aziz Salim Al Harthy",
-        "Mohamed Sulaiman Hamed Al-Alawi",
-        "Mohamed Rashid Mabiwa Al Saadi",
-        "Mohamed Nasser Said Al Mazro'Ei"
-      ],
-      "empNos": [
-        "82662",
-        "82643",
-        "82420",
-        "82658"
-      ],
-      "sections": [
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation"
-      ]
-    },
-    {
-      "date": "2026-08-20",
-      "names": [
-        "Nayif Darwish Ali Al Balushi",
-        "Ibrahim Khalid Mohamed Al Hadhrami",
-        "Mohamed Nasser Said Al Mazro'Ei"
-      ],
-      "empNos": [
-        "82453",
-        "82668",
-        "82658"
-      ],
-      "sections": [
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation"
-      ]
-    },
-    {
-      "date": "2026-08-21",
-      "names": [
         "Qais Khamis Salim Al Mukhaini"
       ],
       "empNos": [
+        "81991",
+        "82583",
+        "82414",
+        "82658",
+        "82113",
+        "82571",
+        "82662",
         "82435"
       ],
       "sections": [
-        "Cargo - Exp/Imp Operation"
-      ]
-    },
-    {
-      "date": "2026-08-22",
-      "names": [
-        "Mohamed Ibrahim Shambeh Al Bulushi",
-        "Mubarak Hassen Obaid Al Nofli",
-        "Qasim Said Khamis Al Gharibi",
-        "Mohamed Rashid Mabiwa Al Saadi",
-        "Mohamed Salim Surur Al Dughaishi"
-      ],
-      "empNos": [
-        "82613",
-        "82114",
-        "82412",
-        "82420",
-        "82532"
-      ],
-      "sections": [
         "Cargo - Exp/Imp Operation",
         "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation"
-      ]
-    },
-    {
-      "date": "2026-08-23",
-      "names": [
-        "Ali Rashid Salim Al Marjabi",
-        "Qasim Said Khamis Al Gharibi",
-        "Ahmed Thunai Masaud Al Rujaibi",
-        "Anwar Hamed Khamis Al Amri"
-      ],
-      "empNos": [
-        "82577",
-        "82412",
-        "82476",
-        "82566"
-      ],
-      "sections": [
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation"
-      ]
-    },
-    {
-      "date": "2026-08-24",
-      "names": [
-        "Mohammed Anees Mohammed Al Kharusi",
-        "Faisal Mohamed Rafiq Al Balushi",
-        "Waleed Khalifa Khamis Al Haddabi",
-        "Mahnad Khalid Abdallah Al-Hadi",
-        "Yaarab Khalfan Ruzaiq Al Raqadi",
-        "Mohammed Abdullah Khatim Al Maskari"
-      ],
-      "empNos": [
-        "81403",
-        "82544",
-        "80482",
-        "82665",
-        "82571",
-        "82661"
-      ],
-      "sections": [
         "Cargo - Exp/Imp Operation",
         "Cargo - Exp/Imp Operation",
         "Cargo - Exp/Imp Operation",
@@ -1060,124 +1134,418 @@
       ]
     },
     {
-      "date": "2026-08-25",
+      "date": "2026-10-08",
       "names": [
-        "Nassr Khamis Ghashim Al Omairi",
-        "Riyadh Ahmed Said Al Jabri",
-        "Said Nasser Hamed Al Fakhari",
-        "Humaid Barkat Humaid Al Balushi",
         "Omar Abdul Aziz Salim Al Harthy",
-        "Mazin Murad Ali Al Houti",
-        "Yasir Humaid Said Al Gharabi",
-        "Yousuf Mohamed Issa Al Balushi",
-        "Faisal Mohamed Rafiq Al Balushi"
-      ],
-      "empNos": [
-        "82416",
-        "82555",
-        "8744",
-        "81222",
-        "82662",
-        "82651",
-        "990786",
-        "82587",
-        "82544"
-      ],
-      "sections": [
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation"
-      ]
-    },
-    {
-      "date": "2026-08-26",
-      "names": [
-        "Riyadh Ahmed Said Al Jabri",
-        "Jaffar Abdul Redha Mohamed Al Ajmi",
-        "Yousuf Mohamed Issa Al Balushi",
-        "Mohamed Hamed Hilal Al Toobi",
-        "Tariq Ibrahim Hamood Al Barwani",
-        "Ahmed Darwish Abdullah Al Farsi",
-        "Maqbool Hussain Haji Al Balushi"
-      ],
-      "empNos": [
-        "82555",
-        "80831",
-        "82587",
-        "82130",
-        "82675",
-        "82456",
-        "990347"
-      ],
-      "sections": [
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation"
-      ]
-    },
-    {
-      "date": "2026-08-28",
-      "names": [
-        "Hilal Khalaf Khalfan Al Shammakhi",
-        "Abdullah Khalaif Rashid Al Aamri",
-        "Ibrahim Khalid Mohamed Al Hadhrami",
-        "Yousuf Mohamed Issa Al Balushi",
-        "Abdullah Khalaf Saleh Al-Maawali",
-        "Anwar Mohammed Juma Al Balushi"
-      ],
-      "empNos": [
-        "81991",
-        "82539",
-        "82668",
-        "82587",
-        "82542",
-        "990758"
-      ],
-      "sections": [
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation"
-      ]
-    },
-    {
-      "date": "2026-08-29",
-      "names": [
-        "Ammar Yasir Marzouq Al Hadabi",
-        "Adil Mohamedd Sbeit Al Araimi",
-        "Ahmed Nasser Said Al Mawali",
-        "Froilan Domingo Alvarez",
+        "Yaarab Khalfan Ruzaiq Al Raqadi",
         "Faisal Mohamed Rafiq Al Balushi",
-        "Mohammed Laluh Murad Al Zadjali",
-        "Ibrahim Khalid Mohamed Al Hadhrami",
-        "Mahmood Abdullah Abid Al Hadidi",
-        "Hilal Khalaf Khalfan Al Shammakhi",
+        "Khalid Murad Adam Al Zadjali",
+        "Mohamed Nasser Said Al Mazro'Ei",
+        "Badar Ali Abdullah Al-Shehhi",
+        "Mohammed Ali Salim Al Siyabi",
+        "Qais Khamis Salim Al Mukhaini"
+      ],
+      "empNos": [
+        "82662",
+        "82571",
+        "82544",
+        "82458",
+        "82658",
+        "82583",
+        "81402",
+        "82435"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-10-09",
+      "names": [
+        "Faisal Mohamed Rafiq Al Balushi",
+        "Omar Abdul Aziz Salim Al Harthy",
+        "Saleh Hamed Saleh Al Rashdi",
+        "Mohammed Ali Salim Al Siyabi",
+        "Qais Khamis Salim Al Mukhaini",
+        "Khalil Mohammed Salim Al Hinai"
+      ],
+      "empNos": [
+        "82544",
+        "82662",
+        "82546",
+        "81402",
+        "82435",
+        "82671"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-10-10",
+      "names": [
+        "Qais Salmeen Suweilem Al Rashdi",
+        "Haitham Mohamed Khamis Al Amri",
+        "Jaffar Abdul Redha Mohamed Al Ajmi",
+        "Faisal Mohamed Rafiq Al Balushi",
+        "Mohammed Ali Salim Al Siyabi"
+      ],
+      "empNos": [
+        "82409",
+        "990801",
+        "80831",
+        "82544",
+        "81402"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-10-11",
+      "names": [
+        "Faisal Mohamed Rafiq Al Balushi",
+        "Haitham Mohamed Khamis Al Amri",
+        "Qais Salmeen Suweilem Al Rashdi",
+        "Jaffar Abdul Redha Mohamed Al Ajmi",
+        "Sulaiman Rashid Sulaiman Al Hatmi"
+      ],
+      "empNos": [
+        "82544",
+        "990801",
+        "82409",
+        "80831",
+        "82660"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-10-12",
+      "names": [
+        "Sulaiman Rashid Sulaiman Al Hatmi",
+        "Haitham Mohamed Khamis Al Amri",
         "Haitham Mubarak Marhoon Al Hadabi",
+        "Mohammed Laluh Murad Al Zadjali"
+      ],
+      "empNos": [
+        "82660",
+        "990801",
+        "82572",
+        "81259"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-10-13",
+      "names": [
+        "Mohammed Laluh Murad Al Zadjali",
+        "Ahmed Majid Suwaid Al Kharusi",
+        "Mohammed Rashid Thani Al-Amri",
         "Imad Khamis Salim Al Makhmari"
       ],
       "empNos": [
-        "82552",
-        "8941",
-        "82283",
-        "80535",
-        "82544",
         "81259",
-        "82668",
-        "82452",
-        "81991",
-        "82572",
+        "82575",
+        "81224",
+        "82655"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-10-14",
+      "names": [
+        "Mohammed Ali Salim Al Siyabi",
+        "Mohamed Nasser Said Al Mazro'Ei",
+        "Mohammed Laluh Murad Al Zadjali"
+      ],
+      "empNos": [
+        "81402",
+        "82658",
+        "81259"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-10-15",
+      "names": [
+        "Aziz Zayid Mohammed Al Bulushi",
+        "Mohammed Laluh Murad Al Zadjali",
+        "Zainab Hamood Ali Al Hashimi",
+        "Adil Hassan Sabeel Al Bulushi",
+        "Said Nasser Hamed Al Fakhari",
+        "Mohamed Nasser Said Al Mazro'Ei",
+        "Abdul Fattah Mubarak Sulaiym Al Shekaili",
+        "Humaid Barkat Humaid Al Balushi",
+        "Khamis Khalfan Kilaib Al Kasbi",
+        "Abid Yahya Ramadhan Al Zadjali",
+        "Mohammed Ali Salim Al Siyabi",
+        "Sami Saleh Abdul Rahman Al Zadjali",
+        "Marwa Mohsin Saleh Al Ismaili",
+        "Ahmed Darwish Abdullah Al Farsi",
+        "Miss. Wafa Salim Mohamed Al Rahbi"
+      ],
+      "empNos": [
+        "8591",
+        "81259",
+        "82475",
+        "8931",
+        "8744",
+        "82658",
+        "990465",
+        "81222",
+        "990751",
+        "81034",
+        "81402",
+        "990894",
+        "82485",
+        "82456",
+        "81021"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-10-16",
+      "names": [
+        "Naif Mubarak Marzouq All Saad",
+        "Khamis Khalfan Kilaib Al Kasbi",
+        "Faisal Mohamed Rafiq Al Balushi",
+        "Abdul Fattah Mubarak Sulaiym Al Shekaili",
+        "Jabir Nasser Saif Al Julandani",
+        "Ahmed Darwish Abdullah Al Farsi",
+        "Yasir Humaid Said Al Gharabi",
+        "Mohammed Laluh Murad Al Zadjali"
+      ],
+      "empNos": [
+        "82461",
+        "990751",
+        "82544",
+        "990465",
+        "81983",
+        "82456",
+        "990786",
+        "81259"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-10-17",
+      "names": [
+        "Qasim Said Khamis Al Gharibi",
+        "Mohammed Ali Salim Al Siyabi",
+        "Ghassan Suwaid Ali Al Tarshi",
+        "Khamis Khalfan Kilaib Al Kasbi",
+        "Ibrahim Salim Nasser Al Gharibi"
+      ],
+      "empNos": [
+        "82412",
+        "81402",
+        "82588",
+        "990751",
+        "82589"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-10-18",
+      "names": [
+        "Said Nasser Hamed Al Fakhari",
+        "Mohammed Ali Salim Al Siyabi",
+        "Khamis Khalfan Kilaib Al Kasbi",
+        "Faisal Mohamed Rafiq Al Balushi",
+        "Dhaigham Anees Khalfan Al Sulaimi",
+        "Said Hamood Said Al Amri"
+      ],
+      "empNos": [
+        "8744",
+        "81402",
+        "990751",
+        "82544",
+        "82465",
+        "990737"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-10-19",
+      "names": [
+        "Khamis Khalfan Kilaib Al Kasbi",
+        "Samir Mahmood Abdulsamad Al Balushi",
+        "Faisal Mohamed Rafiq Al Balushi",
+        "Sulaiman Rashid Sulaiman Al Hatmi",
+        "Mazin Mohammed Amur Al Hajri",
+        "Mudrik Harib Nasser Al Harthi"
+      ],
+      "empNos": [
+        "990751",
+        "990896",
+        "82544",
+        "82660",
+        "82547",
+        "82670"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-10-20",
+      "names": [
+        "Tariq Said Hamed Al Shidhani",
+        "Nassr Khamis Ghashim Al Omairi",
+        "Shakil Moula Bakhsh Fir Mohamed Al Balushi",
+        "Mahmood Abdullah Abid Al Hadidi"
+      ],
+      "empNos": [
+        "82443",
+        "82416",
+        "990738",
+        "82452"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-10-21",
+      "names": [
+        "Adil Ali Mohammed Al Balushi",
+        "Ahmed Majid Suwaid Al Kharusi"
+      ],
+      "empNos": [
+        "81392",
+        "82575"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-10-22",
+      "names": [
+        "Mohamed Nasser Said Al Mazro'Ei",
+        "Said Nasser Hamed Al Fakhari",
+        "Nayif Darwish Ali Al Balushi",
+        "Badar Yousuf Nasser Al Busaidi",
+        "Ahmed Nasser Said Al Julandani",
+        "Imad Khamis Salim Al Makhmari",
+        "Hilal Khalaf Khalfan Al Shammakhi"
+      ],
+      "empNos": [
+        "82658",
+        "8744",
+        "82453",
+        "82414",
+        "82585",
+        "82655",
+        "81991"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-10-23",
+      "names": [
+        "Khamis Juma Khamis Al Hinai",
+        "Mohammed Sulaiyam Abdullah Al-Kalbani",
+        "Mohammed Juma Salim Al Subhi",
+        "Mohamde Nasser Saif Al Yaarubi",
+        "Imad Khamis Salim Al Makhmari"
+      ],
+      "empNos": [
+        "82467",
+        "82593",
+        "82592",
+        "82444",
         "82655"
       ],
       "sections": [
@@ -1185,51 +1553,192 @@
         "Cargo - Exp/Imp Operation",
         "Cargo - Exp/Imp Operation",
         "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
-        "Cargo - Exp/Imp Operation",
         "Cargo - Exp/Imp Operation"
       ]
     },
     {
-      "date": "2026-08-30",
+      "date": "2026-10-24",
       "names": [
+        "Mohamed Hamed Hilal Al Toobi",
+        "Mohammed Sulaiyam Abdullah Al-Kalbani",
+        "Moosa Nasser Humaid Al Hadi",
         "Faisal Mohamed Rafiq Al Balushi",
-        "Hamed Saif Hamed Al Fulaiti",
-        "Marwa Mohsin Saleh Al Ismaili",
-        "Mohammed Anees Mohammed Al Kharusi"
+        "Humaid Barkat Humaid Al Balushi"
       ],
       "empNos": [
+        "82130",
+        "82593",
+        "82536",
         "82544",
-        "82596",
-        "82485",
-        "81403"
+        "81222"
       ],
       "sections": [
         "Cargo - Exp/Imp Operation",
         "Cargo - Exp/Imp Operation",
         "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
         "Cargo - Exp/Imp Operation"
       ]
     },
     {
-      "date": "2026-08-31",
+      "date": "2026-10-25",
       "names": [
-        "Khamis Khalfan Kilaib Al Kasbi",
+        "Ammar Yasir Marzouq Al Hadabi",
         "Faisal Mohamed Rafiq Al Balushi",
+        "Dawood Sulaiman Salim Al-Siyabi"
+      ],
+      "empNos": [
+        "82552",
+        "82544",
+        "82672"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-10-26",
+      "names": [
+        "Omar Abdul Aziz Salim Al Harthy",
+        "Khalid Karim Jan Jan Mohamed Al Balushi",
+        "Faisal Mohamed Rafiq Al Balushi"
+      ],
+      "empNos": [
+        "82662",
+        "80712",
+        "82544"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-10-27",
+      "names": [
+        "Omar Abdul Aziz Salim Al Harthy",
+        "Hosni Mubarak Juma Al Sulti"
+      ],
+      "empNos": [
+        "82662",
+        "80695"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-10-28",
+      "names": [
+        "Omar Abdul Aziz Salim Al Harthy",
+        "Ahmed Darwish Abdullah Al Farsi",
+        "Adil Hassan Sabeel Al Bulushi",
+        "Nayif Darwish Ali Al Balushi",
+        "Faisal Mohamed Rafiq Al Balushi"
+      ],
+      "empNos": [
+        "82662",
+        "82456",
+        "8931",
+        "82453",
+        "82544"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-10-29",
+      "names": [
+        "Khamis Juma Khamis Al Hinai",
+        "Mazin Salim Harib Alsiyabi",
+        "Said Nasser Hamed Al Fakhari",
+        "Ahmed Majid Suwaid Al Kharusi",
+        "Omar Abdul Aziz Salim Al Harthy"
+      ],
+      "empNos": [
+        "82467",
+        "81223",
+        "8744",
+        "82575",
+        "82662"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-10-30",
+      "names": [
+        "Qasim Said Khamis Al Gharibi",
+        "Mudathir Abdullah Said Al Hajri",
+        "Abdul Fattah Mubarak Sulaiym Al Shekaili",
+        "Omar Abdul Aziz Salim Al Harthy",
+        "Yasir Humaid Said Al Gharabi",
+        "Ammar Nasser Hamed Al Hashmi",
+        "Omar Mubarak Musallam Al Obaidi"
+      ],
+      "empNos": [
+        "82412",
+        "82441",
+        "990465",
+        "82662",
+        "990786",
+        "82659",
+        "82551"
+      ],
+      "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation"
+      ]
+    },
+    {
+      "date": "2026-10-31",
+      "names": [
+        "Ammar Nasser Hamed Al Hashmi",
+        "Yasir Humaid Said Al Gharabi",
+        "Humaid Barkat Humaid Al Balushi",
         "Hilal Khalaf Khalfan Al Shammakhi",
-        "Mohammed Anees Mohammed Al Kharusi"
+        "Mohammed Sulaiyam Abdullah Al-Kalbani",
+        "Sulaiman Salim Saif Al Maharbi",
+        "Waleed Khalifa Khamis Al Haddabi",
+        "Abdul Fattah Mubarak Sulaiym Al Shekaili",
+        "Qais Faisal Khalfan Al-Rawahi"
       ],
       "empNos": [
-        "990751",
-        "82544",
+        "82659",
+        "990786",
+        "81222",
         "81991",
-        "81403"
+        "82593",
+        "80833",
+        "80482",
+        "990465",
+        "82669"
       ],
       "sections": [
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
+        "Cargo - Exp/Imp Operation",
         "Cargo - Exp/Imp Operation",
         "Cargo - Exp/Imp Operation",
         "Cargo - Exp/Imp Operation",
