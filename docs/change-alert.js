@@ -157,6 +157,9 @@
         minimizeOpt: 'تصغير (إخفاء النافذة فقط)',
         alertsPage: 'صفحة التنبيهات',
         changesPage: 'صفحة التغيرات',
+        absencePage: 'صفحة الغياب',
+        srcRosterChanged: 'تغيّر في الروستر',
+        srcAbsenceNew: 'ملف غياب جديد',
         newRoster: 'روستر جديد',
         publishedRoster: 'تم نشر ملف روستر جديد',
         newRosterName: 'اسم الروستر الجديد',
@@ -226,6 +229,9 @@
         minimizeOpt: 'Minimize (hide card only)',
         alertsPage: 'Alerts page',
         changesPage: 'Changes page',
+        absencePage: 'Absences page',
+        srcRosterChanged: 'Roster changed',
+        srcAbsenceNew: 'New absence file',
         newRoster: 'New roster',
         publishedRoster: 'A new roster file was published',
         newRosterName: 'New roster name',
@@ -705,6 +711,11 @@
       html.roster-hide-alert-fab #${HOME_ICON_ID} {
         display: none !important;
       }
+      .chg-srcs { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:8px 0 2px; }
+      .chg-src { padding:3px 10px; border-radius:999px; font-size:11px; font-weight:800; line-height:1.4; }
+      .chg-src-roster { background:#fee2e2; color:#b91c1c; }
+      .chg-src-abs { background:#fef3c7; color:#b45309; }
+      .chg-card-actions { flex-wrap:wrap; }
 
       #${HOME_ICON_ID} .chg-dot-icon {
         line-height: 0;
@@ -1655,7 +1666,8 @@
     return [
       siteKind(),
       rosterUpdateFingerprint(alert) || '-',
-      diffFingerprint(meta.diffData) || '-'
+      diffFingerprint(meta.diffData) || '-',
+      absenceListFingerprint(meta.absData) || '-'
     ].join('::');
   }
 
@@ -1805,6 +1817,22 @@
     return !isUpdatePopupSeen(fp);
   }
 
+  /** A new absence file or roster change brings the icon back even if the user hid it;
+   *  they can hide it again from the banner settings. */
+  function revealIconForNewUpdate(fp) {
+    if (!fp) return;
+    try {
+      var KEY = 'chgIconFp';
+      if (localStorage.getItem(KEY) === fp) return;
+      localStorage.setItem(KEY, fp);
+      if (localStorage.getItem(FAB_ALERT_PREF) === '0') {
+        localStorage.setItem(FAB_ALERT_PREF, '1');
+        document.documentElement.classList.remove('roster-hide-alert-fab');
+        window.dispatchEvent(new CustomEvent('rosterFabPrefsChange'));
+      }
+    } catch (e) {}
+  }
+
   function ensureHomeUI(empId, alert, lang, absences, empName, updateMeta) {
     var meta = normalizeUpdateMeta(updateMeta);
     meta.personalAbsences = absences || meta.personalAbsences || [];
@@ -1816,6 +1844,7 @@
       document.body.appendChild(icon);
     }
     paintHomeAlertIcon(icon, absences, lang);
+    revealIconForNewUpdate(buildUpdateFingerprint(alert, meta));
     if (isOrgAlert(alert) && !(absences && absences.length)) {
       icon.setAttribute('aria-label', t('newRoster', lang));
     }
@@ -1869,6 +1898,14 @@
            '<span class="chg-roster-name-file">' + escapeHtml(t('trainingMonth', lang, String(trainMonth))) + '</span>' +
          '</div>')
       : '';
+    var rosterChanged = !!(alert && alert.kind !== 'absences-list' && alert.kind !== 'training' && alert.kind !== 'site' &&
+      (isOrg || hasShiftTab || (alert && alert.roster_name)));
+    var absenceNew = !!(meta.absData && Number(meta.absData.total_records) > 0) || hasAbsenceTab;
+    var pills = '';
+    if (rosterChanged) pills += '<span class="chg-src chg-src-roster">' + escapeHtml(t('srcRosterChanged', lang)) + '</span>';
+    if (absenceNew) pills += '<span class="chg-src chg-src-abs">' + escapeHtml(t('srcAbsenceNew', lang)) + '</span>';
+    var sourcesHtml = pills ? ('<div class="chg-srcs">' + pills + '</div>') : '';
+    var onlyAbsence = absenceNew && !rosterChanged;
     var diffBtnClass = isOrg ? 'chg-btn chg-btn-primary' : 'chg-btn chg-btn-muted';
     var applyBtnClass = isOrg ? 'chg-btn chg-btn-muted' : 'chg-btn chg-btn-primary';
     var showEmpId = !!(empId && empId !== GUEST_EMP_ID);
@@ -1894,6 +1931,7 @@
         '</div>' +
         '<div class="chg-card-title">' + escapeHtml(titleText) + '</div>' +
         '<p class="chg-card-text">' + escapeHtml(summaryText || fallbackText) + '</p>' +
+        sourcesHtml +
         rosterHtml +
         trainingHtml +
       '</div>' +
@@ -1905,7 +1943,10 @@
         '<label class="chg-opt"><input type="checkbox" id="chgOptMin"> ' + escapeHtml(t('minimizeOpt', lang)) + '</label>' +
       '</div>' +
       '<div class="chg-card-actions">' +
-        '<button class="' + diffBtnClass + '" data-act="openDiff">' + escapeHtml(t('changesPage', lang)) + '</button>' +
+        (onlyAbsence
+          ? '<button class="chg-btn chg-btn-primary" data-act="openAbsence">' + escapeHtml(t('absencePage', lang)) + '</button>'
+          : ('<button class="' + diffBtnClass + '" data-act="openDiff">' + escapeHtml(t('changesPage', lang)) + '</button>' +
+             (absenceNew ? '<button class="chg-btn chg-btn-muted" data-act="openAbsence">' + escapeHtml(t('absencePage', lang)) + '</button>' : ''))) +
         '<button class="' + applyBtnClass + '" data-act="apply">' + escapeHtml(t('apply', lang)) + '</button>' +
       '</div></div></div>';
 
@@ -1965,6 +2006,12 @@
       }
       if (act === 'print') {
         printAlertLabel(card, lang);
+        return;
+      }
+      if (act === 'openAbsence') {
+        markUpdatePopupSeen(lastUpdateFingerprint || buildUpdateFingerprint(alert, meta));
+        removeCardBackdrop();
+        window.location.href = getBase() + 'roster-diff/index.html?tab=absence';
         return;
       }
       if (act === 'openDiff') {
