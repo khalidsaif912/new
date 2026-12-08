@@ -1,0 +1,29 @@
+name: Receive Roster from Power Automate
+on:
+  repository_dispatch:
+    types: [upload_roster]
+
+jobs:
+  save-file:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decode and save Excel file
+        env:
+          FILE_CONTENT: ${{ github.event.client_payload.content }}
+          FILE_NAME: ${{ github.event.client_payload.filename }}
+          TIMESTAMP: ${{ github.event.client_payload.timestamp }}
+        run: |
+          mkdir -p "roster-inbox/export/$TIMESTAMP"
+          echo "$FILE_CONTENT" | base64 --decode > "roster-inbox/export/$TIMESTAMP/$FILE_NAME"
+
+      - name: Commit and push file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add roster-inbox/export/
+          git commit -m "roster upload"
+          git push
