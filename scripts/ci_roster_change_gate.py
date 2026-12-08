@@ -34,6 +34,7 @@ if str(ROOT) not in sys.path:
 
 from roster_app.cache_io import (  # noqa: E402
     download_excel_with_meta,
+    looks_like_html_text,
     looks_like_roster_month_filename,
     month_key_from_filename,
     publish_month_keys,
@@ -195,6 +196,14 @@ def gate_export() -> int:
     current_name = _http_get_text(source_url)
     if not current_name:
         print("::error::Export source name is empty")
+        return 1
+    if looks_like_html_text(current_name):
+        # SharePoint answers a dead/replaced guest link with an HTML error page.
+        print(
+            "::error::EXPORT_SOURCE_NAME_URL returned a web page, not the file name. "
+            "The OneDrive source-name file was probably re-created (new UniqueId) or "
+            "unshared. Re-share it and update the EXPORT_SOURCE_NAME_URL secret."
+        )
         return 1
 
     old_name = _read_text(ROOT / "last_filename.txt") or "none"
