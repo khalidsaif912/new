@@ -14,6 +14,7 @@ script stops cleanly; the next scheduled run continues where it stopped.
 
 Environment:
   GEMINI_API_KEY   required
+  GEMINI_API_KEY_2 optional; used when the first key's daily quota is used up (also _3)
   TTS_VOICE        default "Kore"
   TTS_MODELS       comma separated model ids, tried in order
   VISION_MODELS    comma separated model ids, tried in order
@@ -81,14 +82,35 @@ class ApiError(Exception):
         self.detail = detail
 
 
+class KeyRing:
+    """API keys tried in order; moves to the next one when the daily quota is gone."""
+
+    def __init__(self, keys):
+        self.keys = list(keys)
+        self.i = 0
+
+    def get(self):
+        return self.keys[self.i]
+
+    def rotate(self):
+        if self.i + 1 < len(self.keys):
+            self.i += 1
+            print(f"  daily quota reached on key #{self.i}; switching to key #{self.i + 1}")
+            return True
+        return False
+
+
 def call_models(models, bodies, key, label):
-    """Try each model (and each body variant); stop on quota, skip unknown models."""
+    """Try each model (and each body variant); stop on quota, skip unknown models.
+
+    `key` is a KeyRing; on a daily quota error the next key is tried before giving up.
+    """
     last = None
     for model in models:
         for body in bodies:
             for attempt in range(3):
                 try:
-                    return post(model, body, key)
+                    return post(model, body, key.get())
                 except ApiError as e:
                     last = e
                     if e.code == 429:
@@ -96,6 +118,8 @@ def call_models(models, bodies, key, label):
                         if attempt < 2 and "per minute" in e.detail.lower():
                             time.sleep(30)
                             continue
+                        if key.rotate():
+                            return call_models(models, bodies, key, label)
                         raise QuotaExceeded(str(e))
                     if e.code in (500, 503) and attempt < 2:
                         time.sleep(5 * (attempt + 1))
@@ -227,10 +251,16 @@ def main():
         print("manifest:", write_manifest(audio))
         return 0
 
-    key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not key:
+    keys = []
+    for name in ("GEMINI_API_KEY", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3"):
+        v = os.environ.get(name, "").strip()
+        if v and v not in keys:
+            keys.append(v)
+    if not keys:
         print("::error::GEMINI_API_KEY is not set", file=sys.stderr)
         return 1
+    key = KeyRing(keys)
+    print(f"{len(keys)} API key(s) configured")
 
     voice = os.environ.get("TTS_VOICE", "Kore")
     tts_models = [m.strip() for m in os.environ.get("TTS_MODELS", "").split(",") if m.strip()] or DEFAULT_TTS_MODELS

@@ -34,6 +34,8 @@ jobs:
       - name: Generate missing audio
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
         run: python3 scripts/cup_of_book_audio.py --max "${{ github.event.inputs.max || '3' }}"
 
       - name: Commit and push audio
