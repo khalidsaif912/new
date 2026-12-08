@@ -1704,6 +1704,28 @@
     };
   }
 
+  /** Absence reports cover earlier months, so this alert is not tied to the roster month. */
+  function buildAbsenceListAlert(absData) {
+    if (!absData || !(Number(absData.total_records) > 0)) return null;
+    var fp = absenceListFingerprint(absData);
+    if (!fp) return null;
+    var dr = absData.date_range || {};
+    var range = (dr.from && dr.to) ? (dr.from + ' - ' + dr.to) : '';
+    var nlc = String.fromCharCode(10);
+    return {
+      is_active: true,
+      force_show: true,
+      kind: 'absences-list',
+      change_hash: 'abslist_' + fp,
+      total_changed_days: 0,
+      summary: {
+        ar: t('newAbsencesList', 'ar') + (range ? nlc + range : ''),
+        en: t('newAbsencesList', 'en') + (range ? nlc + range : '')
+      },
+      days: []
+    };
+  }
+
   function buildSiteAlert(siteData) {
     if (!siteUpdateFingerprint(siteData)) return null;
     return {
@@ -2170,6 +2192,7 @@ function renderGlobalGuestAlerts() {
       personalAbsences: []
     };
     var alert = buildOrgWideAlertFromDiff(diffData, lang);
+    if (!alert) alert = buildAbsenceListAlert(absData);
     if (alert) alert = enrichAlertSummary(alert, [], updateMeta);
 
     if (!alert || !alert.is_active) {
@@ -2221,6 +2244,7 @@ function renderForEmployee(empId) {
         if (!resolvedAlert) resolvedAlert = buildOrgWideAlertFromDiff(diffData, lang);
         if (!resolvedAlert && jsonAlert) resolvedAlert = attachRosterMeta(jsonAlert, diffData);
         var absData = sources.absData;
+        if (!resolvedAlert) resolvedAlert = buildAbsenceListAlert(absData);
         return {
           alert: resolvedAlert,
           absences: findAbsenceDates(empId, empName, absData),
