@@ -87,6 +87,7 @@ from roster_app.settings import (
     EXCEL_URL,
     GROUP_ORDER,
     PAGES_BASE_URL,
+    ROSTERS_DIR,
     SHIFT_MAP,
     TZ,
     ordered_department_sheets,
@@ -5251,6 +5252,55 @@ def build_pretty_email_html(active_shift_key: str, now: datetime, all_shifts_by_
 
 
 
+def all_cached_month_range(default_min: str, default_max: str) -> tuple[str, str]:
+    """First/last day covered by every cached roster workbook (rosters/YYYY-MM.xlsx).
+
+    The date picker must let people open any published month, not only the
+    publish window around today.
+    """
+    keys = sorted(
+        m.group(1)
+        for f in Path(ROSTERS_DIR).glob("*.xlsx")
+        for m in [re.fullmatch(r"(\d{4}-\d{2})\.xlsx", f.name)]
+        if m
+    )
+    if not keys:
+        return default_min, default_max
+    fy, fm = [int(x) for x in keys[0].split("-")]
+    ly, lm = [int(x) for x in keys[-1].split("-")]
+    lo = min(default_min, f"{fy:04d}-{fm:02d}-01")
+    hi = max(default_max, f"{ly:04d}-{lm:02d}-{calendar.monthrange(ly, lm)[1]:02d}")
+    return lo, hi
+
+
+_PICKER_TAG_RE = re.compile(r'(<input id="datePicker"[^>]*?>)')
+
+
+def refresh_date_picker_ranges(docs_dir: Path, min_date: str, max_date: str) -> int:
+    """Rewrite min/max on the date picker of every already generated page."""
+    files = [docs_dir / "index.html", docs_dir / "home.html", docs_dir / "now" / "index.html"]
+    date_root = docs_dir / "date"
+    if date_root.is_dir():
+        files += list(date_root.glob("*/index.html")) + list(date_root.glob("*/now/index.html"))
+    changed = 0
+    for f in files:
+        try:
+            html = f.read_text(encoding="utf-8")
+        except OSError:
+            continue
+
+        def fix(m: "re.Match[str]") -> str:
+            tag = re.sub(r'\s(?:min|max)="[^"]*"', "", m.group(1))
+            end = "/>" if tag.endswith("/>") else ">"
+            return tag[: -len(end)].rstrip() + f' min="{min_date}" max="{max_date}" {end}'
+
+        new = _PICKER_TAG_RE.sub(fix, html, count=1)
+        if new != html:
+            f.write_text(new, encoding="utf-8")
+            changed += 1
+    return changed
+
+
 # =========================
 # Main
 # =========================
@@ -5338,7 +5388,8 @@ def main():
     last_y, last_m = [int(x) for x in month_keys[-1].split("-")]
     min_date = f"{first_y:04d}-{first_m:02d}-01"
     max_date = f"{last_y:04d}-{last_m:02d}-{calendar.monthrange(last_y, last_m)[1]:02d}"
-    print(f"📅 Month range: {' → '.join(month_keys)}")
+    min_date, max_date = all_cached_month_range(min_date, max_date)
+    print(f"📅 Month range: {' → '.join(month_keys)} (date picker: {min_date} → {max_date})")
 
     wbs = {key: try_load_cached_workbook(key) for key in month_keys}
     if data and incoming_key:
@@ -5599,6 +5650,12 @@ def main():
             f.write(_src)
 
     write_site_last_updated_json(datetime.now(TZ))
+
+    try:
+        n = refresh_date_picker_ranges(Path("docs"), min_date, max_date)
+        print(f"📅 Date picker range {min_date} → {max_date} applied to {n} existing pages")
+    except Exception as e:
+        print(f"WARNING: could not refresh date picker ranges: {e}")
 
     # Leaves data is rebuilt by the schedule writers (generate_employee_schedules.py
     # and generate_and_send_import.py) after they finish; doing it here would run
