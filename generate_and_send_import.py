@@ -232,11 +232,10 @@ def muscat_today() -> dt.date:
 
 
 def download_excel(url: str) -> bytes:
-    # Allow SharePoint links, the existing Export script already supports share links,
-    # but we keep it simple here.
-    r = requests.get(url, timeout=90)
-    r.raise_for_status()
-    data = r.content
+    """Download the Import workbook; handles SharePoint share links (guest session flow)."""
+    from roster_app.cache_io import download_excel as _download_excel
+
+    data = _download_excel(url)
     if not data.startswith(b"PK"):
         raise ValueError("Downloaded content does not look like an XLSX (missing PK header).")
     return data

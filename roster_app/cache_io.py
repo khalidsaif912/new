@@ -356,15 +356,31 @@ def resolve_import_source_name(name_url: str, excel_url: str, previous: str = ""
         try:
             _data, meta = download_excel_with_meta(excel_url)
             name = filename_from_content_disposition(meta.get("content_disposition", ""))
-            if name:
+            if name and looks_like_roster_month_filename(name):
                 print(f"Import file name from download headers: {name}")
                 return name
+            if name:
+                print(f"::warning::Download file name has no month ({name}); using the current month")
             print("::warning::Download response carried no file name")
         except Exception as e:
             print(f"::warning::Could not download import Excel to read its name: {e}")
-    if previous:
-        print(f"::warning::Falling back to the previous import file name: {previous}")
-    return previous or ""
+    return _import_name_for_month(previous)
+
+
+def _import_name_for_month(previous: str) -> str:
+    """Month-bearing name when the source gives none: keep the previous one unless it is
+    older than the current Muscat month, in which case build one for the current month."""
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime.now(timezone(timedelta(hours=4)))
+    today_key = f"{now.year:04d}-{now.month:02d}"
+    prev_key = month_key_from_filename(previous) if previous else None
+    if previous and prev_key and prev_key >= today_key:
+        print(f"::warning::Using the previous import file name: {previous}")
+        return previous
+    made = f"import roster {now.strftime('%B').upper()} {now.year}.xlsx"
+    print(f"::warning::No usable file name from the source; using {made}")
+    return made
 
 
 def _log_download_attempt(response: requests.Response, data: bytes) -> None:
