@@ -31,6 +31,8 @@ for attempt in 1 2 3 4 5; do
     echo "Pushed!"
     exit 0
   fi
+  # A conflicted rebase blocks every later pull; leave a clean tree before retrying.
+  git rebase --abort 2>/dev/null || true
   echo "Push failed (attempt ${attempt}/5); retrying in $((attempt * 5))s ..."
   sleep $((attempt * 5))
 done
