@@ -168,11 +168,43 @@ def extract_lines(image_path, models, key):
         ]}],
         "generationConfig": {"temperature": 0, "responseMimeType": "application/json"},
     }
-    resp = call_models(models, [body], key, "lines")
-    parts = resp["candidates"][0]["content"]["parts"]
-    raw = "".join(p.get("text", "") for p in parts).strip()
-    raw = re.sub(r"^```(?:json)?|```$", "", raw, flags=re.M).strip()
-    items = json.loads(raw)
+    body["generationConfig"]["responseSchema"] = {
+        "type": "ARRAY",
+        "items": {
+            "type": "OBJECT",
+            "properties": {
+                "text": {"type": "STRING"},
+                "box_2d": {"type": "ARRAY", "items": {"type": "INTEGER"}},
+            },
+            "required": ["text", "box_2d"],
+        },
+    }
+    items, last = None, None
+    for model in models:  # a model can return broken JSON: try the next one
+        try:
+            resp = call_models([model], [body], key, "lines")
+            parts = resp["candidates"][0]["content"]["parts"]
+            raw = "".join(p.get("text", "") for p in parts).strip()
+            raw = re.sub(r"^```(?:json)?|```$", "", raw, flags=re.M).strip()
+            try:
+                items = json.loads(raw)
+            except ValueError:
+                items = [
+                    {"text": m.group(1), "box_2d": [m.group(2), m.group(3), m.group(4), m.group(5)]}
+                    for m in re.finditer(
+                        r'"text"\s*:\s*"(.*?)"\s*,\s*"box_2d"\s*:\s*\[\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\]',
+                        raw, flags=re.S)
+                ]
+            if items and len(items) >= 5:
+                break
+            last = RuntimeError(f"{model}: unusable lines ({len(items or [])})")
+        except QuotaExceeded:
+            raise
+        except Exception as e:
+            last = e
+            print(f"  [lines] {model}: {e}", file=sys.stderr)
+    if not items:
+        raise RuntimeError(f"lines: no model gave usable output; last error: {last}")
     lines = []
     for it in items:
         try:
