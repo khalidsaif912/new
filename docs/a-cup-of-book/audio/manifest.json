@@ -1,5 +1,8 @@
 {
  "audio": [
+  "cup_of_book_09",
+  "cup_of_book_10",
+  "cup_of_book_11",
   "cup_of_book_12",
   "cup_of_book_13",
   "cup_of_book_14",
@@ -29,6 +32,9 @@
   "cup_of_book_15": "مطاردة الدجاج تبني ثقافة أفضل",
   "cup_of_book_14": "اترك هذا المكان أفضل مما وجدته عليه",
   "cup_of_book_13": "لديك نفوذ، استغله!",
-  "cup_of_book_12": "100% لا تكفي. أنت بحاجة إلى 120%!"
+  "cup_of_book_12": "100% لا تكفي. أنت بحاجة إلى 120%!",
+  "cup_of_book_11": "The Holidays are Here",
+  "cup_of_book_10": "نعم، ليس لدينا موز!",
+  "cup_of_book_09": "الفوز والخسارة في نقطة الانطلاق"
  }
 }
