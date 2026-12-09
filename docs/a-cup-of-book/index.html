@@ -254,7 +254,7 @@
       border-radius:14px;border:2px solid #fff;overflow:hidden;
       background-repeat:no-repeat;background-color:#fff;
       box-shadow:0 10px 28px rgba(12,18,34,.38),0 0 0 3px rgba(30,64,175,.55);
-      transition:left .22s cubic-bezier(.22,1,.36,1),top .3s cubic-bezier(.22,1,.36,1),width .2s,height .2s,opacity .2s;
+      will-change:transform;
     }
     .lens[hidden]{display:none}
     .lensBtn{
@@ -463,41 +463,59 @@
     loadSync(key).then(function (d) {
       if (curKey !== key || !d || !d.lines || !d.lines.length) return;
       curSync = d;
+      var hs = d.lines.map(function (l) { return l.box[3]; }).sort(function (x, y) { return x - y; });
+      d.medH = hs[Math.floor(hs.length / 2)] || 0.015;
+      lensX = lensY = null;
       lensEl.style.backgroundImage = 'url("' + bigImg.getAttribute('src') + '")';
       lensBtn.hidden = false;
       lensBtn.setAttribute('aria-pressed', lensOn ? 'true' : 'false');
       lensUpdate();
     });
   }
+  // A true magnifier: the page text never moves; the lens glides over it and enlarges what is under it.
+  var lensX = null, lensY = null;      // current lens centre, px inside the stage
   function lensUpdate() {
-    if (!curSync || !CA || !lensOn) { lensEl.hidden = true; return; }
+    if (!curSync || !CA || !lensOn) { lensEl.hidden = true; return false; }
     var t = CA.time(), dur = CA.duration();
     if (!CA.hasTrack() || CA.currentKey() !== curKey || !dur || (t < 0.2 && !CA.isPlaying())) {
-      lensEl.hidden = true; return;
+      lensEl.hidden = true; lensX = lensY = null; return false;
     }
     var W = bigImg.clientWidth, H = bigImg.clientHeight;
-    if (!W || !H) return;
+    if (!W || !H) return false;
     var f = t / dur, L = curSync.lines, k = 0;
     for (var i = 0; i < L.length; i++) { if (f >= L[i].f0) k = i; else break; }
     var ln = L[k], p = Math.max(0, Math.min(1, (f - ln.f0) / Math.max(0.0001, ln.f1 - ln.f0)));
     var lx = ln.box[0] * W, ly = ln.box[1] * H, lw = ln.box[2] * W, lh = ln.box[3] * H;
-    var lensW = Math.min(W * 0.66, 320), lensH = Math.max(64, lh * ZOOM + 22);
-    var cx = lx + lw * (1 - p), cy = ly + lh / 2;               // Arabic: reads right to left
-    var left = Math.max(0, Math.min(W - lensW, cx - lensW / 2));
-    var top = Math.max(0, Math.min(H - lensH, cy - lensH / 2));
+    var lensW = Math.min(W * 0.56, 300);
+    var lensH = Math.max(64, curSync.medH * H * ZOOM + 26);
+    var tx = lx + lw * (1 - p), ty = ly + lh / 2;               // target: the word being read (Arabic: right to left)
+    tx = Math.max(lensW / 2, Math.min(W - lensW / 2, tx));
+    ty = Math.max(lensH / 2, Math.min(H - lensH / 2, ty));
+    if (lensX === null) { lensX = tx; lensY = ty; }
+    lensX += (tx - lensX) * 0.22;                               // glide, never jump
+    lensY += (ty - lensY) * 0.22;
+    var moving = Math.abs(tx - lensX) > 0.4 || Math.abs(ty - lensY) > 0.4;
     lensEl.hidden = false;
     lensEl.style.width = lensW + 'px'; lensEl.style.height = lensH + 'px';
-    lensEl.style.left = left + 'px'; lensEl.style.top = top + 'px';
+    lensEl.style.left = (lensX - lensW / 2) + 'px'; lensEl.style.top = (lensY - lensH / 2) + 'px';
+    // what is shown is exactly the page area under the lens centre, enlarged
     lensEl.style.backgroundSize = (W * ZOOM) + 'px ' + (H * ZOOM) + 'px';
-    lensEl.style.backgroundPosition = (lensW / 2 - cx * ZOOM) + 'px ' + (lensH / 2 - cy * ZOOM) + 'px';
+    lensEl.style.backgroundPosition = (lensW / 2 - lensX * ZOOM) + 'px ' + (lensH / 2 - lensY * ZOOM) + 'px';
+    return moving;
   }
   lensBtn.addEventListener('click', function () {
     lensOn = !lensOn;
     try { localStorage.setItem('cupLens', lensOn ? '1' : '0'); } catch (e) {}
     lensBtn.setAttribute('aria-pressed', lensOn ? 'true' : 'false');
-    lensUpdate();
+    lensLoop();
   });
-  setInterval(lensUpdate, 120);
+  var lensRaf = 0;
+  function lensLoop() {
+    lensRaf = 0;
+    var moving = lensUpdate();
+    if (curSync && lensOn && ((CA && CA.isPlaying()) || moving)) lensRaf = requestAnimationFrame(lensLoop);
+  }
+  setInterval(function () { if (!lensRaf) lensLoop(); }, 150);
   window.addEventListener('resize', lensUpdate);
 
   window.nav = function(dir) {
@@ -558,35 +576,39 @@
   document.getElementById('trainPrev').addEventListener('click', function () { stepTrain(-1); });
   document.getElementById('trainNext').addEventListener('click', function () { stepTrain(1); });
 
-  // Soft "clack" while the train moves; unlocked by the first touch, silent while the article audio plays.
-  var tickCtx = null, lastTick = 0;
+  // Same soft tick as the home page train (Web Audio, no asset); silent while the article audio plays.
+  var tickCtx = null, lastTickAt = 0;
   function unlockTick() {
     if (!tickCtx) {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (AC) { try { tickCtx = new AC(); } catch (e) {} }
     }
-    if (tickCtx && tickCtx.state === 'suspended') tickCtx.resume();
+    if (tickCtx && tickCtx.state === 'suspended') { try { tickCtx.resume(); } catch (e) {} }
   }
   ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
     window.addEventListener(ev, unlockTick, { passive: true });
   });
   function tick() {
+    var now = Date.now();
+    if (now - lastTickAt < 70) return;
+    lastTickAt = now;
     if (!tickCtx || tickCtx.state !== 'running') return;
     if (CA && CA.isPlaying()) return;
-    var t = tickCtx.currentTime;
-    var o = tickCtx.createOscillator(), g = tickCtx.createGain();
-    o.type = 'triangle';
-    o.frequency.setValueAtTime(240, t);
-    o.frequency.exponentialRampToValueAtTime(110, t + 0.05);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.05, t + 0.004);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
-    o.connect(g); g.connect(tickCtx.destination);
-    o.start(t); o.stop(t + 0.08);
+    try {
+      var t = tickCtx.currentTime;
+      var osc = tickCtx.createOscillator(), gain = tickCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1180 + Math.random() * 360, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.02, t + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+      osc.connect(gain); gain.connect(tickCtx.destination);
+      osc.start(t); osc.stop(t + 0.055);
+    } catch (e) {}
   }
   strip.addEventListener('scroll', function () {
     updateArrows();
-    if (Math.abs(strip.scrollLeft - lastTick) >= 96) { lastTick = strip.scrollLeft; tick(); }
+    tick();
   }, { passive: true });
   window.addEventListener('resize', updateArrows);
   setTimeout(updateArrows, 0);
