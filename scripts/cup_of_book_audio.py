@@ -57,6 +57,16 @@ EXTRACT_PROMPT = (
 )
 
 
+SYNC_PROMPT = (
+    "هذه صورة مقال عربي من سلسلة «فنجان من كتاب». أعد JSON فقط (بدون أي شرح أو تنسيق ماركداون): "
+    "مصفوفة بأسطر نص المقال الفعلية كما تظهر في الصورة، بترتيب القراءة من الأعلى إلى الأسفل، "
+    "تبدأ من سطر العنوان الرئيسي للمقال وتنتهي بآخر سطر من المقال. "
+    "تجاهل الشعارات والترويسة والتذييل وتاريخ الإصدار وأي نص داخل الصور. "
+    "لكل سطر مرئي كائن بالشكل: {\"text\": \"نص السطر\", \"box_2d\": [ymin, xmin, ymax, xmax]} "
+    "حيث الإحداثيات مطبّعة من 0 إلى 1000 بالنسبة لأبعاد الصورة كاملة، والمستطيل يحيط بالسطر كله بإحكام."
+)
+
+
 class QuotaExceeded(Exception):
     pass
 
@@ -145,6 +155,70 @@ def extract_text(image_path, models, key):
     if len(text) < 200:
         raise RuntimeError(f"extracted text too short ({len(text)} chars)")
     return text
+
+
+def extract_lines(image_path, models, key):
+    """Ask Gemini vision for each visible text line with its bounding box (0-1000)."""
+    data = base64.b64encode(image_path.read_bytes()).decode()
+    mime = "image/png" if image_path.suffix.lower() == ".png" else "image/jpeg"
+    body = {
+        "contents": [{"parts": [
+            {"text": SYNC_PROMPT},
+            {"inline_data": {"mime_type": mime, "data": data}},
+        ]}],
+        "generationConfig": {"temperature": 0, "responseMimeType": "application/json"},
+    }
+    resp = call_models(models, [body], key, "lines")
+    parts = resp["candidates"][0]["content"]["parts"]
+    raw = "".join(p.get("text", "") for p in parts).strip()
+    raw = re.sub(r"^```(?:json)?|```$", "", raw, flags=re.M).strip()
+    items = json.loads(raw)
+    lines = []
+    for it in items:
+        try:
+            y0, x0, y1, x1 = [max(0, min(1000, float(v))) for v in it["box_2d"]]
+            text = re.sub(r"\s+", " ", str(it["text"])).strip()
+        except Exception:
+            continue
+        if text and y1 > y0 and x1 > x0:
+            lines.append({"text": text, "box": [x0 / 1000, y0 / 1000, (x1 - x0) / 1000, (y1 - y0) / 1000]})
+    lines.sort(key=lambda l: l["box"][1])
+    if len(lines) < 5:
+        raise RuntimeError(f"too few lines ({len(lines)})")
+    return lines
+
+
+def build_sync(lines, narration=""):
+    """Spread the audio over the lines by text length. Result: fractions of the audio duration.
+
+    The narration starts with the title and the 'from book ... by ...' sentence, which are not
+    lines of the article body, so they take the first slice and keep the lens on the first line.
+    """
+    paras = [p.strip() for p in narration.splitlines() if p.strip()]
+    intro_chars = sum(len(p) for p in paras[:2]) if len(paras) > 2 else 0
+    weights = []
+    for l in lines:
+        w = len(l["text"])
+        if re.search(r"[.!؟?؛:]$", l["text"]):
+            w += 8  # sentence end: the voice pauses
+        weights.append(max(w, 3))
+    total = intro_chars + sum(weights)
+    out, acc = [], intro_chars / total
+    for l, w in zip(lines, weights):
+        f0 = acc
+        acc += w / total
+        out.append({"f0": round(f0, 4), "f1": round(acc, 4), "box": [round(v, 4) for v in l["box"]]})
+    return {"version": 1, "intro": round(intro_chars / total, 4), "lines": out}
+
+
+def make_sync(img, audio_dir, models, key):
+    txt = audio_dir / f"{img.stem}.txt"
+    narration = txt.read_text(encoding="utf-8") if txt.exists() else ""
+    lines = extract_lines(img, models, key)
+    sync = build_sync(lines, narration)
+    (audio_dir / f"{img.stem}.sync.json").write_text(
+        json.dumps(sync, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    return len(lines)
 
 
 def pcm_to_wav(pcm, rate=24000, channels=1, bits=16):
@@ -241,6 +315,9 @@ def main():
     ap.add_argument("--audio-dir", default="docs/a-cup-of-book/audio")
     ap.add_argument("--max", type=int, default=3, help="max new articles per run")
     ap.add_argument("--manifest-only", action="store_true")
+    ap.add_argument("--sync-max", type=int, default=1,
+                    help="max articles per run that get line positions for the reading lens")
+    ap.add_argument("--sync-only", default="", help="only build lens data for this article key, e.g. cup_of_book_22")
     args = ap.parse_args()
 
     images = Path(args.images_dir)
@@ -271,6 +348,8 @@ def main():
          and not (audio / f"{p.stem}.mp3").exists()),
         key=article_no, reverse=True,
     )
+    if args.sync_only:
+        todo = []
     print(f"{len(todo)} article(s) without audio; processing up to {args.max}")
     ffmpeg = find_ffmpeg() if todo else None
     done = failed = 0
@@ -301,6 +380,28 @@ def main():
                     break
     finally:
         print("manifest:", write_manifest(audio))
+    # Reading lens: line boxes for articles that have audio but no <name>.sync.json yet.
+    try:
+        cands = sorted(
+            (p for p in images.iterdir() if p.suffix.lower() in (".jpg", ".jpeg", ".png")
+             and (audio / f"{p.stem}.mp3").exists()
+             and (not args.sync_only or p.stem == args.sync_only)
+             and (args.sync_only or not (audio / f"{p.stem}.sync.json").exists())),
+            key=article_no, reverse=True,
+        )
+        limit = 1 if args.sync_only else args.sync_max
+        for img in cands[:limit]:
+            print(f"-> lens data {img.name}")
+            try:
+                n = make_sync(img, audio, vis_models, key)
+                print(f"   ok ({n} lines)")
+            except QuotaExceeded as e:
+                print(f"Quota reached during lens data: {e}")
+                break
+            except Exception as e:
+                print(f"   lens data failed (audio unaffected): {e}", file=sys.stderr)
+    except Exception as e:
+        print(f"lens data skipped: {e}", file=sys.stderr)
     print(f"generated {done}, failed {failed}")
     return 1 if (failed and not done) else 0
 

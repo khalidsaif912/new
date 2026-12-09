@@ -348,6 +348,8 @@
     stop: stop,
     cycleRate: cycleRate,
     isPlaying: isPlaying,
+    time: function () { return audio.currentTime || 0; },
+    duration: function () { return isFinite(audio.duration) ? audio.duration : 0; },
     currentKey: currentKey,
     isListened: isListened,
     listened: doneList,

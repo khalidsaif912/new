@@ -9,6 +9,9 @@ on:
       max:
         description: "Max articles to convert in this run"
         default: "3"
+      sync_only:
+        description: "Reading lens: build line positions for this article only (e.g. cup_of_book_22)"
+        default: ""
   schedule:
     - cron: "17 */6 * * *"
 
@@ -39,7 +42,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
-        run: python3 scripts/cup_of_book_audio.py --max "${{ github.event.inputs.max || '3' }}"
+        run: python3 scripts/cup_of_book_audio.py --max "${{ github.event.inputs.max || '3' }}" --sync-only "${{ github.event.inputs.sync_only || '' }}"
 
       - name: Commit and push audio
         run: |
