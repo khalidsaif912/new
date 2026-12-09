@@ -251,6 +251,13 @@ def download_image(url: str) -> tuple[bytes, str, str]:
     return payload, content_type, final_url
 
 
+def write_new_stamp(name: str) -> None:
+    """Home-page chip glows for 3 days after this stamp (read by docs/chip-updates.js)."""
+    from datetime import datetime, timezone
+    stamp = {"published": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "days": 3, "file": name}
+    Path("docs/a-cup-of-book/new.json").write_text(json.dumps(stamp, indent=2) + "\n", encoding="utf-8")
+
+
 def main() -> int:
     raw_url = (os.getenv(ENV_URL_KEY) or "").strip()
     if not raw_url:
@@ -308,6 +315,7 @@ def main() -> int:
     target_path = next_target_path(IMAGE_DIR)
     target_path.write_bytes(jpg_payload)
     print(f"Saved new image: {target_path.as_posix()}")
+    write_new_stamp(target_path.name)
 
     remove_duplicate_cup_images(IMAGE_DIR)
     remove_logo_like_cup_images(IMAGE_DIR)

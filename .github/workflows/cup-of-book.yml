@@ -46,5 +46,5 @@ jobs:
 
       - name: Commit and push image updates
         run: |
-          git add docs/a-cup-of-book/images/ docs/a-cup-of-book/index.html
+          git add docs/a-cup-of-book/images/ docs/a-cup-of-book/index.html docs/a-cup-of-book/new.json
           bash scripts/ci_commit_and_push.sh "Add latest A Cup of Book image"
