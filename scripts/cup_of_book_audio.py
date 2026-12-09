@@ -220,27 +220,100 @@ def extract_lines(image_path, models, key):
     return lines
 
 
-def build_sync(lines, narration=""):
-    """Spread the audio over the lines by text length. Result: fractions of the audio duration.
+_AR_MARKS = re.compile(r"[ً-ٰٟـ]")
+_NOT_WORD = re.compile(r"[^\w]+", re.U)
 
-    The narration starts with the title and the 'from book ... by ...' sentence, which are not
-    lines of the article body, so they take the first slice and keep the lens on the first line.
+
+def _norm_with_map(text):
+    """Lower-noise form of `text` (no diacritics/punctuation, single spaces) + index map to the original."""
+    out, idx, prev_space = [], [], True
+    for i, ch in enumerate(text):
+        if _AR_MARKS.match(ch):
+            continue
+        if _NOT_WORD.match(ch) or ch == "_":
+            if not prev_space:
+                out.append(" "); idx.append(i); prev_space = True
+            continue
+        ch = {"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"}.get(ch, ch)
+        out.append(ch); idx.append(i); prev_space = False
+    return "".join(out), idx
+
+
+def _speech_positions(text):
+    """Cumulative 'speech time' per character: 1 per char, plus pauses at sentence ends and paragraphs."""
+    pos, acc = [], 0.0
+    for i, ch in enumerate(text):
+        pos.append(acc)
+        acc += 1.0
+        if ch in ".!؟?؛" or ch == "…":
+            acc += 8
+        elif ch == "،" or ch == ",":
+            acc += 3
+        elif ch == chr(10):
+            acc += 10
+    pos.append(acc)
+    return pos
+
+
+def build_sync(lines, narration=""):
+    """Place each image line on the audio timeline by finding its words inside the narration text.
+
+    Result is in fractions of the audio duration. Lines that cannot be found are interpolated
+    between their found neighbours, so one OCR slip cannot throw the whole article off.
     """
-    paras = [p.strip() for p in narration.splitlines() if p.strip()]
-    intro_chars = sum(len(p) for p in paras[:2]) if len(paras) > 2 else 0
-    weights = []
+    narration = narration.strip()
+    if len(narration) < 50:  # no narration text: fall back to spreading by line length
+        narration = chr(10).join(l["text"] for l in lines)
+    norm, idx = _norm_with_map(narration)
+    speech = _speech_positions(narration)
+    total = speech[-1] or 1.0
+
+    found, cursor = [], 0
     for l in lines:
-        w = len(l["text"])
-        if re.search(r"[.!؟?؛:]$", l["text"]):
-            w += 8  # sentence end: the voice pauses
-        weights.append(max(w, 3))
-    total = intro_chars + sum(weights)
-    out, acc = [], intro_chars / total
-    for l, w in zip(lines, weights):
-        f0 = acc
-        acc += w / total
-        out.append({"f0": round(f0, 4), "f1": round(acc, 4), "box": [round(v, 4) for v in l["box"]]})
-    return {"version": 1, "intro": round(intro_chars / total, 4), "lines": out}
+        ln, _ = _norm_with_map(l["text"])
+        hit = -1
+        for n in (18, 12, 8):
+            key = ln[:n].strip()
+            if len(key) < 5:
+                continue
+            at = norm.find(key, cursor)
+            if at != -1 and at - cursor < 1500:
+                hit = at
+                break
+        if hit != -1:
+            orig = idx[min(hit, len(idx) - 1)]
+            found.append(speech[orig] / total)
+            cursor = hit + 1
+        else:
+            found.append(None)
+
+    # interpolate the gaps; guarantee monotonic order
+    n = len(found)
+    known = [i for i, v in enumerate(found) if v is not None]
+    if not known:
+        found = [i / n for i in range(n)]
+    else:
+        for i in range(n):
+            if found[i] is None:
+                lo = max((k for k in known if k < i), default=None)
+                hi = min((k for k in known if k > i), default=None)
+                if lo is None:
+                    found[i] = max(0.0, found[hi] - 0.002 * (hi - i))
+                elif hi is None:
+                    found[i] = min(1.0, found[lo] + 0.002 * (i - lo))
+                else:
+                    found[i] = found[lo] + (found[hi] - found[lo]) * (i - lo) / (hi - lo)
+    for i in range(1, n):
+        found[i] = max(found[i], found[i - 1])
+    out = []
+    for i, l in enumerate(lines):
+        f0 = found[i]
+        f1 = found[i + 1] if i + 1 < n else 1.0
+        if f1 <= f0:
+            f1 = min(1.0, f0 + 0.004)
+        out.append({"f0": round(f0, 4), "f1": round(f1, 4),
+                    "box": [round(v, 4) for v in l["box"]], "t": l["text"][:24]})
+    return {"version": 2, "intro": round(found[0], 4), "lines": out}
 
 
 def make_sync(img, audio_dir, models, key):
