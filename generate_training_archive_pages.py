@@ -5,7 +5,21 @@ import argparse
 import html as html_module
 import json
 import sys
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
+try:
+    from zoneinfo import ZoneInfo
+except ImportError:  # pragma: no cover
+    ZoneInfo = None
+
+
+def muscat_today() -> date:
+    """Today's date in Oman (UTC+4). CI runs in UTC, so date.today() is wrong for 4h each day."""
+    if ZoneInfo is not None:
+        try:
+            return datetime.now(ZoneInfo("Asia/Muscat")).date()
+        except Exception:
+            pass
+    return (datetime.now(timezone.utc) + timedelta(hours=4)).date()
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
@@ -942,6 +956,101 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
   .topDock{gap:14px}
 }
 """ + ICON_CSS + """
+
+/* ===== Redesign v2: calm ops-board look. One navy+teal system, state-driven accents. ===== */
+:root{
+  --bg:#f3f5f8;--text:#0f1b2d;--muted:#5b6b80;
+  --navy:#0b2447;--navy2:#13396b;--teal:#0f9d8a;--live:#0f9d8a;
+  --card-border:#e2e8f0;
+  --header-grad:linear-gradient(135deg,#0b2447 0%,#13396b 100%);
+  --today-badge-bg:#0f9d8a;--today-badge-c:#fff;
+  --past-opacity:.62;--past-filter:grayscale(.55);
+}
+body{background:var(--bg);background-image:none}
+.wrap{max-width:860px}
+.header{border-radius:22px;padding:28px 24px 24px;border:0;box-shadow:0 10px 30px rgba(11,36,71,.18)}
+.header::before{background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,transparent 1px 44px),
+  radial-gradient(circle at 92% 0%,rgba(15,157,138,.35),transparent 46%)}
+.header::after,.hCircle{display:none}
+.header h1{font-weight:800;letter-spacing:-.03em;text-shadow:none}
+.header p{opacity:.8;font-weight:500}
+.dateTag{border-radius:12px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22)}
+.mainPanel{margin-top:16px;padding:18px 14px 22px;border-radius:22px;border:1px solid var(--card-border);box-shadow:none;background:transparent;overflow:visible}
+.mainPanel::before{display:none}
+.dockCard{border-radius:14px;box-shadow:none;border:1px solid var(--card-border)}
+.dockCard:hover{transform:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,157,138,.12)}
+.cards{display:flex;flex-direction:column;gap:12px}
+.courseCard{border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--card-border);box-shadow:0 1px 2px rgba(15,27,45,.04);transition:box-shadow .2s,border-color .2s}
+.courseCard:hover{border-color:#cbd5e1;box-shadow:0 6px 18px rgba(15,27,45,.07)}
+.courseCard .courseHead,.courseCard[class*=pastelT] .courseHead{
+  --accent:var(--navy2);--surface:#fff;--surface2:#fff;--text-on-acc:var(--text);
+  background:#fff;box-shadow:none;border-inline-start:4px solid var(--accent);padding:16px 16px 14px;
+}
+.courseCard[class*=pastelT] .courseBody{background:#f8fafc}
+.courseCard[class*=pastelT] .rowsWrap{border-color:var(--card-border)}
+.headGlow{display:none}
+.courseIcon{background:#eef3fa;border:0;box-shadow:none;border-radius:14px}
+.courseTitle{font-size:16px;font-weight:700;letter-spacing:-.02em}
+.courseTitleAr{font-weight:600;opacity:.7}
+.metaTicker{border-radius:14px;background:#eef3fa;border:0;box-shadow:none}
+.chipPrimary,.chipSecondary{color:var(--navy)}
+.metaDot.is-on{background:var(--navy2)}
+.courseCard.is-today{border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,157,138,.14),0 10px 26px rgba(15,157,138,.12)}
+.courseCard.is-today .courseHead{--accent:var(--teal);background:linear-gradient(90deg,rgba(15,157,138,.08),#fff 55%)}
+.courseCard.is-today .metaTicker{background:var(--teal)}
+.courseCard.is-today .chipPrimary,.courseCard.is-today .chipSecondary{color:#fff}
+.courseCard.is-past{filter:var(--past-filter);opacity:var(--past-opacity)}
+.courseCard.is-past .courseHead{--accent:#94a3b8}
+.todayBadge{display:inline-flex;gap:6px;background:var(--teal);color:#fff;font-size:10px;padding:5px 10px;box-shadow:none;letter-spacing:.06em;text-transform:uppercase}
+.todayBadge::before{content:'';width:6px;height:6px;border-radius:50%;background:#fff;animation:liveDot 1.6s ease-in-out infinite}
+@keyframes liveDot{50%{opacity:.25;transform:scale(.7)}}
+.pastLabel{margin:14px 2px 2px;font:700 11px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px}
+.pastLabel::after{content:'';flex:1;height:1px;background:var(--card-border)}
+@media(prefers-reduced-motion:reduce){.todayBadge::before{animation:none}}
+
+/* static date chip: no rotating faces (date + staff count are shown in factRow) */
+.metaFace[data-face="people"],.metaFace[data-face="date"],.metaDots{display:none!important}
+.metaTicker:not(.hasInfo){display:none!important}
+.metaTicker.hasInfo{width:34px;height:34px;border-radius:50%}
+.metaFace[data-face="info"]{display:flex!important;opacity:1!important;transform:none!important;transition:none!important;z-index:2;font-size:17px}
+@media(max-width:480px){
+  .wrap{padding:12px 10px 36px}
+  .header{padding:20px 16px 18px;border-radius:18px}
+  .mainPanel{padding:12px 0 16px;margin-top:12px;border:0}
+  .cards{gap:10px}
+  .courseCard{border-radius:14px}
+  .courseHead,.courseCard .courseHead,.courseCard[class*=pastelT] .courseHead{grid-template-columns:40px minmax(0,1fr) auto;gap:10px;padding:12px 12px 12px}
+  .courseIcon{width:40px;height:40px;border-radius:12px;font-size:22px}
+  .courseTitle{font-size:15px}
+  .courseTitleAr{font-size:12.5px;margin-top:2px}
+  .courseSubRow{flex-direction:column;align-items:flex-start;gap:3px;margin-top:6px}
+  .courseSubRow .miniDot{display:none}
+  .miniMeta{font-size:12px;line-height:1.35}
+  .factRow{flex-wrap:nowrap;gap:6px;margin-top:8px}
+  .factPill{padding:6px 9px;font-size:11.5px;gap:5px;white-space:nowrap;min-width:0}
+  .factPill b{font-size:12px}
+  .todayBadge{font-size:9px;padding:4px 8px}
+  .courseBadges{gap:5px!important}
+  .courseTitle{-webkit-line-clamp:3}
+  .empRow{grid-template-columns:22px 48px 1fr;gap:8px;padding:10px 10px}
+  .empNo{min-width:22px;width:22px;height:22px}
+  .empCode{font-size:11.5px;letter-spacing:0}
+  .empName{font-size:12.5px;line-height:1.35}
+}
+@media(max-width:340px){
+  .factPill{padding:6px 7px;font-size:11px}
+  .courseHead,.courseCard .courseHead,.courseCard[class*=pastelT] .courseHead{grid-template-columns:36px minmax(0,1fr) auto;gap:8px;padding:11px 10px}
+  .courseIcon{width:36px;height:36px}
+}
+.arOnly{display:none}
+html[lang="ar"] .arOnly,body.ar .arOnly{display:inline}
+html[lang="ar"] .enOnly,body.ar .enOnly{display:none}
+.factRow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.factPill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:#eef3fa;color:var(--navy);font-size:12.5px;font-weight:700;line-height:1}
+.factPill b{font-family:'Sora',sans-serif;font-size:13px;font-weight:800}
+.courseCard.is-today .factPill{background:rgba(15,157,138,.14);color:#0a6b5e}
+.courseCard.is-past .factPill{background:#f1f5f9;color:var(--muted)}
 
 """
 
@@ -1916,6 +2025,22 @@ def date_range_label(start_iso: str, end_iso: str | None) -> str:
     return f"{day_s} {MONTH_NAMES_AR[int(month_s)-1]} – {day_e} {MONTH_NAMES_AR[int(month_e)-1]}"
 
 
+WEEKDAY_EN = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]
+MONTH_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]
+WEEKDAY_AR = ["الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت","الأحد"]
+
+
+def full_date_html(start_iso: str, end_iso: str | None) -> str:
+    sd = date.fromisoformat(start_iso)
+    ed = date.fromisoformat(end_iso) if end_iso and end_iso != start_iso else None
+    en = f"{WEEKDAY_EN[sd.weekday()]}, {sd.day} {MONTH_SHORT_EN[sd.month-1]}"
+    ar = f"{WEEKDAY_AR[sd.weekday()]} {sd.day} {MONTH_AR[sd.month-1]}"
+    if ed:
+        en = f"{sd.day} {MONTH_SHORT_EN[sd.month-1]} – {ed.day} {MONTH_SHORT_EN[ed.month-1]}"
+        ar = f"{sd.day} {MONTH_AR[sd.month-1]} – {ed.day} {MONTH_AR[ed.month-1]}"
+    return f'<span class="enOnly">{html_module.escape(en)}</span><span class="arOnly">{html_module.escape(ar)}</span>'
+
+
 def date_chip_parts(start_iso: str, end_iso: str | None) -> tuple[str, str]:
     _, month_s, day_s = start_iso.split("-")
     mon = MONTH_SHORT_EN[int(month_s) - 1]
@@ -1951,7 +2076,7 @@ def latest_month_id(data: dict) -> str:
 
 def active_month_id(data: dict) -> str:
     """Prefer the earliest month that still has courses ending today or later."""
-    today = date.today().isoformat()
+    today = muscat_today().isoformat()
     months = sorted(data["months"], key=lambda x: x["month_id"])
     for month in months:
         for course in month.get("courses", []):
@@ -2012,7 +2137,7 @@ def render_course(course: dict, today_iso: str, theme_idx: int = 0, in_archive: 
         )
     course_end = course.get("date_end", course["date"])
     is_today = course["date"] <= today_iso <= course_end
-    past_cls = " is-past" if course["date"] < today_iso else ""
+    past_cls = " is-past" if course_end < today_iso else ""
     today_badge = '<span class="badge todayBadge">Today</span>' if is_today else ""
     open_attr = " open" if is_today else ""
     meta = course_meta_for(course["title"])
@@ -2081,6 +2206,10 @@ def render_course(course: dict, today_iso: str, theme_idx: int = 0, in_archive: 
         <span class="miniDot">•</span>
         <span class="miniMeta"><strong>Time</strong> {course["time"]}</span>
       </div>
+      <div class="factRow">
+        <span class="factPill factDate">📅 {full_date_html(course["date"], course_end)}</span>
+        <span class="factPill factStaff">👥 <b>{len(course.get("staff", []))}</b> <span class="enOnly">employees</span><span class="arOnly">موظف</span></span>
+      </div>
     </div>
     <div class="courseBadges">
       {today_badge}
@@ -2140,13 +2269,45 @@ def build_top_dock(month_courses: list[dict], in_archive: bool = False) -> str:
 '''
 
 
+DATE_FIX_JS = """
+(function(){
+  /* Re-classify cards by the real date (Asia/Muscat) so a stale static build never shows the wrong 'Today'. */
+  var today;
+  try{ today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Muscat',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }
+  catch(e){ var d=new Date(Date.now()+4*3600*1000); today=d.toISOString().slice(0,10); }
+  var wrap=document.querySelector('.cards'); if(!wrap) return;
+  var cards=[].slice.call(wrap.querySelectorAll('.courseCard'));
+  var up=[],past=[];
+  cards.forEach(function(c){
+    var s=c.getAttribute('data-course-date')||'', e=c.getAttribute('data-course-end')||s;
+    var isT=s<=today&&today<=e, isP=e<today;
+    var had=!!c.querySelector('.todayBadge');
+    c.classList.toggle('is-today',isT); c.classList.toggle('is-past',isP);
+    var b=c.querySelector('.todayBadge');
+    if(isT&&!b){ var box=c.querySelector('.courseBadges'); if(box){ b=document.createElement('span'); b.className='badge todayBadge'; b.textContent='Today'; box.insertBefore(b,box.firstChild);} }
+    if(!isT&&b) b.remove();
+    if(isT) c.setAttribute('open',''); else if(had) c.removeAttribute('open');
+    (isP?past:up).push(c);
+  });
+  up.sort(function(a,b){return a.getAttribute('data-course-date')<b.getAttribute('data-course-date')?-1:1;});
+  past.sort(function(a,b){return a.getAttribute('data-course-date')<b.getAttribute('data-course-date')?1:-1;});
+  var sep=document.getElementById('pastSep');
+  if(!sep&&past.length){ sep=document.createElement('div'); sep.className='pastLabel'; sep.id='pastSep'; sep.textContent='Previous sessions'; }
+  up.forEach(function(c){wrap.appendChild(c);});
+  if(sep) wrap.appendChild(sep);
+  past.forEach(function(c){wrap.appendChild(c);});
+  document.documentElement.setAttribute('data-today',today);
+})();
+"""
+
+
 def render_month_page(data: dict, selected: str, in_archive: bool) -> str:
     months = sorted(data["months"], key=lambda x: x["month_id"])
     month = next(m for m in months if m["month_id"] == selected)
     courses = sorted(month.get("courses", []), key=lambda x: x["date"])
-    today_iso = date.today().isoformat()
-    upcoming = [c for c in courses if c["date"] >= today_iso]
-    past = sorted([c for c in courses if c["date"] < today_iso], key=lambda x: x["date"], reverse=True)
+    today_iso = muscat_today().isoformat()
+    upcoming = [c for c in courses if c.get("date_end", c["date"]) >= today_iso]
+    past = sorted([c for c in courses if c.get("date_end", c["date"]) < today_iso], key=lambda x: x["date"], reverse=True)
     theme_i = 0
     card_parts: list[str] = []
     for c in upcoming:
@@ -2247,6 +2408,7 @@ def render_month_page(data: dict, selected: str, in_archive: bool) -> str:
     </div>
   </div>
 </div>
+<script>{DATE_FIX_JS}</script>
 <script>{PAGE_JS}</script>
 <script defer src="{share_script_src(in_archive)}"></script>
 <script defer src="{'../../training-new-badge.js?v=20260819n' if in_archive else '../training-new-badge.js?v=20260819n'}"></script>

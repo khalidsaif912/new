@@ -789,6 +789,101 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
 .badge.peopleBadge{display:inline-flex;align-items:center;gap:4px}
 
 
+/* ===== Redesign v2: calm ops-board look. One navy+teal system, state-driven accents. ===== */
+:root{
+  --bg:#f3f5f8;--text:#0f1b2d;--muted:#5b6b80;
+  --navy:#0b2447;--navy2:#13396b;--teal:#0f9d8a;--live:#0f9d8a;
+  --card-border:#e2e8f0;
+  --header-grad:linear-gradient(135deg,#0b2447 0%,#13396b 100%);
+  --today-badge-bg:#0f9d8a;--today-badge-c:#fff;
+  --past-opacity:.62;--past-filter:grayscale(.55);
+}
+body{background:var(--bg);background-image:none}
+.wrap{max-width:860px}
+.header{border-radius:22px;padding:28px 24px 24px;border:0;box-shadow:0 10px 30px rgba(11,36,71,.18)}
+.header::before{background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,transparent 1px 44px),
+  radial-gradient(circle at 92% 0%,rgba(15,157,138,.35),transparent 46%)}
+.header::after,.hCircle{display:none}
+.header h1{font-weight:800;letter-spacing:-.03em;text-shadow:none}
+.header p{opacity:.8;font-weight:500}
+.dateTag{border-radius:12px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22)}
+.mainPanel{margin-top:16px;padding:18px 14px 22px;border-radius:22px;border:1px solid var(--card-border);box-shadow:none;background:transparent;overflow:visible}
+.mainPanel::before{display:none}
+.dockCard{border-radius:14px;box-shadow:none;border:1px solid var(--card-border)}
+.dockCard:hover{transform:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,157,138,.12)}
+.cards{display:flex;flex-direction:column;gap:12px}
+.courseCard{border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--card-border);box-shadow:0 1px 2px rgba(15,27,45,.04);transition:box-shadow .2s,border-color .2s}
+.courseCard:hover{border-color:#cbd5e1;box-shadow:0 6px 18px rgba(15,27,45,.07)}
+.courseCard .courseHead,.courseCard[class*=pastelT] .courseHead{
+  --accent:var(--navy2);--surface:#fff;--surface2:#fff;--text-on-acc:var(--text);
+  background:#fff;box-shadow:none;border-inline-start:4px solid var(--accent);padding:16px 16px 14px;
+}
+.courseCard[class*=pastelT] .courseBody{background:#f8fafc}
+.courseCard[class*=pastelT] .rowsWrap{border-color:var(--card-border)}
+.headGlow{display:none}
+.courseIcon{background:#eef3fa;border:0;box-shadow:none;border-radius:14px}
+.courseTitle{font-size:16px;font-weight:700;letter-spacing:-.02em}
+.courseTitleAr{font-weight:600;opacity:.7}
+.metaTicker{border-radius:14px;background:#eef3fa;border:0;box-shadow:none}
+.chipPrimary,.chipSecondary{color:var(--navy)}
+.metaDot.is-on{background:var(--navy2)}
+.courseCard.is-today{border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,157,138,.14),0 10px 26px rgba(15,157,138,.12)}
+.courseCard.is-today .courseHead{--accent:var(--teal);background:linear-gradient(90deg,rgba(15,157,138,.08),#fff 55%)}
+.courseCard.is-today .metaTicker{background:var(--teal)}
+.courseCard.is-today .chipPrimary,.courseCard.is-today .chipSecondary{color:#fff}
+.courseCard.is-past{filter:var(--past-filter);opacity:var(--past-opacity)}
+.courseCard.is-past .courseHead{--accent:#94a3b8}
+.todayBadge{display:inline-flex;gap:6px;background:var(--teal);color:#fff;font-size:10px;padding:5px 10px;box-shadow:none;letter-spacing:.06em;text-transform:uppercase}
+.todayBadge::before{content:'';width:6px;height:6px;border-radius:50%;background:#fff;animation:liveDot 1.6s ease-in-out infinite}
+@keyframes liveDot{50%{opacity:.25;transform:scale(.7)}}
+.pastLabel{margin:14px 2px 2px;font:700 11px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px}
+.pastLabel::after{content:'';flex:1;height:1px;background:var(--card-border)}
+@media(prefers-reduced-motion:reduce){.todayBadge::before{animation:none}}
+
+/* static date chip: no rotating faces (date + staff count are shown in factRow) */
+.metaFace[data-face="people"],.metaFace[data-face="date"],.metaDots{display:none!important}
+.metaTicker:not(.hasInfo){display:none!important}
+.metaTicker.hasInfo{width:34px;height:34px;border-radius:50%}
+.metaFace[data-face="info"]{display:flex!important;opacity:1!important;transform:none!important;transition:none!important;z-index:2;font-size:17px}
+@media(max-width:480px){
+  .wrap{padding:12px 10px 36px}
+  .header{padding:20px 16px 18px;border-radius:18px}
+  .mainPanel{padding:12px 0 16px;margin-top:12px;border:0}
+  .cards{gap:10px}
+  .courseCard{border-radius:14px}
+  .courseHead,.courseCard .courseHead,.courseCard[class*=pastelT] .courseHead{grid-template-columns:40px minmax(0,1fr) auto;gap:10px;padding:12px 12px 12px}
+  .courseIcon{width:40px;height:40px;border-radius:12px;font-size:22px}
+  .courseTitle{font-size:15px}
+  .courseTitleAr{font-size:12.5px;margin-top:2px}
+  .courseSubRow{flex-direction:column;align-items:flex-start;gap:3px;margin-top:6px}
+  .courseSubRow .miniDot{display:none}
+  .miniMeta{font-size:12px;line-height:1.35}
+  .factRow{flex-wrap:nowrap;gap:6px;margin-top:8px}
+  .factPill{padding:6px 9px;font-size:11.5px;gap:5px;white-space:nowrap;min-width:0}
+  .factPill b{font-size:12px}
+  .todayBadge{font-size:9px;padding:4px 8px}
+  .courseBadges{gap:5px!important}
+  .courseTitle{-webkit-line-clamp:3}
+  .empRow{grid-template-columns:22px 48px 1fr;gap:8px;padding:10px 10px}
+  .empNo{min-width:22px;width:22px;height:22px}
+  .empCode{font-size:11.5px;letter-spacing:0}
+  .empName{font-size:12.5px;line-height:1.35}
+}
+@media(max-width:340px){
+  .factPill{padding:6px 7px;font-size:11px}
+  .courseHead,.courseCard .courseHead,.courseCard[class*=pastelT] .courseHead{grid-template-columns:36px minmax(0,1fr) auto;gap:8px;padding:11px 10px}
+  .courseIcon{width:36px;height:36px}
+}
+.arOnly{display:none}
+html[lang="ar"] .arOnly,body.ar .arOnly{display:inline}
+html[lang="ar"] .enOnly,body.ar .enOnly{display:none}
+.factRow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.factPill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:#eef3fa;color:var(--navy);font-size:12.5px;font-weight:700;line-height:1}
+.factPill b{font-family:'Sora',sans-serif;font-size:13px;font-weight:800}
+.courseCard.is-today .factPill{background:rgba(15,157,138,.14);color:#0a6b5e}
+.courseCard.is-past .factPill{background:#f1f5f9;color:var(--muted)}
+
 </style>
 </head>
 <body>
@@ -856,87 +951,25 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
 
   <section class="scheduleSection" aria-label="Training schedule">
     <div class="cards">
-<details class="courseCard pastelT0" data-search="supervisory and leadership skills supervisory and leadership skills  conference room 08:00 to 15:00   81409 qasim al maqbali 81026 muna al amri 82548 ahmed al muqaimi 80539 jeffrey p lopez 80719 zaina al hajri 82107 omar al futaisi 82470 waheb al baraidai 81399 jamal al sinani 81983 jaber al-julandani 82286 mahmood al-shamsi 80712 khalid al baluchi 81022 faisal al balushi 82465 dhaigham al sulaimi 81259 mohammed al zadjali 80269 fritzardo cruz magcaling" data-attendees="15" data-course-date="2026-12-07" data-course-end="2026-12-07" data-course-title="Supervisory and Leadership Skills" data-course-title-ar="Supervisory and Leadership Skills" data-venue="Conference Room" data-time="08:00 to 15:00" open>
+<details class="courseCard pastelT0" data-search="cargo security awareness (refresher) التوعية بأمن الشحن (تجديد)  cargo training room 08:00 to 13:00   82539 mr. abdullah khalaif rashid al aamri 8860 mr. hamed badar rashid al maany 80250 mr. jesusito sayas macalino" data-attendees="3" data-course-date="2026-12-09" data-course-end="2026-12-09" data-course-title="Cargo Security Awareness (refresher)" data-course-title-ar="التوعية بأمن الشحن (تجديد)" data-venue="Cargo Training Room" data-time="08:00 to 13:00" open>
   <summary class="courseHead">
     <div class="headGlow"></div>
-    <div class="courseIcon" aria-hidden="true">📘</div>
+    <div class="courseIcon" aria-hidden="true">🔐</div>
     <div class="courseTitleWrap">
-      <div class="courseTitle">Supervisory and Leadership Skills</div>
-      <div class="courseTitleAr">Supervisory and Leadership Skills</div>
+      <div class="courseTitle">Cargo Security Awareness (refresher)</div>
+      <div class="courseTitleAr">التوعية بأمن الشحن (تجديد)</div>
       <div class="courseSubRow">
-        <span class="miniMeta"><strong>Venue</strong> Conference Room</span>
+        <span class="miniMeta"><strong>Venue</strong> Cargo Training Room</span>
         <span class="miniDot">•</span>
-        <span class="miniMeta"><strong>Time</strong> 08:00 to 15:00</span>
+        <span class="miniMeta"><strong>Time</strong> 08:00 to 13:00</span>
+      </div>
+      <div class="factRow">
+        <span class="factPill factDate">📅 <span class="enOnly">Wed, 9 Dec</span><span class="arOnly">الأربعاء 9 ديسمبر</span></span>
+        <span class="factPill factStaff">👥 <b>3</b> <span class="enOnly">employees</span><span class="arOnly">موظف</span></span>
       </div>
     </div>
     <div class="courseBadges">
       <span class="badge todayBadge">Today</span>
-      <div class="metaTicker" data-meta-ticker title="07 December" role="button" tabindex="0" aria-label="Course info">
-        <div class="metaTickerStage">
-          <div class="metaFace is-active" data-face="date">
-            <span class="chipPrimary">7</span>
-            <span class="chipSecondary">Dec</span>
-          </div>
-          <div class="metaFace" data-face="people"><svg class="peopleIconSvg" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="2.5"/><circle cx="16" cy="9" r="2"/><path d="M4 18v-1a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v1"/><path d="M14 18v-1a3 3 0 0 1 2-2.8"/></svg>15</div>
-          
-        </div>
-        <div class="metaDots"><span class="metaDot is-on" data-dot="0"></span><span class="metaDot" data-dot="1"></span></div>
-      </div>
-    </div>
-  </summary>
-  <div class="courseBody">
-    <div class="rowsWrap"><div class="empRow"><span class="empNo">1</span><span class="empCode">81409</span><span class="empName" data-name-en="QASIM AL MAQBALI" data-name-ar="قاسم المقبالي">QASIM AL MAQBALI</span></div><div class="empRow empRowAlt"><span class="empNo">2</span><span class="empCode">81026</span><span class="empName" data-name-en="MUNA AL AMRI" data-name-ar="منى العامري">MUNA AL AMRI</span></div><div class="empRow"><span class="empNo">3</span><span class="empCode">82548</span><span class="empName" data-name-en="AHMED AL MUQAIMI" data-name-ar="أحمد الموقايمي">AHMED AL MUQAIMI</span></div><div class="empRow empRowAlt"><span class="empNo">4</span><span class="empCode">80539</span><span class="empName" data-name-en="JEFFREY P LOPEZ" data-name-ar="جيفري ب لوبيز">JEFFREY P LOPEZ</span></div><div class="empRow"><span class="empNo">5</span><span class="empCode">80719</span><span class="empName" data-name-en="ZAINA AL HAJRI" data-name-ar="زاينا الهاجري">ZAINA AL HAJRI</span></div><div class="empRow empRowAlt"><span class="empNo">6</span><span class="empCode">82107</span><span class="empName" data-name-en="OMAR AL FUTAISI" data-name-ar="عمر الفطيسي">OMAR AL FUTAISI</span></div><div class="empRow"><span class="empNo">7</span><span class="empCode">82470</span><span class="empName" data-name-en="WAHEB AL BARAIDAI" data-name-ar="وهب البريدعي">WAHEB AL BARAIDAI</span></div><div class="empRow empRowAlt"><span class="empNo">8</span><span class="empCode">81399</span><span class="empName" data-name-en="JAMAL AL SINANI" data-name-ar="جمال السناني">JAMAL AL SINANI</span></div><div class="empRow"><span class="empNo">9</span><span class="empCode">81983</span><span class="empName" data-name-en="JABER AL-JULANDANI" data-name-ar="جابير الجولانداني">JABER AL-JULANDANI</span></div><div class="empRow empRowAlt"><span class="empNo">10</span><span class="empCode">82286</span><span class="empName" data-name-en="MAHMOOD AL-SHAMSI" data-name-ar="ماهمود الشامسي">MAHMOOD AL-SHAMSI</span></div><div class="empRow"><span class="empNo">11</span><span class="empCode">80712</span><span class="empName" data-name-en="KHALID AL BALUCHI" data-name-ar="خالد البلوشي">KHALID AL BALUCHI</span></div><div class="empRow empRowAlt"><span class="empNo">12</span><span class="empCode">81022</span><span class="empName" data-name-en="FAISAL AL BALUSHI" data-name-ar="فيصل البلوشي">FAISAL AL BALUSHI</span></div><div class="empRow"><span class="empNo">13</span><span class="empCode">82465</span><span class="empName" data-name-en="DHAIGHAM AL SULAIMI" data-name-ar="ذايغام السولايمي">DHAIGHAM AL SULAIMI</span></div><div class="empRow empRowAlt"><span class="empNo">14</span><span class="empCode">81259</span><span class="empName" data-name-en="MOHAMMED AL ZADJALI" data-name-ar="محمد الزدجالي">MOHAMMED AL ZADJALI</span></div><div class="empRow"><span class="empNo">15</span><span class="empCode">80269</span><span class="empName" data-name-en="FRITZARDO CRUZ MAGCALING" data-name-ar="فريتزاردو كروز ماجكالينج">FRITZARDO CRUZ MAGCALING</span></div></div>
-  </div>
-</details>
-
-<details class="courseCard pastelT1" data-search="cargo security awareness (refresher) التوعية بأمن الشحن (تجديد)  cargo training room 08:00 to 13:00   2817 mr. adil salim rashid al harrasi 8931 mr. adil hassan sabeel al baluchi 80629 mr. osama hassan fadil al balushi 82568 mr. manam salim rashid al harrasi 82589 mr. ibrahim salim nasser al gharibi 82598 mr. khalil harib mohamed al mazroei 82409 mr. qais salmeen suweilem al rashdi 82420 mr. mohamed rashid mabiwa al saadi 82583 mr. badar ali abdullah al shehhi 81300 mr. talal mahmood darwhish al balushi" data-attendees="10" data-course-date="2026-12-08" data-course-end="2026-12-08" data-course-title="Cargo Security Awareness (refresher)" data-course-title-ar="التوعية بأمن الشحن (تجديد)" data-venue="Cargo Training Room" data-time="08:00 to 13:00">
-  <summary class="courseHead">
-    <div class="headGlow"></div>
-    <div class="courseIcon" aria-hidden="true">🔐</div>
-    <div class="courseTitleWrap">
-      <div class="courseTitle">Cargo Security Awareness (refresher)</div>
-      <div class="courseTitleAr">التوعية بأمن الشحن (تجديد)</div>
-      <div class="courseSubRow">
-        <span class="miniMeta"><strong>Venue</strong> Cargo Training Room</span>
-        <span class="miniDot">•</span>
-        <span class="miniMeta"><strong>Time</strong> 08:00 to 13:00</span>
-      </div>
-    </div>
-    <div class="courseBadges">
-      
-      <div class="metaTicker" data-meta-ticker title="08 December" role="button" tabindex="0" aria-label="Course info">
-        <div class="metaTickerStage">
-          <div class="metaFace is-active" data-face="date">
-            <span class="chipPrimary">8</span>
-            <span class="chipSecondary">Dec</span>
-          </div>
-          <div class="metaFace" data-face="people"><svg class="peopleIconSvg" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="2.5"/><circle cx="16" cy="9" r="2"/><path d="M4 18v-1a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v1"/><path d="M14 18v-1a3 3 0 0 1 2-2.8"/></svg>10</div>
-          
-        </div>
-        <div class="metaDots"><span class="metaDot is-on" data-dot="0"></span><span class="metaDot" data-dot="1"></span></div>
-      </div>
-    </div>
-  </summary>
-  <div class="courseBody">
-    <div class="rowsWrap"><div class="empRow"><span class="empNo">1</span><span class="empCode">2817</span><span class="empName" data-name-en="Mr. ADIL SALIM RASHID AL HARRASI" data-name-ar="السيد عادل سالم راشد الهاراسي">Mr. ADIL SALIM RASHID AL HARRASI</span></div><div class="empRow empRowAlt"><span class="empNo">2</span><span class="empCode">8931</span><span class="empName" data-name-en="Mr. ADIL HASSAN SABEEL AL BALUCHI" data-name-ar="السيد عادل حسن سابيل البلوشي">Mr. ADIL HASSAN SABEEL AL BALUCHI</span></div><div class="empRow"><span class="empNo">3</span><span class="empCode">80629</span><span class="empName" data-name-en="Mr. OSAMA HASSAN FADIL AL BALUSHI" data-name-ar="السيد أسامة حسن فاديل البلوشي">Mr. OSAMA HASSAN FADIL AL BALUSHI</span></div><div class="empRow empRowAlt"><span class="empNo">4</span><span class="empCode">82568</span><span class="empName" data-name-en="Mr. MANAM SALIM RASHID AL HARRASI" data-name-ar="السيد منعم سالم راشد الحراصي">Mr. MANAM SALIM RASHID AL HARRASI</span></div><div class="empRow"><span class="empNo">5</span><span class="empCode">82589</span><span class="empName" data-name-en="Mr. IBRAHIM SALIM NASSER AL GHARIBI" data-name-ar="السيد إبراهيم سالم ناصر الغاريبي">Mr. IBRAHIM SALIM NASSER AL GHARIBI</span></div><div class="empRow empRowAlt"><span class="empNo">6</span><span class="empCode">82598</span><span class="empName" data-name-en="Mr. KHALIL HARIB MOHAMED AL MAZROEI" data-name-ar="السيد خليل حارب محمد المزروعي">Mr. KHALIL HARIB MOHAMED AL MAZROEI</span></div><div class="empRow"><span class="empNo">7</span><span class="empCode">82409</span><span class="empName" data-name-en="Mr. QAIS SALMEEN SUWEILEM AL RASHDI" data-name-ar="السيد قيس سلمين سويلم الراشدي">Mr. QAIS SALMEEN SUWEILEM AL RASHDI</span></div><div class="empRow empRowAlt"><span class="empNo">8</span><span class="empCode">82420</span><span class="empName" data-name-en="Mr. MOHAMED RASHID MABIWA AL SAADI" data-name-ar="السيد محمد راشد مابيوا السعدي">Mr. MOHAMED RASHID MABIWA AL SAADI</span></div><div class="empRow"><span class="empNo">9</span><span class="empCode">82583</span><span class="empName" data-name-en="Mr. BADAR ALI ABDULLAH AL SHEHHI" data-name-ar="السيد بدر علي عبدالله الشحي">Mr. BADAR ALI ABDULLAH AL SHEHHI</span></div><div class="empRow empRowAlt"><span class="empNo">10</span><span class="empCode">81300</span><span class="empName" data-name-en="Mr. TALAL MAHMOOD DARWHISH AL BALUSHI" data-name-ar="السيد طلال محمود درويش البلوشي">Mr. TALAL MAHMOOD DARWHISH AL BALUSHI</span></div></div>
-  </div>
-</details>
-
-<details class="courseCard pastelT2" data-search="cargo security awareness (refresher) التوعية بأمن الشحن (تجديد)  cargo training room 08:00 to 13:00   82539 mr. abdullah khalaif rashid al aamri 8860 mr. hamed badar rashid al maany 80250 mr. jesusito sayas macalino" data-attendees="3" data-course-date="2026-12-09" data-course-end="2026-12-09" data-course-title="Cargo Security Awareness (refresher)" data-course-title-ar="التوعية بأمن الشحن (تجديد)" data-venue="Cargo Training Room" data-time="08:00 to 13:00">
-  <summary class="courseHead">
-    <div class="headGlow"></div>
-    <div class="courseIcon" aria-hidden="true">🔐</div>
-    <div class="courseTitleWrap">
-      <div class="courseTitle">Cargo Security Awareness (refresher)</div>
-      <div class="courseTitleAr">التوعية بأمن الشحن (تجديد)</div>
-      <div class="courseSubRow">
-        <span class="miniMeta"><strong>Venue</strong> Cargo Training Room</span>
-        <span class="miniDot">•</span>
-        <span class="miniMeta"><strong>Time</strong> 08:00 to 13:00</span>
-      </div>
-    </div>
-    <div class="courseBadges">
-      
       <div class="metaTicker" data-meta-ticker title="09 December" role="button" tabindex="0" aria-label="Course info">
         <div class="metaTickerStage">
           <div class="metaFace is-active" data-face="date">
@@ -955,7 +988,7 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
   </div>
 </details>
 
-<details class="courseCard pastelT3" data-search="dgr-ops (refresher) لوائح البضائع الخطرة – التدريب والتقييم المبني على الكفاءة  cargo training room 08:00 to 15:00 التعامل الآمن مع البضائع الخطرة وفق متطلبات iata. safe handling of dangerous goods per iata requirements. 82286 mr. mahmood darwish habib al-shamsi 8591 mr. aziz zayed mohammad al bulushi 18568 mr. phoomeswar 82577 mr. ali rashid salim al marjabi 82671 mr. khalil mohamed salim al hinai 82275 mr. qasim ali khamis al-ajmi 990799 mr. muneer ghulam haikal al balushi 990786 mr. yassir humaid said al gharabi 82444 mr. mohammed nasser saif al yarubi" data-attendees="9" data-course-date="2026-12-10" data-course-end="2026-12-10" data-course-title="DGR-OPS (refresher)" data-course-title-ar="لوائح البضائع الخطرة – التدريب والتقييم المبني على الكفاءة" data-venue="Cargo Training Room" data-time="08:00 to 15:00">
+<details class="courseCard pastelT1" data-search="dgr-ops (refresher) لوائح البضائع الخطرة – التدريب والتقييم المبني على الكفاءة  cargo training room 08:00 to 15:00 التعامل الآمن مع البضائع الخطرة وفق متطلبات iata. safe handling of dangerous goods per iata requirements. 82286 mr. mahmood darwish habib al-shamsi 8591 mr. aziz zayed mohammad al bulushi 18568 mr. phoomeswar 82577 mr. ali rashid salim al marjabi 82671 mr. khalil mohamed salim al hinai 82275 mr. qasim ali khamis al-ajmi 990799 mr. muneer ghulam haikal al balushi 990786 mr. yassir humaid said al gharabi 82444 mr. mohammed nasser saif al yarubi" data-attendees="9" data-course-date="2026-12-10" data-course-end="2026-12-10" data-course-title="DGR-OPS (refresher)" data-course-title-ar="لوائح البضائع الخطرة – التدريب والتقييم المبني على الكفاءة" data-venue="Cargo Training Room" data-time="08:00 to 15:00">
   <summary class="courseHead">
     <div class="headGlow"></div>
     <div class="courseIcon" aria-hidden="true">☢️</div>
@@ -966,6 +999,10 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
         <span class="miniMeta"><strong>Venue</strong> Cargo Training Room</span>
         <span class="miniDot">•</span>
         <span class="miniMeta"><strong>Time</strong> 08:00 to 15:00</span>
+      </div>
+      <div class="factRow">
+        <span class="factPill factDate">📅 <span class="enOnly">Thu, 10 Dec</span><span class="arOnly">الخميس 10 ديسمبر</span></span>
+        <span class="factPill factStaff">👥 <b>9</b> <span class="enOnly">employees</span><span class="arOnly">موظف</span></span>
       </div>
     </div>
     <div class="courseBadges">
@@ -988,7 +1025,7 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
   </div>
 </details>
 
-<details class="courseCard pastelT4" data-search="sms نظام إدارة السلامة  cargo training room 08:00 to 15:00 مبادئ إدارة السلامة والإبلاغ عن المخاطر. safety management principles and hazard reporting. 990801 mr. hitham mohammad khamis al amri 8931 mr. adil hassan sabeel al baluchi 82533 mr. majid nasser khamis al fakhri 80480 mr. yunis mohammad nasser al siyabi 990876 mr. murshed abdullah shanan al musheifri 82473 mrs. alaa sulaiman hamdan al wahaibi 82420 mr. mohamed rashid mabiwa al saadi 82588 mr. ghassan suwaid ali al tarshi" data-attendees="8" data-course-date="2026-12-13" data-course-end="2026-12-13" data-course-title="SMS" data-course-title-ar="نظام إدارة السلامة" data-venue="Cargo Training Room" data-time="08:00 to 15:00">
+<details class="courseCard pastelT2" data-search="sms نظام إدارة السلامة  cargo training room 08:00 to 15:00 مبادئ إدارة السلامة والإبلاغ عن المخاطر. safety management principles and hazard reporting. 990801 mr. hitham mohammad khamis al amri 8931 mr. adil hassan sabeel al baluchi 82533 mr. majid nasser khamis al fakhri 80480 mr. yunis mohammad nasser al siyabi 990876 mr. murshed abdullah shanan al musheifri 82473 mrs. alaa sulaiman hamdan al wahaibi 82420 mr. mohamed rashid mabiwa al saadi 82588 mr. ghassan suwaid ali al tarshi" data-attendees="8" data-course-date="2026-12-13" data-course-end="2026-12-13" data-course-title="SMS" data-course-title-ar="نظام إدارة السلامة" data-venue="Cargo Training Room" data-time="08:00 to 15:00">
   <summary class="courseHead">
     <div class="headGlow"></div>
     <div class="courseIcon" aria-hidden="true">📊</div>
@@ -999,6 +1036,10 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
         <span class="miniMeta"><strong>Venue</strong> Cargo Training Room</span>
         <span class="miniDot">•</span>
         <span class="miniMeta"><strong>Time</strong> 08:00 to 15:00</span>
+      </div>
+      <div class="factRow">
+        <span class="factPill factDate">📅 <span class="enOnly">Sun, 13 Dec</span><span class="arOnly">الأحد 13 ديسمبر</span></span>
+        <span class="factPill factStaff">👥 <b>8</b> <span class="enOnly">employees</span><span class="arOnly">موظف</span></span>
       </div>
     </div>
     <div class="courseBadges">
@@ -1021,7 +1062,7 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
   </div>
 </details>
 
-<details class="courseCard pastelT0" data-search="sms نظام إدارة السلامة  cargo training room 08:00 to 15:00 مبادئ إدارة السلامة والإبلاغ عن المخاطر. safety management principles and hazard reporting. 2817 mr. adil salim rashid al harrasi 82417 mr. talal hilal hamood al huseini 82555 mr. riyadh ahmed said al jabri 81224 mr. mohammad rashid thani al amri" data-attendees="4" data-course-date="2026-12-14" data-course-end="2026-12-14" data-course-title="SMS" data-course-title-ar="نظام إدارة السلامة" data-venue="Cargo Training Room" data-time="08:00 to 15:00">
+<details class="courseCard pastelT3" data-search="sms نظام إدارة السلامة  cargo training room 08:00 to 15:00 مبادئ إدارة السلامة والإبلاغ عن المخاطر. safety management principles and hazard reporting. 2817 mr. adil salim rashid al harrasi 82417 mr. talal hilal hamood al huseini 82555 mr. riyadh ahmed said al jabri 81224 mr. mohammad rashid thani al amri" data-attendees="4" data-course-date="2026-12-14" data-course-end="2026-12-14" data-course-title="SMS" data-course-title-ar="نظام إدارة السلامة" data-venue="Cargo Training Room" data-time="08:00 to 15:00">
   <summary class="courseHead">
     <div class="headGlow"></div>
     <div class="courseIcon" aria-hidden="true">📊</div>
@@ -1032,6 +1073,10 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
         <span class="miniMeta"><strong>Venue</strong> Cargo Training Room</span>
         <span class="miniDot">•</span>
         <span class="miniMeta"><strong>Time</strong> 08:00 to 15:00</span>
+      </div>
+      <div class="factRow">
+        <span class="factPill factDate">📅 <span class="enOnly">Mon, 14 Dec</span><span class="arOnly">الاثنين 14 ديسمبر</span></span>
+        <span class="factPill factStaff">👥 <b>4</b> <span class="enOnly">employees</span><span class="arOnly">موظف</span></span>
       </div>
     </div>
     <div class="courseBadges">
@@ -1054,7 +1099,7 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
   </div>
 </details>
 
-<details class="courseCard pastelT1" data-search="sms نظام إدارة السلامة  cargo training room 08:00 to 15:00 مبادئ إدارة السلامة والإبلاغ عن المخاطر. safety management principles and hazard reporting. 82538 mr. ayiman mohamed said nasser al fakhri 82572 mr. haitham mubarak marhoon al haddabi 81991 mr. hilal khalaf khalfan al-shammakhi 82643 mr. mohamed sulaiman hamed al alawi 82430 mr. mazin saif ali al siyabi 990786 mr. yassir humaid said al gharabi 82654 mr. ahmed rashid nasser al hadi" data-attendees="7" data-course-date="2026-12-15" data-course-end="2026-12-15" data-course-title="SMS" data-course-title-ar="نظام إدارة السلامة" data-venue="Cargo Training Room" data-time="08:00 to 15:00">
+<details class="courseCard pastelT4" data-search="sms نظام إدارة السلامة  cargo training room 08:00 to 15:00 مبادئ إدارة السلامة والإبلاغ عن المخاطر. safety management principles and hazard reporting. 82538 mr. ayiman mohamed said nasser al fakhri 82572 mr. haitham mubarak marhoon al haddabi 81991 mr. hilal khalaf khalfan al-shammakhi 82643 mr. mohamed sulaiman hamed al alawi 82430 mr. mazin saif ali al siyabi 990786 mr. yassir humaid said al gharabi 82654 mr. ahmed rashid nasser al hadi" data-attendees="7" data-course-date="2026-12-15" data-course-end="2026-12-15" data-course-title="SMS" data-course-title-ar="نظام إدارة السلامة" data-venue="Cargo Training Room" data-time="08:00 to 15:00">
   <summary class="courseHead">
     <div class="headGlow"></div>
     <div class="courseIcon" aria-hidden="true">📊</div>
@@ -1065,6 +1110,10 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
         <span class="miniMeta"><strong>Venue</strong> Cargo Training Room</span>
         <span class="miniDot">•</span>
         <span class="miniMeta"><strong>Time</strong> 08:00 to 15:00</span>
+      </div>
+      <div class="factRow">
+        <span class="factPill factDate">📅 <span class="enOnly">Tue, 15 Dec</span><span class="arOnly">الثلاثاء 15 ديسمبر</span></span>
+        <span class="factPill factStaff">👥 <b>7</b> <span class="enOnly">employees</span><span class="arOnly">موظف</span></span>
       </div>
     </div>
     <div class="courseBadges">
@@ -1087,7 +1136,7 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
   </div>
 </details>
 
-<details class="courseCard pastelT2" data-search="airside safety سلامة ساحة المطار  cargo training room 08:00 to 15:00 قواعد السلامة أثناء العمل بجوار الطائرات والمعدات. safety rules when working near aircraft and equipment. 81022 mr. faisal noor mohammad al balushi 82676 ms.buthaina nasser alharthi 81409 mr. qasim salim qasim al muqbali 82420 mr. mohamed rashid mabiwa al saadi 80831 mr. jaffer a redha mohammed al ajmi" data-attendees="5" data-course-date="2026-12-16" data-course-end="2026-12-16" data-course-title="Airside Safety" data-course-title-ar="سلامة ساحة المطار" data-venue="Cargo Training Room" data-time="08:00 to 15:00">
+<details class="courseCard pastelT0" data-search="airside safety سلامة ساحة المطار  cargo training room 08:00 to 15:00 قواعد السلامة أثناء العمل بجوار الطائرات والمعدات. safety rules when working near aircraft and equipment. 81022 mr. faisal noor mohammad al balushi 82676 ms.buthaina nasser alharthi 81409 mr. qasim salim qasim al muqbali 82420 mr. mohamed rashid mabiwa al saadi 80831 mr. jaffer a redha mohammed al ajmi" data-attendees="5" data-course-date="2026-12-16" data-course-end="2026-12-16" data-course-title="Airside Safety" data-course-title-ar="سلامة ساحة المطار" data-venue="Cargo Training Room" data-time="08:00 to 15:00">
   <summary class="courseHead">
     <div class="headGlow"></div>
     <div class="courseIcon" aria-hidden="true">🦺</div>
@@ -1098,6 +1147,10 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
         <span class="miniMeta"><strong>Venue</strong> Cargo Training Room</span>
         <span class="miniDot">•</span>
         <span class="miniMeta"><strong>Time</strong> 08:00 to 15:00</span>
+      </div>
+      <div class="factRow">
+        <span class="factPill factDate">📅 <span class="enOnly">Wed, 16 Dec</span><span class="arOnly">الأربعاء 16 ديسمبر</span></span>
+        <span class="factPill factStaff">👥 <b>5</b> <span class="enOnly">employees</span><span class="arOnly">موظف</span></span>
       </div>
     </div>
     <div class="courseBadges">
@@ -1120,7 +1173,7 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
   </div>
 </details>
 
-<details class="courseCard pastelT3" data-search="lar (initial) لوائح نقل الحيوانات الحية  conference room 08:00 to 15:00 إجراءات نقل الحيوانات الحية وفق المعايير الدولية. live animal transport procedures per international standards. 80712 mr. khalid karim jan jan al baluchi 82663 mr. abdullah mohammed hamdon al sinawi 82550 mr. saleh ghuwainim mohsin said al aufi" data-attendees="3" data-course-date="2026-12-16" data-course-end="2026-12-17" data-course-title="LAR (initial)" data-course-title-ar="لوائح نقل الحيوانات الحية" data-venue="Conference Room" data-time="08:00 to 15:00">
+<details class="courseCard pastelT1" data-search="lar (initial) لوائح نقل الحيوانات الحية  conference room 08:00 to 15:00 إجراءات نقل الحيوانات الحية وفق المعايير الدولية. live animal transport procedures per international standards. 80712 mr. khalid karim jan jan al baluchi 82663 mr. abdullah mohammed hamdon al sinawi 82550 mr. saleh ghuwainim mohsin said al aufi" data-attendees="3" data-course-date="2026-12-16" data-course-end="2026-12-17" data-course-title="LAR (initial)" data-course-title-ar="لوائح نقل الحيوانات الحية" data-venue="Conference Room" data-time="08:00 to 15:00">
   <summary class="courseHead">
     <div class="headGlow"></div>
     <div class="courseIcon" aria-hidden="true">🐾</div>
@@ -1131,6 +1184,10 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
         <span class="miniMeta"><strong>Venue</strong> Conference Room</span>
         <span class="miniDot">•</span>
         <span class="miniMeta"><strong>Time</strong> 08:00 to 15:00</span>
+      </div>
+      <div class="factRow">
+        <span class="factPill factDate">📅 <span class="enOnly">16 Dec – 17 Dec</span><span class="arOnly">16 ديسمبر – 17 ديسمبر</span></span>
+        <span class="factPill factStaff">👥 <b>3</b> <span class="enOnly">employees</span><span class="arOnly">موظف</span></span>
       </div>
     </div>
     <div class="courseBadges">
@@ -1153,7 +1210,7 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
   </div>
 </details>
 
-<details class="courseCard pastelT4" data-search="human factors العوامل البشرية  cargo training room 08:00 to 15:00 الحد من الأخطاء البشرية وتحسين الأداء والسلامة. reduce human error and improve performance and safety. 82612 ahmed said ibrahim al farsi 82532 mr. mohamed salim suruor al dughaishi 8942 mr.ali hamed ali al hashmi 82443 mr.tariq said hamed al shidhani 81991 mr.hilal khalaf khalfan al-shammakhi" data-attendees="5" data-course-date="2026-12-17" data-course-end="2026-12-17" data-course-title="Human Factors" data-course-title-ar="العوامل البشرية" data-venue="Cargo Training Room" data-time="08:00 to 15:00">
+<details class="courseCard pastelT2" data-search="human factors العوامل البشرية  cargo training room 08:00 to 15:00 الحد من الأخطاء البشرية وتحسين الأداء والسلامة. reduce human error and improve performance and safety. 82612 ahmed said ibrahim al farsi 82532 mr. mohamed salim suruor al dughaishi 8942 mr.ali hamed ali al hashmi 82443 mr.tariq said hamed al shidhani 81991 mr.hilal khalaf khalfan al-shammakhi" data-attendees="5" data-course-date="2026-12-17" data-course-end="2026-12-17" data-course-title="Human Factors" data-course-title-ar="العوامل البشرية" data-venue="Cargo Training Room" data-time="08:00 to 15:00">
   <summary class="courseHead">
     <div class="headGlow"></div>
     <div class="courseIcon" aria-hidden="true">🧠</div>
@@ -1164,6 +1221,10 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
         <span class="miniMeta"><strong>Venue</strong> Cargo Training Room</span>
         <span class="miniDot">•</span>
         <span class="miniMeta"><strong>Time</strong> 08:00 to 15:00</span>
+      </div>
+      <div class="factRow">
+        <span class="factPill factDate">📅 <span class="enOnly">Thu, 17 Dec</span><span class="arOnly">الخميس 17 ديسمبر</span></span>
+        <span class="factPill factStaff">👥 <b>5</b> <span class="enOnly">employees</span><span class="arOnly">موظف</span></span>
       </div>
     </div>
     <div class="courseBadges">
@@ -1186,7 +1247,7 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
   </div>
 </details>
 
-<details class="courseCard pastelT0" data-search="dgr-cbta-acc (recurrent) البضائع الخطرة — القبول  cargo training room 08:00 to 15:00   82598 mr. khalil harib mohamed al mazro’ei 82446 mr. said amour said al luwaihi 82579 mr. jihad sami mohamed al sarmi 82465 mr. dhaigham anees khalfan al sulaimi 82443 mr. tariq said hamed al shidhani" data-attendees="5" data-course-date="2026-12-20" data-course-end="2026-12-24" data-course-title="DGR-CBTA-ACC (recurrent)" data-course-title-ar="البضائع الخطرة — القبول" data-venue="Cargo Training Room" data-time="08:00 to 15:00">
+<details class="courseCard pastelT3" data-search="dgr-cbta-acc (recurrent) البضائع الخطرة — القبول  cargo training room 08:00 to 15:00   82598 mr. khalil harib mohamed al mazro’ei 82446 mr. said amour said al luwaihi 82579 mr. jihad sami mohamed al sarmi 82465 mr. dhaigham anees khalfan al sulaimi 82443 mr. tariq said hamed al shidhani" data-attendees="5" data-course-date="2026-12-20" data-course-end="2026-12-24" data-course-title="DGR-CBTA-ACC (recurrent)" data-course-title-ar="البضائع الخطرة — القبول" data-venue="Cargo Training Room" data-time="08:00 to 15:00">
   <summary class="courseHead">
     <div class="headGlow"></div>
     <div class="courseIcon" aria-hidden="true">📝</div>
@@ -1197,6 +1258,10 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
         <span class="miniMeta"><strong>Venue</strong> Cargo Training Room</span>
         <span class="miniDot">•</span>
         <span class="miniMeta"><strong>Time</strong> 08:00 to 15:00</span>
+      </div>
+      <div class="factRow">
+        <span class="factPill factDate">📅 <span class="enOnly">20 Dec – 24 Dec</span><span class="arOnly">20 ديسمبر – 24 ديسمبر</span></span>
+        <span class="factPill factStaff">👥 <b>5</b> <span class="enOnly">employees</span><span class="arOnly">موظف</span></span>
       </div>
     </div>
     <div class="courseBadges">
@@ -1219,7 +1284,7 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
   </div>
 </details>
 
-<details class="courseCard pastelT1" data-search="forklift driving (recurrent) تشغيل الرافعة الشوكية  cargo training room 08:00 to 15:00 الاستخدام الآمن للرافعة الشوكية. safe forklift operation. 82533 mr. majid nasser khamis al fakhri 81222 mr. humaid barkat humaid al balushi 82453 mr. naif darwish ali al balushi 990876 mr. murshed abdullah shanan al musheifri 82422 mr. mahir mohamed abdullah al balushi 82420 mr. mohamed rashid mabiwa al saadi 80479 mr. sami mohammad khamis al haddabi 82534 mr. muadh marhoon zaid al qasimi" data-attendees="8" data-course-date="2026-12-21" data-course-end="2026-12-21" data-course-title="Forklift Driving (recurrent)" data-course-title-ar="تشغيل الرافعة الشوكية" data-venue="Cargo Training Room" data-time="08:00 to 15:00">
+<details class="courseCard pastelT4" data-search="forklift driving (recurrent) تشغيل الرافعة الشوكية  cargo training room 08:00 to 15:00 الاستخدام الآمن للرافعة الشوكية. safe forklift operation. 82533 mr. majid nasser khamis al fakhri 81222 mr. humaid barkat humaid al balushi 82453 mr. naif darwish ali al balushi 990876 mr. murshed abdullah shanan al musheifri 82422 mr. mahir mohamed abdullah al balushi 82420 mr. mohamed rashid mabiwa al saadi 80479 mr. sami mohammad khamis al haddabi 82534 mr. muadh marhoon zaid al qasimi" data-attendees="8" data-course-date="2026-12-21" data-course-end="2026-12-21" data-course-title="Forklift Driving (recurrent)" data-course-title-ar="تشغيل الرافعة الشوكية" data-venue="Cargo Training Room" data-time="08:00 to 15:00">
   <summary class="courseHead">
     <div class="headGlow"></div>
     <div class="courseIcon hasImg" aria-hidden="true"><img class="courseIconImg" src="../../assets/course-icons/forklift.png?v=20260725h" alt=""></div>
@@ -1230,6 +1295,10 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
         <span class="miniMeta"><strong>Venue</strong> Cargo Training Room</span>
         <span class="miniDot">•</span>
         <span class="miniMeta"><strong>Time</strong> 08:00 to 15:00</span>
+      </div>
+      <div class="factRow">
+        <span class="factPill factDate">📅 <span class="enOnly">Mon, 21 Dec</span><span class="arOnly">الاثنين 21 ديسمبر</span></span>
+        <span class="factPill factStaff">👥 <b>8</b> <span class="enOnly">employees</span><span class="arOnly">موظف</span></span>
       </div>
     </div>
     <div class="courseBadges">
@@ -1252,7 +1321,7 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
   </div>
 </details>
 
-<details class="courseCard pastelT2" data-search="forklift driving (recurrent) تشغيل الرافعة الشوكية  cargo training room 08:00 to 15:00 الاستخدام الآمن للرافعة الشوكية. safe forklift operation. 82463 mr. abdullah hamed sulaiman al amri 82669 mr. qais faisal khalfan al rawahi 82674 mr. mohammed yahya bader al mamari 82671 mr. khalil mohamed salim al hinai" data-attendees="4" data-course-date="2026-12-22" data-course-end="2026-12-22" data-course-title="Forklift Driving (recurrent)" data-course-title-ar="تشغيل الرافعة الشوكية" data-venue="Cargo Training Room" data-time="08:00 to 15:00">
+<details class="courseCard pastelT0" data-search="forklift driving (recurrent) تشغيل الرافعة الشوكية  cargo training room 08:00 to 15:00 الاستخدام الآمن للرافعة الشوكية. safe forklift operation. 82463 mr. abdullah hamed sulaiman al amri 82669 mr. qais faisal khalfan al rawahi 82674 mr. mohammed yahya bader al mamari 82671 mr. khalil mohamed salim al hinai" data-attendees="4" data-course-date="2026-12-22" data-course-end="2026-12-22" data-course-title="Forklift Driving (recurrent)" data-course-title-ar="تشغيل الرافعة الشوكية" data-venue="Cargo Training Room" data-time="08:00 to 15:00">
   <summary class="courseHead">
     <div class="headGlow"></div>
     <div class="courseIcon hasImg" aria-hidden="true"><img class="courseIconImg" src="../../assets/course-icons/forklift.png?v=20260725h" alt=""></div>
@@ -1263,6 +1332,10 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
         <span class="miniMeta"><strong>Venue</strong> Cargo Training Room</span>
         <span class="miniDot">•</span>
         <span class="miniMeta"><strong>Time</strong> 08:00 to 15:00</span>
+      </div>
+      <div class="factRow">
+        <span class="factPill factDate">📅 <span class="enOnly">Tue, 22 Dec</span><span class="arOnly">الثلاثاء 22 ديسمبر</span></span>
+        <span class="factPill factStaff">👥 <b>4</b> <span class="enOnly">employees</span><span class="arOnly">موظف</span></span>
       </div>
     </div>
     <div class="courseBadges">
@@ -1285,7 +1358,7 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
   </div>
 </details>
 
-<details class="courseCard pastelT3" data-search="forklift driving (recurrent) تشغيل الرافعة الشوكية  cargo training room 08:00 to 15:00 الاستخدام الآمن للرافعة الشوكية. safe forklift operation. 82539 mr. abdullah khalaif rashid al aamri 990801 mr. hitham mohammad khamis al amri 82572 mr. haitham mubarak marhoon al haddabi 82416 mr. nassr khamis ghashim al omairi 82668 mr. ibrahim khalid mohamed al hadhrami 82643 mr. mohamed sulaiman hamed al alawi 81259 mr. mohammed lauh murad al zadjali 80478 mr. faris yousuf mohammad al baluchi 82565 mr. jamal salim ali al hadi" data-attendees="9" data-course-date="2026-12-23" data-course-end="2026-12-23" data-course-title="Forklift Driving (recurrent)" data-course-title-ar="تشغيل الرافعة الشوكية" data-venue="Cargo Training Room" data-time="08:00 to 15:00">
+<details class="courseCard pastelT1" data-search="forklift driving (recurrent) تشغيل الرافعة الشوكية  cargo training room 08:00 to 15:00 الاستخدام الآمن للرافعة الشوكية. safe forklift operation. 82539 mr. abdullah khalaif rashid al aamri 990801 mr. hitham mohammad khamis al amri 82572 mr. haitham mubarak marhoon al haddabi 82416 mr. nassr khamis ghashim al omairi 82668 mr. ibrahim khalid mohamed al hadhrami 82643 mr. mohamed sulaiman hamed al alawi 81259 mr. mohammed lauh murad al zadjali 80478 mr. faris yousuf mohammad al baluchi 82565 mr. jamal salim ali al hadi" data-attendees="9" data-course-date="2026-12-23" data-course-end="2026-12-23" data-course-title="Forklift Driving (recurrent)" data-course-title-ar="تشغيل الرافعة الشوكية" data-venue="Cargo Training Room" data-time="08:00 to 15:00">
   <summary class="courseHead">
     <div class="headGlow"></div>
     <div class="courseIcon hasImg" aria-hidden="true"><img class="courseIconImg" src="../../assets/course-icons/forklift.png?v=20260725h" alt=""></div>
@@ -1296,6 +1369,10 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
         <span class="miniMeta"><strong>Venue</strong> Cargo Training Room</span>
         <span class="miniDot">•</span>
         <span class="miniMeta"><strong>Time</strong> 08:00 to 15:00</span>
+      </div>
+      <div class="factRow">
+        <span class="factPill factDate">📅 <span class="enOnly">Wed, 23 Dec</span><span class="arOnly">الأربعاء 23 ديسمبر</span></span>
+        <span class="factPill factStaff">👥 <b>9</b> <span class="enOnly">employees</span><span class="arOnly">موظف</span></span>
       </div>
     </div>
     <div class="courseBadges">
@@ -1318,7 +1395,7 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
   </div>
 </details>
 
-<details class="courseCard pastelT4" data-search="forklift driving (recurrent) تشغيل الرافعة الشوكية  cargo training room 08:00 to 15:00 الاستخدام الآمن للرافعة الشوكية. safe forklift operation. 82130 mr. mohamed hamed hilal al toobi 8931 mr. adil hassan sabeel al baluchi 82538 mr. ayiman mohamed said nasser al fakhri 81080 mr. ahmed said nasser al amri 990895 mr. mohammed khamis saleem al haddabi 81079 mr. mohammed said hashil al kulaibi 82566 mr. anwar hamed khamis al amri 990465 mr. abdulfattah mubarak sulaiym al shekaili" data-attendees="8" data-course-date="2026-12-24" data-course-end="2026-12-24" data-course-title="Forklift Driving (recurrent)" data-course-title-ar="تشغيل الرافعة الشوكية" data-venue="Cargo Training Room" data-time="08:00 to 15:00">
+<details class="courseCard pastelT2" data-search="forklift driving (recurrent) تشغيل الرافعة الشوكية  cargo training room 08:00 to 15:00 الاستخدام الآمن للرافعة الشوكية. safe forklift operation. 82130 mr. mohamed hamed hilal al toobi 8931 mr. adil hassan sabeel al baluchi 82538 mr. ayiman mohamed said nasser al fakhri 81080 mr. ahmed said nasser al amri 990895 mr. mohammed khamis saleem al haddabi 81079 mr. mohammed said hashil al kulaibi 82566 mr. anwar hamed khamis al amri 990465 mr. abdulfattah mubarak sulaiym al shekaili" data-attendees="8" data-course-date="2026-12-24" data-course-end="2026-12-24" data-course-title="Forklift Driving (recurrent)" data-course-title-ar="تشغيل الرافعة الشوكية" data-venue="Cargo Training Room" data-time="08:00 to 15:00">
   <summary class="courseHead">
     <div class="headGlow"></div>
     <div class="courseIcon hasImg" aria-hidden="true"><img class="courseIconImg" src="../../assets/course-icons/forklift.png?v=20260725h" alt=""></div>
@@ -1329,6 +1406,10 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
         <span class="miniMeta"><strong>Venue</strong> Cargo Training Room</span>
         <span class="miniDot">•</span>
         <span class="miniMeta"><strong>Time</strong> 08:00 to 15:00</span>
+      </div>
+      <div class="factRow">
+        <span class="factPill factDate">📅 <span class="enOnly">Thu, 24 Dec</span><span class="arOnly">الخميس 24 ديسمبر</span></span>
+        <span class="factPill factStaff">👥 <b>8</b> <span class="enOnly">employees</span><span class="arOnly">موظف</span></span>
       </div>
     </div>
     <div class="courseBadges">
@@ -1351,6 +1432,80 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
   </div>
 </details>
 <div class="pastLabel" id="pastSep">Previous sessions</div>
+<details class="courseCard is-past pastelT3" data-search="cargo security awareness (refresher) التوعية بأمن الشحن (تجديد)  cargo training room 08:00 to 13:00   2817 mr. adil salim rashid al harrasi 8931 mr. adil hassan sabeel al baluchi 80629 mr. osama hassan fadil al balushi 82568 mr. manam salim rashid al harrasi 82589 mr. ibrahim salim nasser al gharibi 82598 mr. khalil harib mohamed al mazroei 82409 mr. qais salmeen suweilem al rashdi 82420 mr. mohamed rashid mabiwa al saadi 82583 mr. badar ali abdullah al shehhi 81300 mr. talal mahmood darwhish al balushi" data-attendees="10" data-course-date="2026-12-08" data-course-end="2026-12-08" data-course-title="Cargo Security Awareness (refresher)" data-course-title-ar="التوعية بأمن الشحن (تجديد)" data-venue="Cargo Training Room" data-time="08:00 to 13:00">
+  <summary class="courseHead">
+    <div class="headGlow"></div>
+    <div class="courseIcon" aria-hidden="true">🔐</div>
+    <div class="courseTitleWrap">
+      <div class="courseTitle">Cargo Security Awareness (refresher)</div>
+      <div class="courseTitleAr">التوعية بأمن الشحن (تجديد)</div>
+      <div class="courseSubRow">
+        <span class="miniMeta"><strong>Venue</strong> Cargo Training Room</span>
+        <span class="miniDot">•</span>
+        <span class="miniMeta"><strong>Time</strong> 08:00 to 13:00</span>
+      </div>
+      <div class="factRow">
+        <span class="factPill factDate">📅 <span class="enOnly">Tue, 8 Dec</span><span class="arOnly">الثلاثاء 8 ديسمبر</span></span>
+        <span class="factPill factStaff">👥 <b>10</b> <span class="enOnly">employees</span><span class="arOnly">موظف</span></span>
+      </div>
+    </div>
+    <div class="courseBadges">
+      
+      <div class="metaTicker" data-meta-ticker title="08 December" role="button" tabindex="0" aria-label="Course info">
+        <div class="metaTickerStage">
+          <div class="metaFace is-active" data-face="date">
+            <span class="chipPrimary">8</span>
+            <span class="chipSecondary">Dec</span>
+          </div>
+          <div class="metaFace" data-face="people"><svg class="peopleIconSvg" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="2.5"/><circle cx="16" cy="9" r="2"/><path d="M4 18v-1a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v1"/><path d="M14 18v-1a3 3 0 0 1 2-2.8"/></svg>10</div>
+          
+        </div>
+        <div class="metaDots"><span class="metaDot is-on" data-dot="0"></span><span class="metaDot" data-dot="1"></span></div>
+      </div>
+    </div>
+  </summary>
+  <div class="courseBody">
+    <div class="rowsWrap"><div class="empRow"><span class="empNo">1</span><span class="empCode">2817</span><span class="empName" data-name-en="Mr. ADIL SALIM RASHID AL HARRASI" data-name-ar="السيد عادل سالم راشد الهاراسي">Mr. ADIL SALIM RASHID AL HARRASI</span></div><div class="empRow empRowAlt"><span class="empNo">2</span><span class="empCode">8931</span><span class="empName" data-name-en="Mr. ADIL HASSAN SABEEL AL BALUCHI" data-name-ar="السيد عادل حسن سابيل البلوشي">Mr. ADIL HASSAN SABEEL AL BALUCHI</span></div><div class="empRow"><span class="empNo">3</span><span class="empCode">80629</span><span class="empName" data-name-en="Mr. OSAMA HASSAN FADIL AL BALUSHI" data-name-ar="السيد أسامة حسن فاديل البلوشي">Mr. OSAMA HASSAN FADIL AL BALUSHI</span></div><div class="empRow empRowAlt"><span class="empNo">4</span><span class="empCode">82568</span><span class="empName" data-name-en="Mr. MANAM SALIM RASHID AL HARRASI" data-name-ar="السيد منعم سالم راشد الحراصي">Mr. MANAM SALIM RASHID AL HARRASI</span></div><div class="empRow"><span class="empNo">5</span><span class="empCode">82589</span><span class="empName" data-name-en="Mr. IBRAHIM SALIM NASSER AL GHARIBI" data-name-ar="السيد إبراهيم سالم ناصر الغاريبي">Mr. IBRAHIM SALIM NASSER AL GHARIBI</span></div><div class="empRow empRowAlt"><span class="empNo">6</span><span class="empCode">82598</span><span class="empName" data-name-en="Mr. KHALIL HARIB MOHAMED AL MAZROEI" data-name-ar="السيد خليل حارب محمد المزروعي">Mr. KHALIL HARIB MOHAMED AL MAZROEI</span></div><div class="empRow"><span class="empNo">7</span><span class="empCode">82409</span><span class="empName" data-name-en="Mr. QAIS SALMEEN SUWEILEM AL RASHDI" data-name-ar="السيد قيس سلمين سويلم الراشدي">Mr. QAIS SALMEEN SUWEILEM AL RASHDI</span></div><div class="empRow empRowAlt"><span class="empNo">8</span><span class="empCode">82420</span><span class="empName" data-name-en="Mr. MOHAMED RASHID MABIWA AL SAADI" data-name-ar="السيد محمد راشد مابيوا السعدي">Mr. MOHAMED RASHID MABIWA AL SAADI</span></div><div class="empRow"><span class="empNo">9</span><span class="empCode">82583</span><span class="empName" data-name-en="Mr. BADAR ALI ABDULLAH AL SHEHHI" data-name-ar="السيد بدر علي عبدالله الشحي">Mr. BADAR ALI ABDULLAH AL SHEHHI</span></div><div class="empRow empRowAlt"><span class="empNo">10</span><span class="empCode">81300</span><span class="empName" data-name-en="Mr. TALAL MAHMOOD DARWHISH AL BALUSHI" data-name-ar="السيد طلال محمود درويش البلوشي">Mr. TALAL MAHMOOD DARWHISH AL BALUSHI</span></div></div>
+  </div>
+</details>
+
+<details class="courseCard is-past pastelT4" data-search="supervisory and leadership skills supervisory and leadership skills  conference room 08:00 to 15:00   81409 qasim al maqbali 81026 muna al amri 82548 ahmed al muqaimi 80539 jeffrey p lopez 80719 zaina al hajri 82107 omar al futaisi 82470 waheb al baraidai 81399 jamal al sinani 81983 jaber al-julandani 82286 mahmood al-shamsi 80712 khalid al baluchi 81022 faisal al balushi 82465 dhaigham al sulaimi 81259 mohammed al zadjali 80269 fritzardo cruz magcaling" data-attendees="15" data-course-date="2026-12-07" data-course-end="2026-12-07" data-course-title="Supervisory and Leadership Skills" data-course-title-ar="Supervisory and Leadership Skills" data-venue="Conference Room" data-time="08:00 to 15:00">
+  <summary class="courseHead">
+    <div class="headGlow"></div>
+    <div class="courseIcon" aria-hidden="true">📘</div>
+    <div class="courseTitleWrap">
+      <div class="courseTitle">Supervisory and Leadership Skills</div>
+      <div class="courseTitleAr">Supervisory and Leadership Skills</div>
+      <div class="courseSubRow">
+        <span class="miniMeta"><strong>Venue</strong> Conference Room</span>
+        <span class="miniDot">•</span>
+        <span class="miniMeta"><strong>Time</strong> 08:00 to 15:00</span>
+      </div>
+      <div class="factRow">
+        <span class="factPill factDate">📅 <span class="enOnly">Mon, 7 Dec</span><span class="arOnly">الاثنين 7 ديسمبر</span></span>
+        <span class="factPill factStaff">👥 <b>15</b> <span class="enOnly">employees</span><span class="arOnly">موظف</span></span>
+      </div>
+    </div>
+    <div class="courseBadges">
+      
+      <div class="metaTicker" data-meta-ticker title="07 December" role="button" tabindex="0" aria-label="Course info">
+        <div class="metaTickerStage">
+          <div class="metaFace is-active" data-face="date">
+            <span class="chipPrimary">7</span>
+            <span class="chipSecondary">Dec</span>
+          </div>
+          <div class="metaFace" data-face="people"><svg class="peopleIconSvg" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="2.5"/><circle cx="16" cy="9" r="2"/><path d="M4 18v-1a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v1"/><path d="M14 18v-1a3 3 0 0 1 2-2.8"/></svg>15</div>
+          
+        </div>
+        <div class="metaDots"><span class="metaDot is-on" data-dot="0"></span><span class="metaDot" data-dot="1"></span></div>
+      </div>
+    </div>
+  </summary>
+  <div class="courseBody">
+    <div class="rowsWrap"><div class="empRow"><span class="empNo">1</span><span class="empCode">81409</span><span class="empName" data-name-en="QASIM AL MAQBALI" data-name-ar="قاسم المقبالي">QASIM AL MAQBALI</span></div><div class="empRow empRowAlt"><span class="empNo">2</span><span class="empCode">81026</span><span class="empName" data-name-en="MUNA AL AMRI" data-name-ar="منى العامري">MUNA AL AMRI</span></div><div class="empRow"><span class="empNo">3</span><span class="empCode">82548</span><span class="empName" data-name-en="AHMED AL MUQAIMI" data-name-ar="أحمد الموقايمي">AHMED AL MUQAIMI</span></div><div class="empRow empRowAlt"><span class="empNo">4</span><span class="empCode">80539</span><span class="empName" data-name-en="JEFFREY P LOPEZ" data-name-ar="جيفري ب لوبيز">JEFFREY P LOPEZ</span></div><div class="empRow"><span class="empNo">5</span><span class="empCode">80719</span><span class="empName" data-name-en="ZAINA AL HAJRI" data-name-ar="زاينا الهاجري">ZAINA AL HAJRI</span></div><div class="empRow empRowAlt"><span class="empNo">6</span><span class="empCode">82107</span><span class="empName" data-name-en="OMAR AL FUTAISI" data-name-ar="عمر الفطيسي">OMAR AL FUTAISI</span></div><div class="empRow"><span class="empNo">7</span><span class="empCode">82470</span><span class="empName" data-name-en="WAHEB AL BARAIDAI" data-name-ar="وهب البريدعي">WAHEB AL BARAIDAI</span></div><div class="empRow empRowAlt"><span class="empNo">8</span><span class="empCode">81399</span><span class="empName" data-name-en="JAMAL AL SINANI" data-name-ar="جمال السناني">JAMAL AL SINANI</span></div><div class="empRow"><span class="empNo">9</span><span class="empCode">81983</span><span class="empName" data-name-en="JABER AL-JULANDANI" data-name-ar="جابير الجولانداني">JABER AL-JULANDANI</span></div><div class="empRow empRowAlt"><span class="empNo">10</span><span class="empCode">82286</span><span class="empName" data-name-en="MAHMOOD AL-SHAMSI" data-name-ar="ماهمود الشامسي">MAHMOOD AL-SHAMSI</span></div><div class="empRow"><span class="empNo">11</span><span class="empCode">80712</span><span class="empName" data-name-en="KHALID AL BALUCHI" data-name-ar="خالد البلوشي">KHALID AL BALUCHI</span></div><div class="empRow empRowAlt"><span class="empNo">12</span><span class="empCode">81022</span><span class="empName" data-name-en="FAISAL AL BALUSHI" data-name-ar="فيصل البلوشي">FAISAL AL BALUSHI</span></div><div class="empRow"><span class="empNo">13</span><span class="empCode">82465</span><span class="empName" data-name-en="DHAIGHAM AL SULAIMI" data-name-ar="ذايغام السولايمي">DHAIGHAM AL SULAIMI</span></div><div class="empRow empRowAlt"><span class="empNo">14</span><span class="empCode">81259</span><span class="empName" data-name-en="MOHAMMED AL ZADJALI" data-name-ar="محمد الزدجالي">MOHAMMED AL ZADJALI</span></div><div class="empRow"><span class="empNo">15</span><span class="empCode">80269</span><span class="empName" data-name-en="FRITZARDO CRUZ MAGCALING" data-name-ar="فريتزاردو كروز ماجكالينج">FRITZARDO CRUZ MAGCALING</span></div></div>
+  </div>
+</details>
+
 <details class="courseCard is-past pastelT0" data-search="supervisory and leadership skills supervisory and leadership skills  conference room 08:00 to 15:00   990737 said al amri 82551 omar al obaidi 81258 jaafar al balushi 82600 habib al balushi 82446 said al luwaihi 82451 ahmed al harasi 82597 muzdalifa al naamani 990346 abdullah adam albalushi 81021 wafaa al rahbi 82409 qais al rashdi 8859 sultan al riyami 990347 maqbool al balishi 81019 hannan al touqi 81395 fahad al khadhuri 81394 fahad al khamisi 82617 hadeel al rawahi 990669 jumana al hasni 80335 ericson 82113 abdullah al sawaai" data-attendees="19" data-course-date="2026-12-06" data-course-end="2026-12-06" data-course-title="Supervisory and Leadership Skills" data-course-title-ar="Supervisory and Leadership Skills" data-venue="Conference Room" data-time="08:00 to 15:00">
   <summary class="courseHead">
     <div class="headGlow"></div>
@@ -1362,6 +1517,10 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
         <span class="miniMeta"><strong>Venue</strong> Conference Room</span>
         <span class="miniDot">•</span>
         <span class="miniMeta"><strong>Time</strong> 08:00 to 15:00</span>
+      </div>
+      <div class="factRow">
+        <span class="factPill factDate">📅 <span class="enOnly">Sun, 6 Dec</span><span class="arOnly">الأحد 6 ديسمبر</span></span>
+        <span class="factPill factStaff">👥 <b>19</b> <span class="enOnly">employees</span><span class="arOnly">موظف</span></span>
       </div>
     </div>
     <div class="courseBadges">
@@ -1396,6 +1555,10 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
         <span class="miniDot">•</span>
         <span class="miniMeta"><strong>Time</strong> 08:00 to 13:00</span>
       </div>
+      <div class="factRow">
+        <span class="factPill factDate">📅 <span class="enOnly">Thu, 3 Dec</span><span class="arOnly">الخميس 3 ديسمبر</span></span>
+        <span class="factPill factStaff">👥 <b>9</b> <span class="enOnly">employees</span><span class="arOnly">موظف</span></span>
+      </div>
     </div>
     <div class="courseBadges">
       
@@ -1428,6 +1591,10 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
         <span class="miniMeta"><strong>Venue</strong> Cargo Training Room</span>
         <span class="miniDot">•</span>
         <span class="miniMeta"><strong>Time</strong> 08:00 to 13:00</span>
+      </div>
+      <div class="factRow">
+        <span class="factPill factDate">📅 <span class="enOnly">Wed, 2 Dec</span><span class="arOnly">الأربعاء 2 ديسمبر</span></span>
+        <span class="factPill factStaff">👥 <b>8</b> <span class="enOnly">employees</span><span class="arOnly">موظف</span></span>
       </div>
     </div>
     <div class="courseBadges">
@@ -1539,6 +1706,36 @@ html[lang="ar"] .gamesGrid,body.ar .gamesGrid{direction:rtl}
     </div>
   </div>
 </div>
+<script>
+(function(){
+  /* Re-classify cards by the real date (Asia/Muscat) so a stale static build never shows the wrong 'Today'. */
+  var today;
+  try{ today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Muscat',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }
+  catch(e){ var d=new Date(Date.now()+4*3600*1000); today=d.toISOString().slice(0,10); }
+  var wrap=document.querySelector('.cards'); if(!wrap) return;
+  var cards=[].slice.call(wrap.querySelectorAll('.courseCard'));
+  var up=[],past=[];
+  cards.forEach(function(c){
+    var s=c.getAttribute('data-course-date')||'', e=c.getAttribute('data-course-end')||s;
+    var isT=s<=today&&today<=e, isP=e<today;
+    var had=!!c.querySelector('.todayBadge');
+    c.classList.toggle('is-today',isT); c.classList.toggle('is-past',isP);
+    var b=c.querySelector('.todayBadge');
+    if(isT&&!b){ var box=c.querySelector('.courseBadges'); if(box){ b=document.createElement('span'); b.className='badge todayBadge'; b.textContent='Today'; box.insertBefore(b,box.firstChild);} }
+    if(!isT&&b) b.remove();
+    if(isT) c.setAttribute('open',''); else if(had) c.removeAttribute('open');
+    (isP?past:up).push(c);
+  });
+  up.sort(function(a,b){return a.getAttribute('data-course-date')<b.getAttribute('data-course-date')?-1:1;});
+  past.sort(function(a,b){return a.getAttribute('data-course-date')<b.getAttribute('data-course-date')?1:-1;});
+  var sep=document.getElementById('pastSep');
+  if(!sep&&past.length){ sep=document.createElement('div'); sep.className='pastLabel'; sep.id='pastSep'; sep.textContent='Previous sessions'; }
+  up.forEach(function(c){wrap.appendChild(c);});
+  if(sep) wrap.appendChild(sep);
+  past.forEach(function(c){wrap.appendChild(c);});
+  document.documentElement.setAttribute('data-today',today);
+})();
+</script>
 <script>
 (function(){
   const SAVED_QUERY_KEY = 'trainingSavedQuery';
