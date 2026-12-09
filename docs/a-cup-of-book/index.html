@@ -16,6 +16,7 @@
       min-height:100dvh;
     }
     .wrap{
+      position:relative;
       width:100%;
       max-width:820px;
       margin:0 auto;
@@ -257,17 +258,48 @@
       will-change:transform;
     }
     .lens[hidden]{display:none}
-    .lensBtn{
-      order:3;display:inline-flex;align-items:center;gap:6px;
-      min-height:36px;padding:7px 14px;border-radius:999px;cursor:pointer;
-      border:1.5px solid #bfdbfe;background:#eff6ff;color:#1e3a8a;
-      font:800 12px/1 'IBM Plex Sans Arabic','Plus Jakarta Sans',sans-serif;
-      transition:background .15s,color .15s,border-color .15s;
+    .lensTopBtn{
+      position:absolute;z-index:3;top:12px;inset-inline-end:12px;
+      width:34px;height:34px;display:grid;place-items:center;padding:0;
+      border-radius:50%;border:1px solid rgba(255,255,255,.35);
+      background:rgba(255,255,255,.18);color:#fff;cursor:pointer;
+      -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+      transition:background .2s,transform .15s;touch-action:manipulation;
+      -webkit-tap-highlight-color:transparent;
     }
-    .lensBtn[hidden]{display:none}
-    .lensBtn svg{width:16px;height:16px;display:block}
-    .lensBtn[aria-pressed="true"]{background:#1e40af;border-color:#1e40af;color:#fff}
-    .lensBtn:focus-visible{outline:3px solid #fde047;outline-offset:2px}
+    .lensTopBtn:hover{background:rgba(255,255,255,.3)}
+    .lensTopBtn:active{transform:scale(.94)}
+    .lensTopBtn svg{width:18px;height:18px;display:block}
+    .lensTopBtn.is-on{background:#fff;color:#1e40af;border-color:#fff}
+    .lensTopBtn[hidden]{display:none}
+    .lensMenu{
+      position:absolute;z-index:70;width:210px;
+      top:calc(14px + env(safe-area-inset-top,0px) + 54px);right:26px;
+      padding:6px;border-radius:16px;background:#fff;direction:rtl;
+      border:1px solid rgba(15,23,42,.1);box-shadow:0 14px 36px rgba(15,23,42,.28);
+      animation:lensMenuIn .16s ease both;
+    }
+    .lensMenu[hidden]{display:none}
+    @keyframes lensMenuIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+    .lensOpt{
+      display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 12px;
+      border:0;border-radius:11px;background:transparent;cursor:pointer;text-align:start;
+      font:700 14px/1.25 'IBM Plex Sans Arabic','Plus Jakarta Sans',sans-serif;color:#1e293b;
+      touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+    }
+    .lensOpt small{display:block;font-size:11px;font-weight:600;color:#64748b}
+    .lensOpt .lensDot{flex:0 0 auto;width:18px;height:18px;border-radius:50%;border:2px solid #cbd5e1;display:grid;place-items:center}
+    .lensOpt[aria-checked="true"]{background:#eff6ff;color:#1e3a8a}
+    .lensOpt[aria-checked="true"] .lensDot{border-color:#1e40af}
+    .lensOpt[aria-checked="true"] .lensDot::after{content:'';width:8px;height:8px;border-radius:50%;background:#1e40af}
+    .lensOpt:hover:not(:disabled){background:#f1f5f9}
+    .lensOpt:disabled{opacity:.45;cursor:not-allowed}
+    .lensOpt:focus-visible{outline:3px solid #fde047;outline-offset:-2px}
+    .lensOpt--off{margin-top:2px;border-top:1px solid #e2e8f0;border-radius:0 0 11px 11px;color:#64748b;min-height:40px;font-size:13px}
+    /* manual lens: grab it with a finger or the mouse */
+    .lens.is-manual{pointer-events:auto;cursor:grab;touch-action:none;outline:none}
+    .lens.is-manual.is-grab{cursor:grabbing}
+    .lens.is-manual:focus-visible{box-shadow:0 10px 28px rgba(12,18,34,.38),0 0 0 4px #fde047}
 
     /* ── Empty ── */
     .empty{
@@ -284,7 +316,7 @@
 
     /* ── Page polish ── */
     ::selection{background:rgba(30,64,175,.22)}
-    .car-btn:focus-visible,.backBtn:focus-visible,.trainArrow:focus-visible,.nav-btn:focus-visible{outline:3px solid #fde047;outline-offset:2px}
+    .car-btn:focus-visible,.backBtn:focus-visible,.lensTopBtn:focus-visible,.trainArrow:focus-visible,.nav-btn:focus-visible{outline:3px solid #fde047;outline-offset:2px}
     .heroText p{font-size:12px}
     .viewer{margin-top:16px}
     .viewer-label{font-size:13px}
@@ -327,6 +359,7 @@
     <div class="hCircle hCircle1"></div>
     <div class="hCircle hCircle2"></div>
 
+    <button type="button" class="lensTopBtn" id="lensBtn" hidden aria-label="عدسة القراءة" aria-haspopup="menu" aria-expanded="false" title="عدسة القراءة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg></button>
     <a class="backBtn" id="backBtn" href="../" aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
 
     <div class="heroText">
@@ -341,6 +374,12 @@
       <button type="button" class="trainArrow trainArrow--next" id="trainNext" aria-label="التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
 
+  </div>
+
+  <div class="lensMenu" id="lensMenu" role="menu" aria-label="عدسة القراءة" hidden>
+    <button type="button" class="lensOpt" role="menuitemradio" aria-checked="false" data-mode="auto"><span class="lensDot"></span><span>ذاتي<small>تتبع الصوت تلقائياً</small></span></button>
+    <button type="button" class="lensOpt" role="menuitemradio" aria-checked="false" data-mode="manual"><span class="lensDot"></span><span>يدوي<small>حرّكها بإصبعك أو بالفأرة</small></span></button>
+    <button type="button" class="lensOpt lensOpt--off" role="menuitemradio" aria-checked="false" data-mode="off"><span class="lensDot"></span><span>إيقاف العدسة</span></button>
   </div>
 
   <!-- Audio player (docs/site-audio.js): compact bar, sits under the header buttons, above the article; sticks while reading -->
@@ -362,10 +401,6 @@
     </div>
     <div class="viewer-bar">
       <span class="viewer-label" id="viewerLabel"></span>
-      <button type="button" class="lensBtn" id="lensBtn" hidden aria-pressed="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>
-        <span>عدسة القراءة</span>
-      </button>
       <div class="viewer-nav">
         <button class="nav-btn" onclick="nav(-1)">◀ Prev</button>
         <button class="nav-btn" onclick="nav(1)">Next ▶</button>
@@ -441,13 +476,16 @@
     }
   }
 
-  // ── Reading lens ──
+  // ── Reading lens: header button -> menu (auto follows the voice, manual is dragged by hand) ──
   var lensEl = document.getElementById('lens'), lensBtn = document.getElementById('lensBtn');
-  var stageEl = document.getElementById('lensStage');
+  var lensMenu = document.getElementById('lensMenu');
   var syncCache = {}, curSync = null, curKey = null;
-  var lensOn = true;
-  try { lensOn = localStorage.getItem('cupLens') !== '0'; } catch (e) {}
+  var lensMode = 'auto';
+  try { var sm = localStorage.getItem('cupLensMode'); if (sm === 'auto' || sm === 'manual' || sm === 'off') lensMode = sm; } catch (e) {}
   var ZOOM = 1.9;
+  var lensT = 0;
+  var lensX = null, lensY = null;      // auto: the word being followed (px inside the page image)
+  var manX = null, manY = null;        // manual: lens centre (px inside the page image)
 
   function loadSync(key) {
     if (!(key in syncCache)) {
@@ -458,65 +496,161 @@
     return syncCache[key];
   }
   function lensSetup(key) {
-    curKey = key; curSync = null;
-    lensEl.hidden = true; lensBtn.hidden = true;
+    curKey = key; curSync = null; lensX = lensY = null; manX = manY = null;
+    lensEl.hidden = true;
+    lensBtn.hidden = false;
+    lensEl.style.backgroundImage = 'url("' + bigImg.getAttribute('src') + '")';
+    syncMenu(); lensLoop();
     loadSync(key).then(function (d) {
       if (curKey !== key || !d || !d.lines || !d.lines.length) return;
       curSync = d;
       var hs = d.lines.map(function (l) { return l.box[3]; }).sort(function (x, y) { return x - y; });
       d.medH = hs[Math.floor(hs.length / 2)] || 0.015;
-      lensX = lensY = null;
-      lensEl.style.backgroundImage = 'url("' + bigImg.getAttribute('src') + '")';
-      lensBtn.hidden = false;
-      lensBtn.setAttribute('aria-pressed', lensOn ? 'true' : 'false');
-      lensUpdate();
+      syncMenu();
+      lensLoop();
     });
   }
+  function syncMenu() {
+    var autoOpt = lensMenu.querySelector('[data-mode="auto"]');
+    autoOpt.disabled = !curSync;
+    autoOpt.querySelector('small').textContent = curSync ? 'تتبع الصوت تلقائياً' : 'غير متوفرة لهذا المقال بعد';
+    lensMenu.querySelectorAll('.lensOpt').forEach(function (o) {
+      o.setAttribute('aria-checked', o.getAttribute('data-mode') === lensMode ? 'true' : 'false');
+    });
+    lensBtn.classList.toggle('is-on', lensMode !== 'off');
+  }
+  function setMode(m) {
+    lensMode = m;
+    try { localStorage.setItem('cupLensMode', m); } catch (e) {}
+    if (m === 'manual') { manX = manY = null; }
+    lensX = lensY = null;
+    syncMenu(); closeMenu(); lensLoop();
+  }
+  function openMenu() {
+    syncMenu(); lensMenu.hidden = false; lensBtn.setAttribute('aria-expanded', 'true');
+    var cur = lensMenu.querySelector('[aria-checked="true"]:not(:disabled)') || lensMenu.querySelector('.lensOpt:not(:disabled)');
+    if (cur) cur.focus();
+  }
+  function closeMenu() { lensMenu.hidden = true; lensBtn.setAttribute('aria-expanded', 'false'); }
+  lensBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (lensMenu.hidden) openMenu(); else closeMenu();
+  });
+  lensMenu.addEventListener('click', function (e) {
+    var o = e.target.closest('.lensOpt');
+    if (o && !o.disabled) setMode(o.getAttribute('data-mode'));
+  });
+  document.addEventListener('click', function (e) {
+    if (!lensMenu.hidden && !lensMenu.contains(e.target) && e.target !== lensBtn) closeMenu();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !lensMenu.hidden) { closeMenu(); lensBtn.focus(); }
+  });
+
+  function lensBox(W, H) {
+    return lensMode === 'manual'
+      ? { w: Math.min(W * 0.62, 320), h: 110 }
+      : { w: Math.min(W * 0.56, 300), h: Math.max(64, curSync.medH * H * ZOOM + 26) };
+  }
+  function paintLens(W, H, w, h, cx, cy, mx, my) {
+    lensEl.hidden = false;
+    lensEl.style.width = w + 'px'; lensEl.style.height = h + 'px';
+    lensEl.style.left = (cx - w / 2) + 'px'; lensEl.style.top = (cy - h / 2) + 'px';
+    lensEl.style.backgroundSize = (W * ZOOM) + 'px ' + (H * ZOOM) + 'px';
+    lensEl.style.backgroundPosition = (w / 2 - mx * ZOOM) + 'px ' + (h / 2 - my * ZOOM) + 'px';
+  }
   // A true magnifier: the page text never moves; the lens glides over it and enlarges what is under it.
-  var lensX = null, lensY = null;      // current lens centre, px inside the stage
   function lensUpdate() {
-    if (!curSync || !CA || !lensOn) { lensEl.hidden = true; return false; }
+    var isManual = lensMode === 'manual';
+    lensEl.classList.toggle('is-manual', isManual);
+    lensEl.tabIndex = isManual ? 0 : -1;
+    lensEl.setAttribute('aria-hidden', isManual ? 'false' : 'true');
+    if (lensMode === 'off' || !curKey) { lensEl.hidden = true; return false; }
+    var W = bigImg.clientWidth, H = bigImg.clientHeight;
+    if (!W || !H) return false;
+
+    if (isManual) {
+      var b = lensBox(W, H);
+      if (manX === null) {                                      // start in the middle of what is on screen
+        var r = bigImg.getBoundingClientRect();
+        manX = W / 2;
+        manY = Math.max(0, Math.min(H, window.innerHeight / 2 - r.top));
+      }
+      manX = Math.max(b.w / 2, Math.min(W - b.w / 2, manX));
+      manY = Math.max(b.h / 2, Math.min(H - b.h / 2, manY));
+      paintLens(W, H, b.w, b.h, manX, manY, manX, manY);
+      return false;
+    }
+
+    // auto: follow the voice
+    if (!curSync || !CA) { lensEl.hidden = true; return false; }
     var t = CA.time(), dur = CA.duration();
     if (!CA.hasTrack() || CA.currentKey() !== curKey || !dur || (t < 0.2 && !CA.isPlaying())) {
       lensEl.hidden = true; lensX = lensY = null; return false;
     }
-    var W = bigImg.clientWidth, H = bigImg.clientHeight;
-    if (!W || !H) return false;
     var f = t / dur, L = curSync.lines, k = 0;
     for (var i = 0; i < L.length; i++) { if (f >= L[i].f0) k = i; else break; }
     var ln = L[k], p = Math.max(0, Math.min(1, (f - ln.f0) / Math.max(0.0001, ln.f1 - ln.f0)));
     var lx = ln.box[0] * W, ly = ln.box[1] * H, lw = ln.box[2] * W, lh = ln.box[3] * H;
-    var lensW = Math.min(W * 0.56, 300);
-    var lensH = Math.max(64, curSync.medH * H * ZOOM + 26);
-    var tx = lx + lw * (1 - p), ty = ly + lh / 2;               // target: the word being read (Arabic: right to left)
-    tx = Math.max(lensW / 2, Math.min(W - lensW / 2, tx));
-    ty = Math.max(lensH / 2, Math.min(H - lensH / 2, ty));
+    var bx = lensBox(W, H), lensW = bx.w, lensH = bx.h;
+    var OV = 24;                                                // overshoot both ends so the first and last words are fully inside
+    var tx = (lx + lw + OV) - (lw + 2 * OV) * p, ty = ly + lh / 2;   // the word being read (Arabic: right to left)
     if (lensX === null) { lensX = tx; lensY = ty; }
-    lensX += (tx - lensX) * 0.22;                               // glide, never jump
-    lensY += (ty - lensY) * 0.22;
+    var nowT = performance.now(), dt = Math.min(120, nowT - (lensT || nowT)); lensT = nowT;
+    var kk = 1 - Math.exp(-dt / 60);                            // glide, never jump (frame-rate independent)
+    lensX += (tx - lensX) * kk;
+    lensY += (ty - lensY) * kk;
     var moving = Math.abs(tx - lensX) > 0.4 || Math.abs(ty - lensY) > 0.4;
-    lensEl.hidden = false;
-    lensEl.style.width = lensW + 'px'; lensEl.style.height = lensH + 'px';
-    lensEl.style.left = (lensX - lensW / 2) + 'px'; lensEl.style.top = (lensY - lensH / 2) + 'px';
-    // what is shown is exactly the page area under the lens centre, enlarged
-    lensEl.style.backgroundSize = (W * ZOOM) + 'px ' + (H * ZOOM) + 'px';
-    lensEl.style.backgroundPosition = (lensW / 2 - lensX * ZOOM) + 'px ' + (lensH / 2 - lensY * ZOOM) + 'px';
+    // The lens always shows the word being read at its centre, so the text flows through it without
+    // ever pausing at a line end. The box may overhang the page by the free room beside it (never beyond
+    // the card), so near the line ends it stays almost directly over the word.
+    var sr = bigImg.getBoundingClientRect(), vr = bigImg.closest('.viewer-screen').getBoundingClientRect();
+    var ovh = Math.max(0, Math.min(90, sr.left - vr.left - 4, vr.right - sr.right - 4));
+    var cx2 = Math.max(lensW / 2 - ovh, Math.min(W - lensW / 2 + ovh, lensX));
+    var cy2 = Math.max(lensH / 2, Math.min(H - lensH / 2, lensY));
+    var mx = lensX, my = lensY;
+    paintLens(W, H, lensW, lensH, cx2, cy2, mx, my);
     return moving;
   }
-  lensBtn.addEventListener('click', function () {
-    lensOn = !lensOn;
-    try { localStorage.setItem('cupLens', lensOn ? '1' : '0'); } catch (e) {}
-    lensBtn.setAttribute('aria-pressed', lensOn ? 'true' : 'false');
-    lensLoop();
-  });
+
+  // manual drag (mouse, touch, pen) + arrow keys
+  (function () {
+    var grab = null;
+    lensEl.addEventListener('pointerdown', function (e) {
+      if (lensMode !== 'manual') return;
+      var r = bigImg.getBoundingClientRect();
+      grab = { dx: (e.clientX - r.left) - manX, dy: (e.clientY - r.top) - manY };
+      try { lensEl.setPointerCapture(e.pointerId); } catch (err) {}
+      lensEl.classList.add('is-grab');
+      e.preventDefault();
+    });
+    lensEl.addEventListener('pointermove', function (e) {
+      if (!grab) return;
+      var r = bigImg.getBoundingClientRect();
+      manX = (e.clientX - r.left) - grab.dx;
+      manY = (e.clientY - r.top) - grab.dy;
+      lensUpdate();
+    });
+    function end() { grab = null; lensEl.classList.remove('is-grab'); }
+    lensEl.addEventListener('pointerup', end);
+    lensEl.addEventListener('pointercancel', end);
+    lensEl.addEventListener('keydown', function (e) {
+      if (lensMode !== 'manual') return;
+      var st = e.shiftKey ? 40 : 14, m = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
+      if (!m) return;
+      e.preventDefault(); manX += m[0]; manY += m[1]; lensUpdate();
+    });
+  })();
+
   var lensRaf = 0;
   function lensLoop() {
     lensRaf = 0;
     var moving = lensUpdate();
-    if (curSync && lensOn && ((CA && CA.isPlaying()) || moving)) lensRaf = requestAnimationFrame(lensLoop);
+    if (lensMode === 'auto' && curSync && ((CA && CA.isPlaying()) || moving)) lensRaf = requestAnimationFrame(lensLoop);
   }
-  setInterval(function () { if (!lensRaf) lensLoop(); }, 150);
-  window.addEventListener('resize', lensUpdate);
+  // The timer keeps the lens in step even when animation frames are throttled (background tab).
+  setInterval(function () { if (lensMode === 'auto') { if (lensRaf) lensUpdate(); else lensLoop(); } }, 100);
+  window.addEventListener('resize', lensLoop);
 
   window.nav = function(dir) {
     if (!loaded.length) return;
