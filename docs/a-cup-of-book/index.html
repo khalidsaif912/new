@@ -191,12 +191,13 @@
       width:100%;
       margin:14px auto 0;
       border-radius:16px;
-      overflow:hidden;
+      overflow:visible;   /* the reading lens may reach past the card edge */
       background:#fff;
       box-shadow:0 8px 28px rgba(24,36,58,.12);
       border:1px solid rgba(24,36,58,.08);
     }
     .viewer-screen{
+      border-radius:15px 15px 0 0;
       width:100%;
       background:#f4f6fb;
       padding:12px 12px 0;
@@ -214,6 +215,7 @@
       box-shadow:0 4px 18px rgba(12,18,34,.14);
     }
     .viewer-bar{
+      border-radius:0 0 15px 15px;
       flex-shrink:0;
       background:#fff;
       padding:14px 16px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));
@@ -483,7 +485,7 @@
   var lensMode = 'auto';
   try { var sm = localStorage.getItem('cupLensMode'); if (sm === 'auto' || sm === 'manual' || sm === 'off') lensMode = sm; } catch (e) {}
   var ZOOM = 1.9;
-  var lensT = 0;
+  var lensT = 0, lensLine = null, lensFade = 0;
   var lensX = null, lensY = null;      // auto: the word being followed (px inside the page image)
   var manX = null, manY = null;        // manual: lens centre (px inside the page image)
 
@@ -496,7 +498,8 @@
     return syncCache[key];
   }
   function lensSetup(key) {
-    curKey = key; curSync = null; lensX = lensY = null; manX = manY = null;
+    curKey = key; curSync = null; lensX = lensY = null; manX = manY = null; lensLine = null; lensFade = 0;
+    lensEl.style.opacity = '1'; lensEl.style.transition = '';
     lensEl.hidden = true;
     lensBtn.hidden = false;
     lensEl.style.backgroundImage = 'url("' + bigImg.getAttribute('src') + '")';
@@ -523,7 +526,8 @@
     lensMode = m;
     try { localStorage.setItem('cupLensMode', m); } catch (e) {}
     if (m === 'manual') { manX = manY = null; }
-    lensX = lensY = null;
+    lensX = lensY = null; lensLine = null; lensFade = 0;
+    lensEl.style.opacity = '1'; lensEl.style.transition = '';
     syncMenu(); closeMenu(); lensLoop();
   }
   function openMenu() {
@@ -552,6 +556,13 @@
       ? { w: Math.min(W * 0.62, 320), h: 110 }
       : { w: Math.min(W * 0.56, 300), h: Math.max(64, curSync.medH * H * ZOOM + 26) };
   }
+  // Half-width of the lens at horizontal position x: as wide as the setting allows, but never wider than the
+  // room to the screen edges, so the box can always sit exactly centred on the word (no sideways offset).
+  function lensHalf(x, W, baseW) {
+    var sr = bigImg.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+    var left = x + Math.max(0, sr.left - 6), right = (W - x) + Math.max(0, vw - sr.right - 6);
+    return Math.max(64, Math.min(baseW / 2, left, right));
+  }
   function paintLens(W, H, w, h, cx, cy, mx, my) {
     lensEl.hidden = false;
     lensEl.style.width = w + 'px'; lensEl.style.height = h + 'px';
@@ -576,9 +587,12 @@
         manX = W / 2;
         manY = Math.max(0, Math.min(H, window.innerHeight / 2 - r.top));
       }
-      manX = Math.max(b.w / 2, Math.min(W - b.w / 2, manX));
-      manY = Math.max(b.h / 2, Math.min(H - b.h / 2, manY));
-      paintLens(W, H, b.w, b.h, manX, manY, manX, manY);
+      // manX/manY is the point of the page being looked at; it can reach every edge of the page
+      // (first and last word of a line) while the box itself stays inside the card.
+      manX = Math.max(6, Math.min(W - 6, manX));
+      manY = Math.max(6, Math.min(H - 6, manY));
+      var bcy = Math.max(b.h / 2, Math.min(H - b.h / 2, manY));
+      paintLens(W, H, lensHalf(manX, W, b.w) * 2, b.h, manX, bcy, manX, manY);   // centred on the point looked at
       return false;
     }
 
@@ -586,7 +600,7 @@
     if (!curSync || !CA) { lensEl.hidden = true; return false; }
     var t = CA.time(), dur = CA.duration();
     if (!CA.hasTrack() || CA.currentKey() !== curKey || !dur || (t < 0.2 && !CA.isPlaying())) {
-      lensEl.hidden = true; lensX = lensY = null; return false;
+      lensEl.hidden = true; lensX = lensY = null; lensLine = null; lensFade = 0; lensEl.style.opacity = '1'; return false;
     }
     var f = t / dur, L = curSync.lines, k = 0;
     for (var i = 0; i < L.length; i++) { if (f >= L[i].f0) k = i; else break; }
@@ -595,8 +609,24 @@
     var bx = lensBox(W, H), lensW = bx.w, lensH = bx.h;
     var OV = 24;                                                // overshoot both ends so the first and last words are fully inside
     var tx = (lx + lw + OV) - (lw + 2 * OV) * p, ty = ly + lh / 2;   // the word being read (Arabic: right to left)
+    var nowT = performance.now();
+    // Line change: dissolve instead of sweeping across the page (calmer for the eye).
+    if (k !== lensLine) {
+      if (lensLine !== null && lensX !== null && !lensEl.hidden) {
+        lensFade = nowT + 110;
+        lensEl.style.transition = 'opacity .1s linear';
+        lensEl.style.opacity = '0';
+      }
+      lensLine = k;
+    }
+    if (lensFade) {
+      if (nowT < lensFade) { return true; }                    // old position, fading out
+      lensFade = 0; lensX = tx; lensY = ty; lensT = nowT;      // jump while invisible
+      lensEl.style.transition = 'opacity .28s ease';
+      lensEl.style.opacity = '1';
+    }
     if (lensX === null) { lensX = tx; lensY = ty; }
-    var nowT = performance.now(), dt = Math.min(120, nowT - (lensT || nowT)); lensT = nowT;
+    nowT = performance.now(), dt = Math.min(120, nowT - (lensT || nowT)); lensT = nowT;
     var kk = 1 - Math.exp(-dt / 60);                            // glide, never jump (frame-rate independent)
     lensX += (tx - lensX) * kk;
     lensY += (ty - lensY) * kk;
@@ -604,12 +634,8 @@
     // The lens always shows the word being read at its centre, so the text flows through it without
     // ever pausing at a line end. The box may overhang the page by the free room beside it (never beyond
     // the card), so near the line ends it stays almost directly over the word.
-    var sr = bigImg.getBoundingClientRect(), vr = bigImg.closest('.viewer-screen').getBoundingClientRect();
-    var ovh = Math.max(0, Math.min(90, sr.left - vr.left - 4, vr.right - sr.right - 4));
-    var cx2 = Math.max(lensW / 2 - ovh, Math.min(W - lensW / 2 + ovh, lensX));
     var cy2 = Math.max(lensH / 2, Math.min(H - lensH / 2, lensY));
-    var mx = lensX, my = lensY;
-    paintLens(W, H, lensW, lensH, cx2, cy2, mx, my);
+    paintLens(W, H, lensHalf(lensX, W, lensW) * 2, lensH, lensX, cy2, lensX, lensY);   // always centred on the word
     return moving;
   }
 

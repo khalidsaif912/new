@@ -184,14 +184,29 @@ def parse_sheet(ws) -> Dict[str, Dict]:
     return out
 
 
-def parse_file(path: Path) -> Dict[str, Dict]:
-    """Return ``stable_key -> {id,name,shifts}``."""
+def parse_file(path: Path, month: str = "") -> Dict[str, Dict]:
+    """Return ``stable_key -> {id,name,shifts}``.
+
+    With ``month`` (YYYY-MM) only that month's sheet is read when the workbook has month-named
+    sheets ("March 2027"). Shifts are keyed by day number, so merging several months would mix
+    days of different months and publish differences that are not from the same month.
+    """
     wb = load_workbook(path, data_only=True)
     out: Dict[str, Dict] = {}
     parsed_any_sheet = False
 
+    month_sheets = [sn for sn in wb.sheetnames if sheet_month_key(sn)]
+    if month and month_sheets:
+        wanted = [sn for sn in month_sheets if sheet_month_key(sn) == month]
+        if not wanted:
+            return {}  # this workbook has no sheet for that month
+    else:
+        wanted = None
+
     for sn in wb.sheetnames:
         if norm(sn).lower() in SKIP_SHEETS:
+            continue
+        if wanted is not None and sn not in wanted:
             continue
         sheet_data = parse_sheet(wb[sn])
         if not sheet_data:
@@ -404,20 +419,28 @@ def main() -> None:
         )
         return
 
-    old_data = parse_file(old_path)
-    new_data = parse_file(new_path)
+    old_data = parse_file(old_path, args.month)
+    new_data = parse_file(new_path, args.month)
+    if not old_data or not new_data:
+        print(f"SKIP: a file has no sheet for {args.month}; differences are only built within the same month")
+        return
     changes = build_diff_data(old_data, new_data)
     old_label = (args.old_label or "").strip() or old_path.name
     new_label = (args.new_label or "").strip() or new_path.name
 
-    # Different rosters (no shared employees): this month's sheet is only
-    # comparable with the previous month's sheet in the same workbook.
+    # No employees in common: the two files are not versions of the same roster, so there is
+    # nothing honest to compare. (Earlier code diffed this month's sheet against the PREVIOUS
+    # month's sheet of one workbook, which published a whole month of fake "changes" the first
+    # time a single file for a month arrived.) A month with one file shows no differences.
     if not (set(old_data) & set(new_data)):
-        fallback = month_sheet_diff(new_path, args.month)
-        if fallback:
-            changes, old_sheet, new_sheet = fallback
-            old_label, new_label = old_sheet, new_sheet
-            print(f"FALLBACK month sheets: {old_sheet} -> {new_sheet}")
+        print(
+            f"SKIP: {old_path.name} and {new_path.name} share no employees "
+            f"(not two versions of the same month); nothing published for {args.month}"
+        )
+        return
+    if old_label == new_label and not changes:
+        print(f"SKIP: single file for {args.month}; no differences to publish")
+        return
 
     payload = {
         "kind": args.kind,

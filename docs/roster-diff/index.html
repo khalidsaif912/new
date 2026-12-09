@@ -867,6 +867,7 @@
         recorded: 'Recorded',
         dayFallback: 'Day {day}',
         noAutoDiff: 'No {kind} auto diff found yet. Generate two versions of the same month first.',
+        noMonthDiff: 'No roster changes for {month}: only one file so far. Changes show up when a corrected version of the same month arrives.',
         dept_other: 'Other',
         dept_officers: 'Officers',
         dept_supervisors: 'Supervisors',
@@ -918,6 +919,7 @@
         recorded: 'مسجل',
         dayFallback: 'اليوم {day}',
         noAutoDiff: 'لا يوجد ملف فروقات {kind} حتى الآن. أنشئ نسختين من نفس الشهر أولاً.',
+        noMonthDiff: 'لا توجد فروقات في {month}: يوجد ملف واحد فقط حتى الآن. تظهر الفروقات عند وصول نسخة معدّلة من الشهر نفسه.',
         dept_other: 'أخرى',
         dept_officers: 'الضباط',
         dept_supervisors: 'المشرفون',
@@ -1226,6 +1228,26 @@
       return Number.isFinite(t) ? t : 0;
     }
 
+    // The page always shows the CURRENT month (Muscat time), never whichever file was ingested last.
+    function currentMonthKey() {
+      try {
+        const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Muscat', year: 'numeric', month: '2-digit' }).formatToParts(new Date());
+        const y = (parts.find((x) => x.type === 'year') || {}).value;
+        const m = (parts.find((x) => x.type === 'month') || {}).value;
+        if (y && m) return `${y}-${m}`;
+      } catch (e) {}
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+    // A month diff only counts when two different files exist for that month.
+    function usableMonthDiff(data) {
+      if (!data || !Array.isArray(data.changes)) return null;
+      if (data.month && String(data.month) !== currentMonthKey()) return null;   // same month only
+      const a = String(data.old_file || '').trim(), b = String(data.new_file || '').trim();
+      if (a && b && a === b) return null;
+      return data;
+    }
+
     async function resolveStartPanel(kind) {
       const q = new URLSearchParams(location.search);
       const tab = (q.get('tab') || q.get('panel') || '').toLowerCase();
@@ -1237,10 +1259,10 @@
       try {
         const [absRes, diffRes] = await Promise.all([
           fetch(`${root}/absence-data.json?${bust}`, { cache: 'no-store' }),
-          fetch(`${root}/roster-diff/data/${kind}-latest.json?${bust}`, { cache: 'no-store' }),
+          fetch(`${root}/roster-diff/data/${kind}-${currentMonthKey()}.json?${bust}`, { cache: 'no-store' }),
         ]);
         const absData = absRes.ok ? await absRes.json() : null;
-        const diffData = diffRes.ok ? await diffRes.json() : null;
+        const diffData = diffRes.ok ? usableMonthDiff(await diffRes.json()) : null;
         const absAt = parseGeneratedAt(absData && absData.generated_at);
         const diffAt = parseGeneratedAt(diffData && diffData.generated_at);
         if (absAt && absAt >= diffAt) return 'absence';
@@ -1910,15 +1932,23 @@
       applyDiffModeUi(kind);
       try {
         const root = getSiteRootPath();
-        const res = await fetch(`${root}/roster-diff/data/${kind}-latest.json?ts=${Date.now()}`);
-        if (!res.ok) throw new Error(t('noAutoDiff', { kind }));
-        lastDiffData = await res.json();
-        updateSourceMeta(lastDiffData);
+        const month = currentMonthKey();
+        const res = await fetch(`${root}/roster-diff/data/${kind}-${month}.json?ts=${Date.now()}`, { cache: 'no-store' });
+        let data = res.ok ? usableMonthDiff(await res.json()) : null;
+        let emptyNote = '';
+        if (!data) {
+          // Only one file for this month: nothing to compare.
+          data = { kind, month, old_file: '', new_file: '', total_changes: 0, changes: [] };
+          emptyNote = t('noMonthDiff', { month: formatAbsenceMonth(month) });
+        }
+        lastDiffData = data;
+        updateSourceMeta(emptyNote ? null : lastDiffData);
         if (currentPanel === 'absence') {
           await renderAbsencePanel(kind);
         } else {
           await renderDiffRows(lastDiffData, kind);
         }
+        if (emptyNote && currentPanel !== 'absence') document.getElementById('errors').textContent = emptyNote;
       } catch (e) {
         updateSourceMeta(null);
         const err = document.getElementById('errors');
