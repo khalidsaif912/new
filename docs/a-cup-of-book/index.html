@@ -261,43 +261,45 @@
     }
     .lens[hidden]{display:none}
     .lensTopBtn{
-      position:absolute;z-index:3;top:12px;inset-inline-end:12px;
-      width:34px;height:34px;display:grid;place-items:center;padding:0;
-      border-radius:50%;border:1px solid rgba(255,255,255,.35);
-      background:rgba(255,255,255,.18);color:#fff;cursor:pointer;
-      -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-      transition:background .2s,transform .15s;touch-action:manipulation;
+      position:absolute;z-index:3;top:10px;inset-inline-end:12px;
+      width:40px;height:40px;display:grid;place-items:center;padding:0;
+      border-radius:14px;border:1px solid rgba(255,255,255,.4);
+      background:linear-gradient(145deg,rgba(255,255,255,.3),rgba(255,255,255,.1));color:#fff;cursor:pointer;
+      -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+      box-shadow:0 4px 14px rgba(8,20,60,.28),inset 0 1px 0 rgba(255,255,255,.45);
+      transition:background .25s,color .25s,box-shadow .25s,transform .15s;touch-action:manipulation;
       -webkit-tap-highlight-color:transparent;
     }
-    .lensTopBtn:hover{background:rgba(255,255,255,.3)}
-    .lensTopBtn:active{transform:scale(.94)}
-    .lensTopBtn svg{width:18px;height:18px;display:block}
-    .lensTopBtn.is-on{background:#fff;color:#1e40af;border-color:#fff}
+    .lensTopBtn:hover{background:linear-gradient(145deg,rgba(255,255,255,.42),rgba(255,255,255,.18))}
+    .lensTopBtn:active{transform:scale(.92)}
+    .lensTopBtn svg{width:21px;height:21px;display:block;grid-area:1/1;transition:opacity .2s,transform .25s}
+    .lensTopBtn .ico-auto,.lensTopBtn .ico-manual{opacity:0;transform:scale(.6) rotate(-25deg)}
+    .lensTopBtn[data-mode="auto"] .ico-off,.lensTopBtn[data-mode="manual"] .ico-off{opacity:0;transform:scale(.6)}
+    .lensTopBtn[data-mode="auto"] .ico-auto,.lensTopBtn[data-mode="manual"] .ico-manual{opacity:1;transform:none}
+    .lensTopBtn[data-mode="auto"]{
+      background:linear-gradient(145deg,#ffffff,#dbeafe);color:#1d4ed8;border-color:#fff;
+      box-shadow:0 4px 16px rgba(8,20,60,.35),0 0 0 3px rgba(96,165,250,.55);
+    }
+    .lensTopBtn[data-mode="manual"]{
+      background:linear-gradient(145deg,#fde68a,#fbbf24);color:#78350f;border-color:#fff3c4;
+      box-shadow:0 4px 16px rgba(8,20,60,.35),0 0 0 3px rgba(251,191,36,.5);
+    }
+    .lensTopBtn[data-mode="auto"]::after{
+      content:'';position:absolute;inset:-5px;border-radius:18px;border:2px solid rgba(147,197,253,.9);
+      animation:lensPulse 1.8s ease-out infinite;pointer-events:none;
+    }
+    @keyframes lensPulse{from{opacity:.9;transform:scale(.92)}to{opacity:0;transform:scale(1.25)}}
     .lensTopBtn[hidden]{display:none}
-    .lensMenu{
-      position:absolute;z-index:70;width:210px;
-      top:calc(14px + env(safe-area-inset-top,0px) + 54px);right:26px;
-      padding:6px;border-radius:16px;background:#fff;direction:rtl;
-      border:1px solid rgba(15,23,42,.1);box-shadow:0 14px 36px rgba(15,23,42,.28);
-      animation:lensMenuIn .16s ease both;
+    .lensTip{
+      position:absolute;z-index:4;top:14px;right:60px;max-width:min(230px,calc(100% - 90px));
+      padding:8px 13px;border-radius:12px;background:rgba(15,23,42,.9);color:#fff;direction:rtl;
+      font:700 13px/1.35 'IBM Plex Sans Arabic','Plus Jakarta Sans',sans-serif;
+      box-shadow:0 8px 22px rgba(0,0,0,.3);pointer-events:none;
+      opacity:0;transform:translateX(6px);transition:opacity .25s,transform .25s;
     }
-    .lensMenu[hidden]{display:none}
-    @keyframes lensMenuIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-    .lensOpt{
-      display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 12px;
-      border:0;border-radius:11px;background:transparent;cursor:pointer;text-align:start;
-      font:700 14px/1.25 'IBM Plex Sans Arabic','Plus Jakarta Sans',sans-serif;color:#1e293b;
-      touch-action:manipulation;-webkit-tap-highlight-color:transparent;
-    }
-    .lensOpt small{display:block;font-size:11px;font-weight:600;color:#64748b}
-    .lensOpt .lensDot{flex:0 0 auto;width:18px;height:18px;border-radius:50%;border:2px solid #cbd5e1;display:grid;place-items:center}
-    .lensOpt[aria-checked="true"]{background:#eff6ff;color:#1e3a8a}
-    .lensOpt[aria-checked="true"] .lensDot{border-color:#1e40af}
-    .lensOpt[aria-checked="true"] .lensDot::after{content:'';width:8px;height:8px;border-radius:50%;background:#1e40af}
-    .lensOpt:hover:not(:disabled){background:#f1f5f9}
-    .lensOpt:disabled{opacity:.45;cursor:not-allowed}
-    .lensOpt:focus-visible{outline:3px solid #fde047;outline-offset:-2px}
-    .lensOpt--off{margin-top:2px;border-top:1px solid #e2e8f0;border-radius:0 0 11px 11px;color:#64748b;min-height:40px;font-size:13px}
+    .lensTip.is-show{opacity:1;transform:none}
+    .lensTip small{display:block;font-size:11px;font-weight:600;color:#cbd5e1}
+    @media (prefers-reduced-motion:reduce){.lensTopBtn[data-mode="auto"]::after{animation:none}.lensTip{transition:none}}
     /* manual lens: grab it with a finger or the mouse */
     .lens.is-manual{pointer-events:auto;cursor:grab;touch-action:none;outline:none}
     .lens.is-manual.is-grab{cursor:grabbing}
@@ -361,7 +363,12 @@
     <div class="hCircle hCircle1"></div>
     <div class="hCircle hCircle2"></div>
 
-    <button type="button" class="lensTopBtn" id="lensBtn" hidden aria-label="عدسة القراءة" aria-haspopup="menu" aria-expanded="false" title="عدسة القراءة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg></button>
+    <button type="button" class="lensTopBtn" id="lensBtn" data-mode="off" hidden aria-label="عدسة القراءة: معطّلة" title="عدسة القراءة">
+      <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>
+      <svg class="ico-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20.5 20.5l-5.4-5.4M7.5 10.5h1.2l1-2.4 1.6 4.6 1-2.2h1.2"/></svg>
+      <svg class="ico-manual" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 013 0V10m0-1.5a1.5 1.5 0 013 0V11m0-1a1.5 1.5 0 013 0v5.5a6 6 0 01-6 6h-1.3a6 6 0 01-4.7-2.3L4.6 15.6a1.6 1.6 0 012.4-2L9 15.5"/></svg>
+    </button>
+    <div class="lensTip" id="lensTip" role="status" aria-live="polite"></div>
     <a class="backBtn" id="backBtn" href="../" aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
 
     <div class="heroText">
@@ -376,12 +383,6 @@
       <button type="button" class="trainArrow trainArrow--next" id="trainNext" aria-label="التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
 
-  </div>
-
-  <div class="lensMenu" id="lensMenu" role="menu" aria-label="عدسة القراءة" hidden>
-    <button type="button" class="lensOpt" role="menuitemradio" aria-checked="false" data-mode="auto"><span class="lensDot"></span><span>ذاتي<small>تتبع الصوت تلقائياً</small></span></button>
-    <button type="button" class="lensOpt" role="menuitemradio" aria-checked="false" data-mode="manual"><span class="lensDot"></span><span>يدوي<small>حرّكها بإصبعك أو بالفأرة</small></span></button>
-    <button type="button" class="lensOpt lensOpt--off" role="menuitemradio" aria-checked="false" data-mode="off"><span class="lensDot"></span><span>إيقاف العدسة</span></button>
   </div>
 
   <!-- Audio player (docs/site-audio.js): compact bar, sits under the header buttons, above the article; sticks while reading -->
@@ -480,10 +481,9 @@
 
   // ── Reading lens: header button -> menu (auto follows the voice, manual is dragged by hand) ──
   var lensEl = document.getElementById('lens'), lensBtn = document.getElementById('lensBtn');
-  var lensMenu = document.getElementById('lensMenu');
+  var lensTip = document.getElementById('lensTip'), tipTimer = 0;
   var syncCache = {}, curSync = null, curKey = null;
-  var lensMode = 'auto';
-  try { var sm = localStorage.getItem('cupLensMode'); if (sm === 'auto' || sm === 'manual' || sm === 'off') lensMode = sm; } catch (e) {}
+  var lensMode = 'off';                // each visit starts with the lens off; the button cycles auto -> manual -> off
   var ZOOM = 1.9;
   var lensT = 0, lensLine = null, lensFade = 0;
   var lensX = null, lensY = null;      // auto: the word being followed (px inside the page image)
@@ -505,7 +505,8 @@
     lensEl.style.backgroundImage = 'url("' + bigImg.getAttribute('src') + '")';
     syncMenu(); lensLoop();
     loadSync(key).then(function (d) {
-      if (curKey !== key || !d || !d.lines || !d.lines.length) return;
+      if (curKey !== key) return;
+      if (!d || !d.lines || !d.lines.length) { if (lensMode === 'auto') setMode('manual', ['العدسة الذاتية غير متوفرة بعد', 'تم تشغيل اليدوية']); return; }
       curSync = d;
       var hs = d.lines.map(function (l) { return l.box[3]; }).sort(function (x, y) { return x - y; });
       d.medH = hs[Math.floor(hs.length / 2)] || 0.015;
@@ -513,42 +514,39 @@
       lensLoop();
     });
   }
-  function syncMenu() {
-    var autoOpt = lensMenu.querySelector('[data-mode="auto"]');
-    autoOpt.disabled = !curSync;
-    autoOpt.querySelector('small').textContent = curSync ? 'تتبع الصوت تلقائياً' : 'غير متوفرة لهذا المقال بعد';
-    lensMenu.querySelectorAll('.lensOpt').forEach(function (o) {
-      o.setAttribute('aria-checked', o.getAttribute('data-mode') === lensMode ? 'true' : 'false');
-    });
-    lensBtn.classList.toggle('is-on', lensMode !== 'off');
+  var TIPS = {
+    auto:   ['العدسة الذاتية', 'تتبع الصوت تلقائياً'],
+    manual: ['العدسة اليدوية', 'حرّكها بإصبعك أو بالفأرة'],
+    off:    ['العدسة معطّلة', '']
+  };
+  function showTip(title, sub) {
+    lensTip.innerHTML = '';
+    lensTip.appendChild(document.createTextNode(title));
+    if (sub) { var sm = document.createElement('small'); sm.textContent = sub; lensTip.appendChild(sm); }
+    lensTip.classList.add('is-show');
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(function () { lensTip.classList.remove('is-show'); }, 1900);
   }
-  function setMode(m) {
+  function syncMenu() {
+    lensBtn.setAttribute('data-mode', lensMode);
+    lensBtn.setAttribute('aria-label', 'عدسة القراءة: ' + (lensMode === 'auto' ? 'ذاتية' : lensMode === 'manual' ? 'يدوية' : 'معطّلة'));
+  }
+  function setMode(m, tip) {
     lensMode = m;
-    try { localStorage.setItem('cupLensMode', m); } catch (e) {}
     if (m === 'manual') { manX = manY = null; }
     lensX = lensY = null; lensLine = null; lensFade = 0;
     lensEl.style.opacity = '1'; lensEl.style.transition = '';
-    syncMenu(); closeMenu(); lensLoop();
+    syncMenu(); lensLoop();
+    if (tip) showTip(tip[0], tip[1]);
   }
-  function openMenu() {
-    syncMenu(); lensMenu.hidden = false; lensBtn.setAttribute('aria-expanded', 'true');
-    var cur = lensMenu.querySelector('[aria-checked="true"]:not(:disabled)') || lensMenu.querySelector('.lensOpt:not(:disabled)');
-    if (cur) cur.focus();
-  }
-  function closeMenu() { lensMenu.hidden = true; lensBtn.setAttribute('aria-expanded', 'false'); }
+  // one button: off -> auto -> manual -> off
   lensBtn.addEventListener('click', function (e) {
     e.stopPropagation();
-    if (lensMenu.hidden) openMenu(); else closeMenu();
-  });
-  lensMenu.addEventListener('click', function (e) {
-    var o = e.target.closest('.lensOpt');
-    if (o && !o.disabled) setMode(o.getAttribute('data-mode'));
-  });
-  document.addEventListener('click', function (e) {
-    if (!lensMenu.hidden && !lensMenu.contains(e.target) && e.target !== lensBtn) closeMenu();
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !lensMenu.hidden) { closeMenu(); lensBtn.focus(); }
+    if (lensMode === 'off') {
+      if (curSync) setMode('auto', TIPS.auto);
+      else setMode('manual', ['العدسة الذاتية غير متوفرة بعد', 'تم تشغيل اليدوية']);
+    } else if (lensMode === 'auto') setMode('manual', TIPS.manual);
+    else setMode('off', TIPS.off);
   });
 
   function lensBox(W, H) {
