@@ -316,14 +316,121 @@ def build_sync(lines, narration=""):
     return {"version": 2, "intro": round(found[0], 4), "lines": out}
 
 
+def detect_silences(mp3, ffmpeg):
+    """Real timing of the MP3: (duration, speech_start, speech_end, [mid-times of internal pauses])."""
+    r = subprocess.run([ffmpeg, "-hide_banner", "-i", str(mp3), "-af", "silencedetect=noise=-38dB:d=0.3",
+                        "-f", "null", "-"], capture_output=True, text=True)
+    err = r.stderr
+    m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", err)
+    dur = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3)) if m else 0.0
+    gaps, cur = [], None
+    for ev in re.finditer(r"silence_(start|end): ([\d.]+)", err):
+        v = float(ev.group(2))
+        if ev.group(1) == "start":
+            cur = v
+        elif cur is not None:
+            gaps.append((cur, v)); cur = None
+    if cur is not None:
+        gaps.append((cur, dur))
+    lead, tail = 0.0, dur
+    if gaps and gaps[0][0] < 0.25:
+        lead = gaps[0][1]; gaps = gaps[1:]
+    if gaps and gaps[-1][1] >= dur - 0.15:
+        tail = gaps[-1][0]; gaps = gaps[:-1]
+    return dur, lead, tail, [(a + b) / 2 for a, b in gaps]
+
+
+def retime_sync(sync, narration, mp3, ffmpeg):
+    """Replace the character-count timing estimate by real timing: pauses heard in the MP3 are matched to
+    the punctuation of the narration, and each line is placed by interpolating between those anchors.
+    Fixes the lens running ahead of (or behind) the voice. Needs sync version 2 (character-count timing)."""
+    import bisect
+    if sync.get("version", 2) >= 3 or not sync.get("lines"):
+        return sync
+    narration = narration.strip()
+    if len(narration) < 50:
+        return sync
+    dur, lead, tail, sil = detect_silences(mp3, ffmpeg)
+    if dur <= 0 or tail - lead < 5:
+        return sync
+    sp = _speech_positions(narration)
+    total = sp[-1] or 1.0
+    # character index of every line, recovered from its old fraction
+    cidx = [min(len(narration), bisect.bisect_left(sp, l["f0"] * total)) for l in sync["lines"]]
+    bnd = [i + 1 for i, ch in enumerate(narration) if ch in ".!؟?؛…،,\n" and i + 1 < len(narration)]
+
+    def predict(anchors, pos):
+        xs = [a[0] for a in anchors]; k = bisect.bisect_right(xs, pos)
+        if k <= 0: return anchors[0][1]
+        if k >= len(anchors): return anchors[-1][1]
+        (x0, t0), (x1, t1) = anchors[k - 1], anchors[k]
+        return t0 + (t1 - t0) * (pos - x0) / max(1e-9, x1 - x0)
+
+    anchors = [(0.0, lead), (total, tail)]
+    for _ in range(3):                                   # match pauses to punctuation, refine, repeat
+        J, K, SKIP, MAXD = len(bnd), len(sil), 2.5, 7.0
+        pt = [predict(anchors, sp[b]) for b in bnd]
+        INF = 1e18
+        D = [[INF] * (K + 1) for _ in range(J + 1)]; B = [[None] * (K + 1) for _ in range(J + 1)]
+        D[0][0] = 0.0
+        for j in range(J + 1):
+            for k in range(K + 1):
+                d = D[j][k]
+                if d >= INF: continue
+                if j < J and d + 0.3 < D[j + 1][k]: D[j + 1][k] = d + 0.3; B[j + 1][k] = (j, k, 0)   # boundary w/o pause
+                if k < K and d + SKIP < D[j][k + 1]: D[j][k + 1] = d + SKIP; B[j][k + 1] = (j, k, 0)  # pause w/o boundary
+                if j < J and k < K:
+                    c = abs(pt[j] - sil[k])
+                    if c < MAXD and d + c < D[j + 1][k + 1]: D[j + 1][k + 1] = d + c; B[j + 1][k + 1] = (j, k, 1)
+        j, k, pairs = J, K, []
+        while (j, k) != (0, 0) and B[j][k] is not None:
+            pj, pk, hit = B[j][k]
+            if hit: pairs.append((sp[bnd[pj]], sil[pk]))
+            j, k = pj, pk
+        pairs.reverse()
+        a2 = [(0.0, lead)]
+        for x, t in pairs:
+            if x > a2[-1][0] and t > a2[-1][1] and t < tail: a2.append((x, t))
+        a2.append((total, tail))
+        anchors = a2
+    ts = [predict(anchors, sp[c]) for c in cidx]
+    out, n = [], len(sync["lines"])
+    f = [min(1.0, max(0.0, t / dur)) for t in ts]
+    for i in range(1, n): f[i] = max(f[i], f[i - 1])
+    for i, l in enumerate(sync["lines"]):
+        f1 = f[i + 1] if i + 1 < n else 1.0
+        if f1 <= f[i]: f1 = min(1.0, f[i] + 0.004)
+        out.append({**l, "f0": round(f[i], 4), "f1": round(f1, 4)})
+    return {"version": 3, "intro": round(f[0], 4), "lines": out}
+
+
 def make_sync(img, audio_dir, models, key):
     txt = audio_dir / f"{img.stem}.txt"
     narration = txt.read_text(encoding="utf-8") if txt.exists() else ""
     lines = extract_lines(img, models, key)
     sync = build_sync(lines, narration)
+    try:
+        sync = retime_sync(sync, narration, audio_dir / f"{img.stem}.mp3", find_ffmpeg())
+    except BaseException as e:   # SystemExit when ffmpeg is missing: keep the estimate, retime later
+        print(f"   retime skipped: {e}", file=sys.stderr)
     (audio_dir / f"{img.stem}.sync.json").write_text(
         json.dumps(sync, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     return len(lines)
+
+
+def retime_all(audio_dir):
+    ff = find_ffmpeg(); n = 0
+    for sj in sorted(audio_dir.glob("*.sync.json")):
+        stem = sj.name[:-len(".sync.json")]
+        mp3, txt = audio_dir / f"{stem}.mp3", audio_dir / f"{stem}.txt"
+        if not (mp3.exists() and txt.exists()):
+            continue
+        old = json.loads(sj.read_text(encoding="utf-8"))
+        new = retime_sync(old, txt.read_text(encoding="utf-8"), mp3, ff)
+        if new is not old:
+            sj.write_text(json.dumps(new, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+            print(f"retimed {stem}"); n += 1
+    return n
 
 
 def pcm_to_wav(pcm, rate=24000, channels=1, bits=16):
@@ -420,6 +527,7 @@ def main():
     ap.add_argument("--audio-dir", default="docs/a-cup-of-book/audio")
     ap.add_argument("--max", type=int, default=3, help="max new articles per run")
     ap.add_argument("--manifest-only", action="store_true")
+    ap.add_argument("--retime", action="store_true", help="re-time existing sync files against the real MP3 pauses (no API calls)")
     ap.add_argument("--sync-max", type=int, default=1,
                     help="max articles per run that get line positions for the reading lens")
     ap.add_argument("--sync-only", default="", help="only build lens data for this article key, e.g. cup_of_book_22")
@@ -428,6 +536,10 @@ def main():
     images = Path(args.images_dir)
     audio = Path(args.audio_dir)
     audio.mkdir(parents=True, exist_ok=True)
+
+    if args.retime:
+        print("retimed:", retime_all(audio))
+        return 0
 
     if args.manifest_only:
         print("manifest:", write_manifest(audio))
