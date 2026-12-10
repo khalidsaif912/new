@@ -42,7 +42,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
-        run: python3 scripts/cup_of_book_audio.py --max "${{ github.event.inputs.max || '3' }}" --sync-only "${{ github.event.inputs.sync_only || '' }}"
+        run: python3 scripts/cup_of_book_audio.py --max "${{ github.event.inputs.max || '3' }}" --sync-max 4 --sync-only "${{ github.event.inputs.sync_only || '' }}"
 
       - name: Commit and push audio
         run: |
