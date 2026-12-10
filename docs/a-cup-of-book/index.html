@@ -284,38 +284,34 @@
     .lens.is-manual::after{display:none}
     @keyframes lensIn{from{opacity:0;scale:.96}to{opacity:1;scale:1}}
     .lens[hidden]{display:none}
+    /* same glass circle as the back button; the mode shows as fill + a small badge dot */
     .lensTopBtn{
-      position:absolute;z-index:3;top:10px;inset-inline-end:12px;
-      width:40px;height:40px;display:grid;place-items:center;padding:0;
-      border-radius:14px;border:1px solid rgba(255,255,255,.4);
-      background:linear-gradient(145deg,rgba(255,255,255,.3),rgba(255,255,255,.1));color:#fff;cursor:pointer;
-      -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-      box-shadow:0 4px 14px rgba(8,20,60,.28),inset 0 1px 0 rgba(255,255,255,.45);
-      transition:background .2s,color .2s,box-shadow .2s,transform .16s cubic-bezier(.23,1,.32,1);touch-action:manipulation;
-      -webkit-tap-highlight-color:transparent;
+      position:absolute;z-index:3;top:12px;inset-inline-end:12px;
+      width:34px;height:34px;display:grid;place-items:center;padding:0;
+      border-radius:50%;border:1px solid rgba(255,255,255,.35);
+      background:rgba(255,255,255,.18);color:#fff;cursor:pointer;
+      -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+      transition:background .2s,color .2s,border-color .2s,transform .16s cubic-bezier(.23,1,.32,1);
+      touch-action:manipulation;-webkit-tap-highlight-color:transparent;
     }
-    @media (hover:hover) and (pointer:fine){.lensTopBtn:hover{background:linear-gradient(145deg,rgba(255,255,255,.42),rgba(255,255,255,.18))}}
-    .lensTopBtn:active{transform:scale(.97)}
-    .lensTopBtn svg{width:21px;height:21px;display:block;grid-area:1/1;transition:opacity .18s cubic-bezier(.23,1,.32,1),transform .22s cubic-bezier(.23,1,.32,1),filter .18s ease}
-    .lensTopBtn .ico-auto,.lensTopBtn .ico-manual{opacity:0;transform:scale(.7);filter:blur(2px)}
-    .lensTopBtn[data-mode="auto"] .ico-off,.lensTopBtn[data-mode="manual"] .ico-off{opacity:0;transform:scale(.7);filter:blur(2px)}
-    .lensTopBtn[data-mode="auto"] .ico-auto,.lensTopBtn[data-mode="manual"] .ico-manual{opacity:1;transform:none;filter:none}
-    .lensTopBtn[data-mode="auto"]{
-      background:linear-gradient(145deg,#ffffff,#dbeafe);color:#1d4ed8;border-color:#fff;
-      box-shadow:0 4px 16px rgba(8,20,60,.35),0 0 0 3px rgba(96,165,250,.55);
+    @media (hover:hover) and (pointer:fine){.lensTopBtn:hover{background:rgba(255,255,255,.3)}}
+    .lensTopBtn:active{transform:scale(.94)}
+    .lensTopBtn svg{width:18px;height:18px;display:block;grid-area:1/1;transition:opacity .16s ease,transform .2s cubic-bezier(.23,1,.32,1)}
+    .lensTopBtn .ico-auto,.lensTopBtn .ico-manual{opacity:0;transform:scale(.7)}
+    .lensTopBtn[data-mode="auto"] .ico-off,.lensTopBtn[data-mode="manual"] .ico-off{opacity:0;transform:scale(.7)}
+    .lensTopBtn[data-mode="auto"] .ico-auto,.lensTopBtn[data-mode="manual"] .ico-manual{opacity:1;transform:none}
+    .lensTopBtn::after{
+      content:'';position:absolute;top:-2px;inset-inline-end:-2px;width:11px;height:11px;border-radius:50%;
+      border:2px solid #1d4ed8;background:#22c55e;transform:scale(0);
+      transition:transform .2s cubic-bezier(.23,1,.32,1),background .2s;
     }
-    .lensTopBtn[data-mode="manual"]{
-      background:linear-gradient(145deg,#fde68a,#fbbf24);color:#78350f;border-color:#fff3c4;
-      box-shadow:0 4px 16px rgba(8,20,60,.35),0 0 0 3px rgba(251,191,36,.5);
-    }
-    .lensTopBtn[data-mode="auto"]::after{
-      content:'';position:absolute;inset:-5px;border-radius:18px;border:2px solid rgba(147,197,253,.9);
-      animation:lensPulse 1.8s ease-out infinite;pointer-events:none;
-    }
-    @keyframes lensPulse{from{opacity:.9;transform:scale(.92)}to{opacity:0;transform:scale(1.25)}}
+    .lensTopBtn[data-mode="auto"],.lensTopBtn[data-mode="manual"]{background:#fff;color:#1d4ed8;border-color:#fff}
+    .lensTopBtn[data-mode="auto"]::after{background:#22c55e;transform:scale(1)}
+    .lensTopBtn[data-mode="manual"]{color:#b45309}
+    .lensTopBtn[data-mode="manual"]::after{background:#f59e0b;transform:scale(1)}
     .lensTopBtn[hidden]{display:none}
     .lensTip{
-      position:absolute;z-index:4;top:14px;right:60px;max-width:min(230px,calc(100% - 90px));
+      position:absolute;z-index:4;top:12px;right:56px;max-width:min(230px,calc(100% - 90px));
       padding:8px 13px;border-radius:12px;background:rgba(15,23,42,.9);color:#fff;direction:rtl;
       font:700 13px/1.35 'IBM Plex Sans Arabic','Plus Jakarta Sans',sans-serif;
       box-shadow:0 8px 22px rgba(0,0,0,.3);pointer-events:none;
@@ -323,7 +319,7 @@
     }
     .lensTip.is-show{opacity:1;transform:none}
     .lensTip small{display:block;font-size:11px;font-weight:600;color:#cbd5e1}
-    @media (prefers-reduced-motion:reduce){.lensTopBtn[data-mode="auto"]::after{animation:none}.lensTip{transition:none}}
+    @media (prefers-reduced-motion:reduce){.lensTip{transition:none}}
     /* manual lens: grab it with a finger or the mouse */
     .lens.is-manual{
       pointer-events:auto;cursor:grab;touch-action:none;outline:none;
