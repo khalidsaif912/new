@@ -522,3 +522,50 @@ body.msr.ar .actions-card .push-btn.push-on::before{left:17px !important}
 body.msr.msr-capturing .msr-mnav-btn{display:none !important}
 body.msr.msr-capturing .cal-body .day.is-past{opacity:1 !important}
 body.msr .month-picker-btn{font-family:inherit !important;letter-spacing:0 !important}
+
+/* ── Header: no language button, no help button (help is at the bottom) ── */
+body.msr #langBtn,
+body.msr .topbar .brand-mark{display:none !important}
+/* Employee name + job under the title */
+body.msr .brand-info{gap:1px !important}
+body.msr .brand-sub.msr-sub{
+  display:flex !important;flex-direction:column;gap:1px;
+  white-space:normal !important;overflow:visible !important;
+}
+body.msr .msr-sub-name{
+  font-size:14px;font-weight:800;color:var(--m-ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+}
+body.msr .msr-sub-job{
+  font-size:12px;font-weight:600;color:var(--m-muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+}
+body.msr .brand-name{font-size:13px !important;color:var(--m-accent) !important;font-weight:800 !important}
+body.msr .brand-sub:not(.msr-sub){font-size:14px !important;color:var(--m-ink) !important;font-weight:700 !important}
+/* The name is in the header now, not above the month */
+body.msr .emp-banner .emp-info{display:none !important}
+body.msr .emp-banner{padding-top:0 !important}
+
+/* ── Help card at the bottom ── */
+.msr-help{max-width:720px;margin:6px auto 0;padding:0 16px}
+.msr-help-btn{
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:14px 16px;border-radius:20px;
+  background:var(--m-card);border:1px solid var(--m-line);box-shadow:var(--m-shadow);
+  color:var(--m-ink);text-align:start;
+}
+.msr-help-btn:active{transform:scale(.985)}
+.msr-help-ico{
+  width:42px;height:42px;border-radius:13px;flex:0 0 auto;display:grid;place-items:center;font-size:21px;
+  background:color-mix(in srgb, var(--sh-morning) 16%, transparent);
+}
+.msr-help-t{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.msr-help-t b{font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+.msr-help-t b em{
+  font-style:normal;font-size:10.5px;font-weight:800;color:#fff;
+  background:#f97316;border-radius:999px;padding:2px 8px;
+}
+.msr-help-t small{font-size:12px;font-weight:600;color:var(--m-muted)}
+.msr-help-chev{font-size:20px;color:var(--m-faint)}
+@media (min-width:900px){ .msr-help{max-width:1040px} }
+@media print{ .msr-help{display:none !important} }

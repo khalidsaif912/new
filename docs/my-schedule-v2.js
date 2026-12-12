@@ -259,6 +259,72 @@
     }
   }
 
+
+  /* Language follows the choice made on the home page (rosterLang, home default 'en'). */
+  function syncLang() {
+    var want;
+    try { want = localStorage.getItem('rosterLang') || 'en'; } catch (e) { want = 'en'; }
+    if (want !== 'ar' && want !== 'en') return;
+    var cur = G('lang');
+    var tg = G('toggleLang');
+    if (cur && cur !== want && typeof tg === 'function') {
+      tg();
+      var exp = document.getElementById('exportArea');
+      if (exp) exp.removeAttribute('data-msr');
+      enhance();
+    }
+    mountHelp();
+  }
+
+  /* Employee name and job under the "My Schedule" title. */
+  function setHeader(data) {
+    var sub = document.getElementById('sub');
+    if (!sub || !data) return;
+    var dn = G('dispName'), dd = G('dispDept');
+    var name = typeof dn === 'function' ? dn(data.name) : data.name;
+    var dept = typeof dd === 'function' ? dd(data.department) : data.department;
+    sub.classList.add('msr-sub');
+    sub.innerHTML = '<span class="msr-sub-name">' + esc(name || data.id || '') + '</span>' +
+      (dept ? '<span class="msr-sub-job">' + esc(dept) + '</span>' : '');
+    syncTopbar();
+  }
+  function syncTopbar() {
+    var tb = document.querySelector('.topbar');
+    if (!tb) return;
+    var h = Math.ceil(tb.getBoundingClientRect().height);
+    if (!h) return;
+    document.documentElement.style.setProperty('--topbar-h', h + 'px');
+    document.body.style.paddingTop = h + 'px';
+  }
+
+  /* Help & tips: a card at the bottom of the page instead of the top-bar button. */
+  function mountHelp() {
+    var old = document.getElementById('msrHelp');
+    if (old) old.remove();
+    var openFn = G('openTipsOrFeatureTour') || G('openTips');
+    if (typeof openFn !== 'function') return;
+    var swap = document.getElementById('brandSwap');
+    var isNew = !!(swap && swap.classList.contains('has-feature-new'));
+    var box = document.createElement('section');
+    box.id = 'msrHelp';
+    box.className = 'msr-help';
+    box.innerHTML =
+      '<button type="button" class="msr-help-btn">' +
+        '<span class="msr-help-ico">💡</span>' +
+        '<span class="msr-help-t"><b>' + esc(tx('التعليمات والمساعدة', 'Help & tips')) +
+          (isNew ? ' <em>' + esc(tx('جديد', 'NEW')) + '</em>' : '') + '</b>' +
+          '<small>' + esc(tx('حفظ الرقم، التصدير، التقويم وملاحظات الأيام', 'Saving your ID, export, calendar and day notes')) + '</small></span>' +
+        '<span class="msr-help-chev">›</span>' +
+      '</button>';
+    box.querySelector('button').addEventListener('click', function () {
+      var f = G('openTipsOrFeatureTour') || G('openTips');
+      if (typeof f === 'function') f();
+      setTimeout(mountHelp, 400);
+    });
+    var main = document.querySelector('main.main') || document.querySelector('main');
+    if (main && main.parentNode) main.parentNode.insertBefore(box, main.nextSibling);
+  }
+
   var busy = false;
   function enhance() {
     if (busy) return;
@@ -271,6 +337,7 @@
     try {
       exp.setAttribute('data-msr', '1');
       area.classList.add('msr-ready');
+      setHeader(data);
 
       var oldHero = area.querySelector('.msr-hero');
       if (oldHero) oldHero.remove();
@@ -333,6 +400,9 @@
     if (!area) return;
     new MutationObserver(enhance).observe(area, { childList: true });
     enhance();
+    syncLang();
+    window.addEventListener('pageshow', syncLang);
+    window.addEventListener('resize', syncTopbar);
     // Keep the countdown fresh.
     setInterval(function () {
       var exp = document.getElementById('exportArea');
