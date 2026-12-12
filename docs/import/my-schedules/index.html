@@ -529,6 +529,7 @@
     } catch (bannerEarlyErr) {}
   })();
   </script>
+<style id="noFloatingIcons">/* My Schedule: no floating icons (star, audio cup, alert) */#ideasFab,.ca-fab,#chg-dot{display:none!important}</style>
 </head>
 <body>
 
@@ -907,9 +908,6 @@
     document.body.appendChild(s);
   }
   addScript(base + 'change-alert.js?v=20261207b', 'data-chg-alert');
-  // Floating icons like the roster home: star (ideas) and the audio cup (ios-tap-fix pulls in site-audio.js).
-  addScript(base + 'ideas-prompt.js?v=20261020h');
-  addScript(base + 'ios-tap-fix.js?v=20261112a');
   addScript(base + 'install-pwa.js?v=11', 'data-install-pwa');
 })();
 </script>
