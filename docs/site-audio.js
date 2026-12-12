@@ -140,6 +140,30 @@
     if (e.key === DONE) emit('listened', {});
   });
 
+  /* Where each article was left, so switching back resumes at the same spot.
+   * Stored on this device only: { key: seconds }. Cleared when an article ends. */
+  var POS = 'cupAudio:pos';
+  var POS_MAX = 40;
+  function posMap() {
+    try { var m = JSON.parse(localStorage.getItem(POS) || '{}'); return m && typeof m === 'object' ? m : {}; } catch (e) { return {}; }
+  }
+  function savedPos(key) {
+    var v = posMap()[key];
+    return typeof v === 'number' && v > 0 ? v : 0;
+  }
+  function setPos(key, t) {
+    if (!key) return;
+    var m = posMap();
+    if (t > 5) m[key] = Math.round(t);
+    else delete m[key];
+    var keys = Object.keys(m);
+    if (keys.length > POS_MAX) {
+      keys.sort(function (a, b) { return num(a) - num(b); });
+      keys.slice(0, keys.length - POS_MAX).forEach(function (k) { delete m[k]; });
+    }
+    try { localStorage.setItem(POS, JSON.stringify(m)); } catch (e) {}
+  }
+
   function readState() {
     try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; }
   }
@@ -148,6 +172,8 @@
     if (!force && now - lastSave < 900) return;
     lastSave = now;
     if (idx < 0) return;
+    // Only remember real progress: right after a track loads, currentTime is briefly 0.
+    if (!audio.ended && audio.readyState > 0 && audio.currentTime > 5) setPos(list[idx], audio.currentTime);
     try {
       localStorage.setItem(STORE, JSON.stringify({
         key: list[idx],
@@ -165,14 +191,19 @@
 
   function setTrack(i, autoplay, startAt) {
     if (i < 0 || i >= list.length) return;
+    if (idx >= 0 && idx !== i && !audio.ended && audio.readyState > 0 && audio.currentTime > 5) setPos(list[idx], audio.currentTime);
     idx = i;
     hasSession = true;
     blocked = false;
     audio.src = url(list[i]);
     audio.playbackRate = rate;
+    if (startAt == null) startAt = savedPos(list[i]);
     if (startAt > 1) {
       var seekOnce = function () {
         audio.removeEventListener('loadedmetadata', seekOnce);
+        // Nearly finished last time: start over instead of landing on the last seconds.
+        var d = audio.duration;
+        if (d && isFinite(d) && startAt > d - 8) return;
         try { audio.currentTime = startAt; } catch (e) {}
       };
       audio.addEventListener('loadedmetadata', seekOnce);
@@ -227,7 +258,10 @@
     setTrack(idx - 1, true);
   }
   function seek(frac) {
-    if (audio.duration && isFinite(audio.duration)) audio.currentTime = Math.max(0, Math.min(1, frac)) * audio.duration;
+    if (audio.duration && isFinite(audio.duration)) {
+      audio.currentTime = Math.max(0, Math.min(1, frac)) * audio.duration;
+      if (audio.currentTime <= 5 && idx >= 0) setPos(list[idx], 0);
+    }
   }
   function setRate(r) {
     rate = r;
@@ -247,29 +281,40 @@
     hasSession = false;
     blocked = false;
     clearState();
-    if ('mediaSession' in navigator) navigator.mediaSession.metadata = null;
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = null;
+      setPlaybackState('none');
+    }
     emit('session');
     emit('state');
   }
 
   audio.addEventListener('play', function () {
     blocked = false;
+    setPlaybackState('playing');
     saveState(true);
     emit('state');
     // another tab was playing: it will pause itself when it sees our state
   });
   audio.addEventListener('pause', function () {
+    setPlaybackState('paused');
     if (!leaving) saveState(true);
     emit('state');
   });
   audio.addEventListener('ended', function () {
     var k = currentKey();
-    if (k) markListened(k);
+    if (k) { markListened(k); setPos(k, 0); }
     next(true);
   });
   audio.addEventListener('waiting', function () { emit('state'); });
   audio.addEventListener('playing', function () { emit('state'); });
-  audio.addEventListener('loadedmetadata', function () { emit('time'); });
+  audio.addEventListener('loadedmetadata', function () {
+    if (audio.playbackRate !== rate) audio.playbackRate = rate;
+    updatePositionState();
+    emit('time');
+  });
+  audio.addEventListener('seeked', updatePositionState);
+  audio.addEventListener('ratechange', updatePositionState);
   audio.addEventListener('timeupdate', function () { saveState(false); emit('time'); });
   audio.addEventListener('error', function () { emit('state'); });
 
@@ -304,6 +349,44 @@
       navigator.mediaSession.setActionHandler('nexttrack', function () { next(false); });
       navigator.mediaSession.setActionHandler('seekto', function (d) {
         if (d && typeof d.seekTime === 'number') audio.currentTime = d.seekTime;
+        updatePositionState();
+      });
+    } catch (e) {}
+    // Optional actions: older browsers throw for names they do not know.
+    try {
+      navigator.mediaSession.setActionHandler('seekbackward', function (d) {
+        skipBy(-((d && d.seekOffset) || SKIP_BACK));
+      });
+      navigator.mediaSession.setActionHandler('seekforward', function (d) {
+        skipBy((d && d.seekOffset) || SKIP_FWD);
+      });
+    } catch (e) {}
+    try { navigator.mediaSession.setActionHandler('stop', stop); } catch (e) {}
+    updatePositionState();
+  }
+
+  var SKIP_BACK = 10, SKIP_FWD = 15;
+  function skipBy(sec) {
+    var d = audio.duration;
+    var t = (audio.currentTime || 0) + sec;
+    if (d && isFinite(d)) t = Math.min(t, d - 0.5);
+    try { audio.currentTime = Math.max(0, t); } catch (e) {}
+    updatePositionState();
+  }
+  function setPlaybackState(st) {
+    if (!('mediaSession' in navigator)) return;
+    try { navigator.mediaSession.playbackState = st; } catch (e) {}
+  }
+  // Lock-screen progress bar: duration, position and speed.
+  function updatePositionState() {
+    if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState) return;
+    var d = audio.duration;
+    if (!d || !isFinite(d) || idx < 0) return;
+    try {
+      navigator.mediaSession.setPositionState({
+        duration: d,
+        playbackRate: audio.playbackRate || 1,
+        position: Math.max(0, Math.min(audio.currentTime || 0, d))
       });
     } catch (e) {}
   }
@@ -463,8 +546,10 @@
     '.ca--bar .ca-cup svg{width:32px;height:32px}',
     '.ca--bar .ca-title{font-size:14px;margin-top:1px}',
     '.ca--bar .ca-eyebrow{font-size:10px}',
+    '.ca--bar .ca-eb{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.ca--bar .ca-ctrl{display:flex;gap:2px}',
-    '.ca--bar .ca-speed,.ca--bar .ca-listbtn,.ca--bar .ca-t0,.ca--bar .ca-t1,.ca--bar .ca-list{display:none}',
+    '.ca--bar .ca-speed{height:28px;min-width:38px;padding:0 8px;font-size:11.5px;margin-right:4px}',
+    '.ca--bar .ca-listbtn,.ca--bar .ca-t0,.ca--bar .ca-t1,.ca--bar .ca-list{display:none}',
     '.ca--bar .ca-skip{width:34px;height:34px}',
     '.ca--bar .ca-play{width:36px;height:36px}',
     '.ca--bar .ca-play .ca-ring{left:-4px;top:-4px;width:calc(100% + 8px);height:calc(100% + 8px)}',
