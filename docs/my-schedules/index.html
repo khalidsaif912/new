@@ -3464,7 +3464,7 @@
     /* ICS */
     function dlICS(){
       /* Timed events with a reminder 1 hour before. The start hour is the last two
-       * digits of the shift code (MN06 = 06:00, NE22 = 22:00); shifts last 8 hours.
+       * digits of the shift code (MN06 = 06:00, NE22 = 22:00); shifts last 9 hours.
        * Times are Oman time (UTC+4). Off days and leave stay all-day, without a reminder. */
       var sched=data.schedules[month]||[];var parts=month.split('-');var yr=parseInt(parts[0],10),mo=parseInt(parts[1],10);
       var pad=function(n){return String(n).padStart(2,'0');};
@@ -3482,7 +3482,7 @@
         lines.push('BEGIN:VEVENT','DTSTAMP:'+stamp,'UID:'+dt+'-'+data.id+'@myschedule');
         if(timed){
           var start=new Date(Date.UTC(yr,mo-1,d.day,h-4,0));
-          var end=new Date(start.getTime()+8*3600000);
+          var end=new Date(start.getTime()+9*3600000);
           lines.push('DTSTART:'+utc(start),'DTEND:'+utc(end),'SUMMARY:'+esc(sum),
             'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc((lang==='ar'?'مناوبتك بعد ساعة: ':'Your shift starts in 1 hour: ')+sum),'TRIGGER:-PT1H','END:VALARM');
         }else{
