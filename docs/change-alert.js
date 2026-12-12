@@ -695,9 +695,6 @@
       }
 
       #${HOME_ICON_ID}.has-absences {
-        width: 56px;
-        height: 56px;
-        border-radius: 18px;
         overflow: visible;
         border-color: rgba(220,38,38,.22);
         background: linear-gradient(180deg, #fff 0%, #fff7f7 100%);
@@ -727,8 +724,8 @@
       }
       #${HOME_ICON_ID} .chg-dot-icon svg {
         display: block;
-        width: 34px;
-        height: 34px;
+        width: 30px;
+        height: 30px;
       }
       #${HOME_ICON_ID} .chg-dot-abs {
         display: none;
@@ -767,7 +764,7 @@
         text-transform: lowercase;
         color: #b91c1c;
         line-height: 1;
-        max-width: 52px;
+        max-width: 44px;
         text-align: center;
         white-space: nowrap;
       }
