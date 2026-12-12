@@ -906,7 +906,10 @@
     if (attr) s.setAttribute(attr, '1');
     document.body.appendChild(s);
   }
-  addScript(base + 'change-alert.js?v=20260909j', 'data-chg-alert');
+  addScript(base + 'change-alert.js?v=20261207b', 'data-chg-alert');
+  // Floating icons like the roster home: star (ideas) and the audio cup (ios-tap-fix pulls in site-audio.js).
+  addScript(base + 'ideas-prompt.js?v=20261020h');
+  addScript(base + 'ios-tap-fix.js?v=20261112a');
   addScript(base + 'install-pwa.js?v=11', 'data-install-pwa');
 })();
 </script>
