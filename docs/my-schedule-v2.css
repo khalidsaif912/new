@@ -1,0 +1,524 @@
+/* ==========================================================================
+   My Schedule — 2026 redesign (shared by export and import My Schedule pages)
+   Scoped to body.msr so it only touches these two pages.
+   Mobile (iPhone) first. Keeps every existing feature; only the look changes,
+   plus a "next shift" card, a 7-day strip, month arrows and a month summary
+   (added by my-schedule-v2.js).
+   ========================================================================== */
+
+body.msr{
+  --m-bg:#0a0e15;
+  --m-card:#121823;
+  --m-card2:#18202d;
+  --m-line:rgba(255,255,255,.07);
+  --m-line2:rgba(255,255,255,.12);
+  --m-ink:#eef2f8;
+  --m-muted:#8b97a9;
+  --m-faint:#5b6678;
+  --m-accent:#4f8cff;
+  --m-accent2:#7aa7ff;
+  --m-shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 10px 30px rgba(0,0,0,.35);
+  --m-radius:22px;
+  /* shift palette */
+  --sh-morning:#f5a524;  --sh-morning-bg:rgba(245,165,36,.13);
+  --sh-afternoon:#fb7a3c;--sh-afternoon-bg:rgba(251,122,60,.13);
+  --sh-night:#a78bfa;    --sh-night-bg:rgba(167,139,250,.14);
+  --sh-off:#7d8899;      --sh-off-bg:rgba(125,136,153,.08);
+  --sh-leave:#34d399;    --sh-leave-bg:rgba(52,211,153,.12);
+  --sh-training:#60a5fa; --sh-training-bg:rgba(96,165,250,.13);
+  --sh-standby:#f472b6;  --sh-standby-bg:rgba(244,114,182,.13);
+  --sh-other:#94a3b8;    --sh-other-bg:rgba(148,163,184,.10);
+  --bg:var(--m-bg);
+  background:var(--m-bg) !important;
+  color:var(--m-ink);
+}
+html:has(body.msr){background:#0a0e15}
+html:has(body.msr.light){background:#f2f4f8}
+body.msr.light{
+  --m-bg:#f2f4f8;
+  --m-card:#ffffff;
+  --m-card2:#f5f7fb;
+  --m-line:rgba(15,23,42,.07);
+  --m-line2:rgba(15,23,42,.12);
+  --m-ink:#0f172a;
+  --m-muted:#64748b;
+  --m-faint:#94a3b8;
+  --m-accent:#2563eb;
+  --m-accent2:#1d4ed8;
+  --m-shadow:0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.06);
+  --sh-morning:#c27803;  --sh-morning-bg:#fff6e0;
+  --sh-afternoon:#e0590f;--sh-afternoon-bg:#fff0e6;
+  --sh-night:#7c3aed;    --sh-night-bg:#f3efff;
+  --sh-off:#64748b;      --sh-off-bg:#f4f6f9;
+  --sh-leave:#059669;    --sh-leave-bg:#e8f8f1;
+  --sh-training:#2563eb; --sh-training-bg:#ebf2ff;
+  --sh-standby:#db2777;  --sh-standby-bg:#fdeef6;
+  --sh-other:#64748b;    --sh-other-bg:#f4f6f9;
+}
+
+/* Arabic-first typography */
+body.msr.ar, body.msr.ar button, body.msr.ar input{
+  font-family:'Tajawal','IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+
+/* ── Top bar: calm glass bar, smaller controls ───────────────────────────── */
+body.msr .topbar{
+  background:color-mix(in srgb, var(--m-bg) 82%, transparent) !important;
+  backdrop-filter:blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(180%) !important;
+  border-bottom:1px solid var(--m-line) !important;
+  box-shadow:none !important;
+}
+body.msr .topbar::before, body.msr .aurora-bar{display:none !important}
+body.msr .topbar-inner{padding:10px 16px !important;gap:10px !important}
+body.msr .home-btn,
+body.msr .ghost-btn,
+body.msr .brand-sq{
+  width:38px !important;height:38px !important;min-width:38px;
+  border-radius:12px !important;
+  background:var(--m-card) !important;
+  border:1px solid var(--m-line) !important;
+  box-shadow:none !important;
+  font-size:16px !important;
+  color:var(--m-ink) !important;
+}
+body.msr #langBtn{font-size:12.5px !important;color:var(--m-accent) !important;font-weight:800 !important}
+body.msr .home-btn svg{width:18px;height:18px}
+body.msr .topbar-right{gap:6px !important}
+body.msr .brand-mark, body.msr .brand-swap{width:38px !important;height:38px !important}
+body.msr .brand-sq.brand-cal, body.msr .brand-sq.brand-q{background:var(--m-accent) !important;border-color:transparent !important}
+body.msr .brand-name{
+  font-size:18px !important;font-weight:800 !important;color:var(--m-ink) !important;
+  letter-spacing:0 !important;
+}
+body.msr .brand-sub{
+  font-size:12.5px !important;font-weight:600 !important;color:var(--m-muted) !important;opacity:1 !important;
+}
+
+/* ── Search row ──────────────────────────────────────────────────────────── */
+body.msr .search-section{
+  background:transparent !important;
+  position:relative !important;top:auto !important;
+  padding:12px 16px 4px !important;
+  max-width:720px !important;
+}
+body.msr .search-form{
+  display:flex !important;gap:8px !important;width:100%;
+  background:var(--m-card);
+  border:1px solid var(--m-line);
+  border-radius:18px;
+  padding:6px;
+  box-shadow:var(--m-shadow);
+}
+body.msr .search-id-row{flex:1 1 auto !important;gap:8px !important}
+body.msr .search-avatar,
+body.msr .search-change-btn{
+  width:40px !important;height:40px !important;border-radius:13px !important;
+  background:linear-gradient(140deg,var(--m-accent),#8b5cf6) !important;
+  box-shadow:none !important;font-size:14px !important;
+}
+body.msr .search-change-btn{background:var(--m-card2) !important;border:1px solid var(--m-line) !important;color:var(--m-ink) !important}
+body.msr .id-input{
+  flex:1 1 auto !important;min-width:0;
+  background:transparent !important;border:0 !important;box-shadow:none !important;
+  height:40px !important;
+}
+body.msr .id-prefix{
+  background:transparent !important;border:0 !important;
+  color:var(--m-faint) !important;font-weight:800 !important;font-size:12px !important;
+}
+body.msr .search-input{
+  background:transparent !important;border:0 !important;box-shadow:none !important;
+  color:var(--m-ink) !important;
+  font-size:17px !important;font-weight:700 !important;
+  width:100% !important;flex:1 1 auto !important;
+  font-variant-numeric:tabular-nums;
+}
+body.msr .search-btn{
+  height:40px !important;padding:0 18px !important;
+  border-radius:13px !important;border:0 !important;
+  background:var(--m-accent) !important;
+  box-shadow:0 6px 16px color-mix(in srgb, var(--m-accent) 35%, transparent) !important;
+  font-size:14px !important;font-weight:800 !important;
+}
+
+/* ── Main column ─────────────────────────────────────────────────────────── */
+body.msr .main{max-width:720px !important;margin:0 auto !important;padding:10px 16px 8px !important}
+body.msr #area.stack{display:flex !important;flex-direction:column !important;gap:14px !important}
+body.msr #area > .export-area{display:flex !important;flex-direction:column !important;gap:14px !important}
+
+/* Changes banner (change-alert.js) — keep it, align with the new cards */
+body.msr #chg-page-banner, body.msr .chg-page-banner{
+  border-radius:var(--m-radius) !important;
+  margin:4px 0 14px !important;
+}
+
+/* ── Next shift hero (added by JS) ───────────────────────────────────────── */
+.msr-hero{
+  --tone:var(--m-accent);
+  --tone-bg:color-mix(in srgb, var(--m-accent) 14%, transparent);
+  position:relative;overflow:hidden;
+  border-radius:26px;
+  padding:18px 18px 14px;
+  background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--tone) 34%, transparent) 0%, transparent 55%),
+    linear-gradient(160deg, color-mix(in srgb, var(--tone) 16%, var(--m-card)) 0%, var(--m-card) 70%);
+  border:1px solid color-mix(in srgb, var(--tone) 28%, var(--m-line));
+  box-shadow:var(--m-shadow);
+  color:var(--m-ink);
+}
+body.ltr .msr-hero, html[dir="ltr"] .msr-hero{
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--tone) 34%, transparent) 0%, transparent 55%),
+    linear-gradient(200deg, color-mix(in srgb, var(--tone) 16%, var(--m-card)) 0%, var(--m-card) 70%);
+}
+.msr-hero[data-g="morning"]{--tone:var(--sh-morning)}
+.msr-hero[data-g="afternoon"]{--tone:var(--sh-afternoon)}
+.msr-hero[data-g="night"]{--tone:var(--sh-night)}
+.msr-hero[data-g="off"]{--tone:var(--sh-off)}
+.msr-hero[data-g="leave"]{--tone:var(--sh-leave)}
+.msr-hero[data-g="training"]{--tone:var(--sh-training)}
+.msr-hero[data-g="standby"]{--tone:var(--sh-standby)}
+.msr-hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.msr-eyebrow{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:12.5px;font-weight:800;color:var(--m-muted);
+}
+.msr-eyebrow .msr-live{
+  width:8px;height:8px;border-radius:50%;background:var(--tone);
+  box-shadow:0 0 0 0 color-mix(in srgb, var(--tone) 60%, transparent);
+  animation:msrPulse 2s infinite;
+}
+@keyframes msrPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--tone) 55%, transparent)}70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.msr-countdown{
+  font-size:12.5px;font-weight:800;
+  padding:6px 11px;border-radius:999px;
+  background:color-mix(in srgb, var(--tone) 18%, transparent);
+  color:var(--tone);
+  white-space:nowrap;
+}
+.msr-hero-main{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:12px}
+.msr-when{font-size:15px;font-weight:700;color:var(--m-muted);margin-bottom:4px}
+.msr-time{
+  font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.5px;
+  font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;
+}
+.msr-time small{font-size:18px;font-weight:700;color:var(--m-muted);margin:0 4px}
+.msr-time.is-text{font-size:28px;letter-spacing:0;direction:inherit}
+.msr-code{
+  flex:0 0 auto;
+  font-family:'DM Mono','JetBrains Mono',ui-monospace,monospace;
+  font-size:20px;font-weight:800;
+  padding:10px 14px;border-radius:16px;
+  background:color-mix(in srgb, var(--tone) 20%, transparent);
+  color:var(--tone);
+  border:1px solid color-mix(in srgb, var(--tone) 35%, transparent);
+}
+.msr-progress{height:5px;border-radius:5px;background:var(--m-line);margin-top:12px;overflow:hidden}
+.msr-progress > i{display:block;height:100%;border-radius:5px;background:var(--tone)}
+
+/* 7-day strip */
+.msr-week{
+  display:grid;grid-template-columns:repeat(7,1fr);gap:6px;
+  margin-top:16px;padding-top:14px;
+  border-top:1px dashed var(--m-line2);
+}
+.msr-wd{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:8px 0 9px;border-radius:14px;
+  background:color-mix(in srgb, var(--m-card2) 70%, transparent);
+  border:1px solid transparent;
+  min-width:0;
+}
+.msr-wd b{font-size:10.5px;font-weight:700;color:var(--m-muted)}
+.msr-wd span{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--m-ink)}
+.msr-wd em{
+  font-style:normal;font-family:'DM Mono','JetBrains Mono',ui-monospace,monospace;
+  font-size:10px;font-weight:800;color:var(--c,var(--m-faint));
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px;
+}
+.msr-wd.is-today{border-color:color-mix(in srgb, var(--tone) 55%, transparent);background:color-mix(in srgb, var(--tone) 12%, var(--m-card))}
+.msr-wd[data-g="morning"]{--c:var(--sh-morning)}
+.msr-wd[data-g="afternoon"]{--c:var(--sh-afternoon)}
+.msr-wd[data-g="night"]{--c:var(--sh-night)}
+.msr-wd[data-g="off"]{--c:var(--sh-off)}
+.msr-wd[data-g="leave"]{--c:var(--sh-leave)}
+.msr-wd[data-g="training"]{--c:var(--sh-training)}
+.msr-wd[data-g="standby"]{--c:var(--sh-standby)}
+.msr-wd[data-g="none"] em{opacity:.5}
+
+/* ── Employee header + month switcher ────────────────────────────────────── */
+body.msr .emp-banner{
+  background:transparent !important;border:0 !important;box-shadow:none !important;
+  padding:4px 2px 0 !important;
+  display:flex !important;align-items:center !important;gap:12px !important;
+  min-height:0 !important;
+}
+body.msr .emp-banner::before, body.msr .emp-banner::after{display:none !important}
+body.msr .emp-name{
+  font-size:20px !important;font-weight:800 !important;color:var(--m-ink) !important;
+  line-height:1.25 !important;
+}
+body.msr .emp-dept{font-size:13px !important;font-weight:600 !important;color:var(--m-muted) !important;margin-top:2px}
+body.msr .emp-banner{flex-wrap:wrap !important}
+body.msr .emp-info{flex:1 1 100% !important;min-width:0}
+body.msr .emp-name{white-space:normal !important;overflow:visible !important;text-overflow:clip !important}
+body.msr .emp-right{flex:1 1 100% !important;width:100%;margin:0 !important}
+body.msr .emp-right .msr-mnav{width:100%}
+body.msr .emp-right .msr-mnav .month-wrap{flex:1 1 auto !important;display:flex;justify-content:center}
+body.msr .emp-right .msr-mnav .month-picker-btn{width:100%;justify-content:center !important}
+body.msr .emp-right .month-wrap{position:relative}
+body.msr .emp-right .month-popup{left:0 !important;right:0 !important;margin:0 auto;width:max-content;max-width:100%}
+.msr-mnav{display:flex;align-items:center;gap:6px}
+.msr-mnav-btn{
+  width:38px;height:38px;border-radius:12px;
+  display:grid;place-items:center;
+  background:var(--m-card);border:1px solid var(--m-line);
+  color:var(--m-ink);font-size:18px;font-weight:700;line-height:1;
+  box-shadow:var(--m-shadow);
+}
+.msr-mnav-btn:disabled{opacity:.3}
+.msr-mnav-btn:active{transform:scale(.94)}
+body.msr .month-picker-btn{
+  height:38px !important;border-radius:12px !important;
+  background:var(--m-card) !important;border:1px solid var(--m-line) !important;
+  color:var(--m-ink) !important;box-shadow:var(--m-shadow) !important;
+  padding:0 12px !important;font-size:14px !important;font-weight:800 !important;
+}
+body.msr .month-picker-btn .mpb-arrow{display:none !important}
+body.msr .month-popup{
+  border-radius:18px !important;background:var(--m-card) !important;border:1px solid var(--m-line2) !important;
+}
+
+/* ── Calendar ────────────────────────────────────────────────────────────── */
+body.msr .cal-card{
+  background:var(--m-card) !important;
+  border:1px solid var(--m-line) !important;
+  border-radius:var(--m-radius) !important;
+  box-shadow:var(--m-shadow) !important;
+  padding:10px 8px 8px !important;
+  overflow:hidden !important;
+}
+body.msr .cal-card::before, body.msr .cal-card::after{display:none !important}
+body.msr .cal-head{
+  background:transparent !important;border:0 !important;
+  gap:5px !important;padding:0 0 6px !important;
+}
+body.msr .cal-head div{
+  padding:2px 0 !important;font-size:11px !important;font-weight:700 !important;
+  color:var(--m-faint) !important;background:transparent !important;border:0 !important;
+}
+body.msr .cal-body{gap:5px !important;background:transparent !important;border:0 !important}
+body.msr .cal-body .day{
+  min-height:62px !important;height:auto !important;
+  border:0 !important;border-radius:14px !important;
+  background:var(--m-card2) !important;
+  padding:0 !important;
+  display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;
+  gap:6px;
+  box-shadow:none !important;
+  transform:none;
+}
+body.msr .cal-body .day::before, body.msr .cal-body .day::after{display:none !important}
+body.msr .cal-body .day.empty{background:transparent !important}
+body.msr .cal-body .dnum{
+  position:static !important;opacity:1 !important;
+  font-family:inherit !important;
+  font-size:15px !important;font-weight:700 !important;line-height:1 !important;
+  color:var(--m-ink) !important;
+  font-variant-numeric:tabular-nums;
+}
+body.msr .cal-body .day-code{
+  position:static !important;
+  font-family:'DM Mono','JetBrains Mono',ui-monospace,monospace !important;
+  font-size:10.5px !important;font-weight:800 !important;line-height:1 !important;
+  letter-spacing:-.2px !important;
+  padding:4px 5px;border-radius:7px;
+  background:color-mix(in srgb, var(--c, var(--m-faint)) 16%, transparent);
+  color:var(--c, var(--m-muted)) !important;
+  max-width:calc(100% - 6px);overflow:hidden;text-overflow:ellipsis;
+}
+body.msr .cal-body .s-morning  {--c:var(--sh-morning);  background:var(--sh-morning-bg) !important}
+body.msr .cal-body .s-afternoon{--c:var(--sh-afternoon);background:var(--sh-afternoon-bg) !important}
+body.msr .cal-body .s-night    {--c:var(--sh-night);    background:var(--sh-night-bg) !important}
+body.msr .cal-body .s-off      {--c:var(--sh-off);      background:var(--sh-off-bg) !important}
+body.msr .cal-body .s-leave    {--c:var(--sh-leave);    background:var(--sh-leave-bg) !important}
+body.msr .cal-body .s-training {--c:var(--sh-training); background:var(--sh-training-bg) !important}
+body.msr .cal-body .s-standby  {--c:var(--sh-standby);  background:var(--sh-standby-bg) !important}
+body.msr .cal-body .s-other    {--c:var(--sh-other);    background:var(--sh-other-bg) !important}
+body.msr .cal-body .s-off .dnum{color:var(--m-muted) !important}
+body.msr .cal-body .day.is-past{opacity:.45}
+body.msr .cal-body .day.today{
+  box-shadow:0 0 0 2px var(--m-accent) inset, 0 6px 16px color-mix(in srgb, var(--m-accent) 25%, transparent) !important;
+  opacity:1;
+}
+body.msr .cal-body .day.today .dnum{color:var(--m-accent) !important}
+body.msr .cal-body .day.has-note{box-shadow:0 0 0 1.5px color-mix(in srgb, var(--sh-morning) 55%, transparent) inset !important}
+body.msr .cal-body .day.today.has-note{box-shadow:0 0 0 2px var(--m-accent) inset !important}
+body.msr .cal-body .day-note-emoji{
+  position:absolute !important;top:4px !important;inset-inline-end:4px;left:auto !important;
+  transform:none !important;font-size:12px !important;opacity:1 !important;
+}
+body.ltr.msr .cal-body .day-note-emoji, html[dir="ltr"] body.msr .cal-body .day-note-emoji{right:4px !important;left:auto !important}
+html[dir="rtl"] body.msr .cal-body .day-note-emoji{left:4px !important;right:auto !important}
+@media (max-width:380px){
+  body.msr .cal-body .day{min-height:56px !important}
+  body.msr .cal-body .day-code{font-size:9.5px !important;padding:3px 4px}
+}
+
+/* Legend (import page) → compact chips */
+body.msr .legend-card{
+  background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 2px !important;
+}
+body.msr .legend-card::after{display:none !important}
+body.msr .legend-card .section-label{display:none !important}
+body.msr .leg-item{
+  border-radius:999px !important;background:var(--m-card) !important;border:1px solid var(--m-line) !important;
+  font-size:11.5px !important;padding:5px 10px !important;color:var(--m-muted) !important;
+}
+
+/* ── Month summary (added by JS) ─────────────────────────────────────────── */
+.msr-sum{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+}
+.msr-sum button{
+  display:flex;flex-direction:column;align-items:flex-start;gap:3px;
+  padding:12px 12px 11px;border-radius:18px;
+  background:var(--m-card);border:1px solid var(--m-line);box-shadow:var(--m-shadow);
+  color:var(--m-ink);text-align:start;min-width:0;
+}
+.msr-sum button:active{transform:scale(.97)}
+.msr-sum b{font-size:22px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.msr-sum span{font-size:11.5px;font-weight:700;color:var(--m-muted);white-space:nowrap}
+.msr-sum i{display:block;width:18px;height:4px;border-radius:4px;background:var(--c);margin-bottom:6px}
+
+/* ── Actions ─────────────────────────────────────────────────────────────── */
+body.msr .actions-card{
+  background:var(--m-card) !important;border:1px solid var(--m-line) !important;
+  border-radius:var(--m-radius) !important;box-shadow:var(--m-shadow) !important;
+  padding:14px !important;display:flex !important;flex-direction:column !important;gap:10px !important;
+}
+body.msr .actions-card::after, body.msr .actions-card::before{display:none !important}
+body.msr .actions-card .actions-grid{margin:0 !important;gap:8px !important}
+/* Primary: add to calendar (ICS) */
+.msr-cal-btn{
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:14px 16px;border-radius:18px;border:0;
+  background:linear-gradient(135deg,var(--m-accent),color-mix(in srgb, var(--m-accent) 60%, #8b5cf6));
+  color:#fff;text-align:start;
+  box-shadow:0 10px 24px color-mix(in srgb, var(--m-accent) 32%, transparent);
+}
+.msr-cal-btn:active{transform:scale(.985)}
+.msr-cal-btn .msr-ico{
+  width:42px;height:42px;border-radius:13px;flex:0 0 auto;
+  display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.18);
+}
+.msr-cal-btn .msr-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.msr-cal-btn .msr-t b{font-size:16px;font-weight:800}
+.msr-cal-btn .msr-t small{font-size:12px;font-weight:600;opacity:.85}
+.msr-cal-btn .msr-chev{font-size:20px;opacity:.8}
+/* Secondary tools: one row of small tiles */
+body.msr .actions-card .msr-tools{
+  display:grid !important;grid-template-columns:repeat(5,1fr) !important;gap:8px !important;
+}
+body.msr .actions-card .msr-tools .action-btn{
+  flex-direction:column !important;gap:5px !important;
+  min-height:66px !important;padding:10px 2px 9px !important;
+  border-radius:16px !important;
+  background:var(--m-card2) !important;border:1px solid var(--m-line) !important;
+  color:var(--m-ink) !important;box-shadow:none !important;
+  font-size:11.5px !important;font-weight:700 !important;
+  transform:none !important;
+}
+body.msr .actions-card .msr-tools .action-ico{font-size:20px !important;margin:0 !important;line-height:1}
+/* Notifications row (push-notify.js) — a settings-style row with a switch */
+body.msr .actions-card .push-row{margin:2px 0 0 !important}
+body.msr .actions-card .push-btn{
+  position:relative;
+  justify-content:flex-start !important;
+  min-height:56px !important;padding:10px 14px !important;
+  border-radius:16px !important;
+  background:var(--m-card2) !important;border:1px solid var(--m-line) !important;
+  color:var(--m-ink) !important;box-shadow:none !important;
+  font-size:14.5px !important;font-weight:800 !important;
+  padding-inline-end:70px !important;
+  text-align:start;
+  transform:none !important;
+}
+body.msr .actions-card .push-btn .action-ico{
+  width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+  background:color-mix(in srgb, var(--sh-standby) 16%, transparent);font-size:17px !important;
+}
+body.msr .actions-card .push-btn::after{
+  content:'';position:absolute;top:50%;inset-inline-end:14px;transform:translateY(-50%);
+  width:46px;height:28px;border-radius:999px;
+  background:#3a4456;
+  transition:background .2s;
+}
+body.msr .actions-card .push-btn::before{
+  content:'';position:absolute;top:50%;z-index:1;transform:translateY(-50%);
+  inset-inline-end:34px;
+  width:22px;height:22px;border-radius:50%;background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.25);
+  transition:inset-inline-end .2s;
+}
+body.light.msr .actions-card .push-btn::after{background:#cbd5e1}
+body.msr .actions-card .push-btn.push-on::after{background:#22c55e}
+body.msr .actions-card .push-btn.push-on::before{inset-inline-end:17px}
+body.msr .actions-card .push-btn.push-on .action-ico{background:rgba(34,197,94,.16)}
+body.msr .actions-card .push-btn:disabled{opacity:.7}
+body.msr .actions-card .push-note{
+  margin-top:-2px !important;font-size:11.5px !important;color:var(--m-muted) !important;opacity:1 !important;
+  text-align:start !important;padding:0 4px;
+}
+
+/* ── Empty / loading state and footer ────────────────────────────────────── */
+body.msr .state-view{
+  background:var(--m-card);border:1px solid var(--m-line);border-radius:var(--m-radius);
+  box-shadow:var(--m-shadow);padding:36px 20px !important;
+}
+body.msr footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px)) !important}
+
+/* Wider screens: two columns (calendar | side panel) */
+@media (min-width:900px){
+  body.msr .main{max-width:1040px !important}
+  body.msr .search-section{max-width:1040px !important}
+  body.msr #area.stack.msr-ready{
+    display:grid !important;grid-template-columns:minmax(0,1fr) 360px;align-items:start;
+  }
+  body.msr #area.msr-ready > .export-area{grid-column:1;grid-row:1 / span 4}
+  body.msr #area.msr-ready > .msr-hero,
+  body.msr #area.msr-ready > .msr-sum,
+  body.msr #area.msr-ready > .actions-card{grid-column:2}
+  body.msr .cal-body .day{min-height:78px !important}
+}
+
+/* Print / image capture keep the old print rules (actions etc. hidden) */
+@media print{
+  .msr-hero,.msr-sum,.msr-mnav-btn{display:none !important}
+}
+
+/* Neutralise the old glow pseudo-elements on action buttons */
+body.msr .actions-card .msr-tools .action-btn::after,
+body.msr .actions-card .msr-tools .action-btn::before{display:none !important}
+body.msr .actions-card .push-btn::after,
+body.msr .actions-card .push-btn::before{
+  left:auto !important;right:auto !important;bottom:auto !important;
+  filter:none !important;opacity:1 !important;display:block !important;
+}
+body.msr .actions-card .push-btn::after{height:28px !important;width:46px !important;border-radius:999px !important;background:#3a4456 !important}
+body.light.msr .actions-card .push-btn::after{background:#cbd5e1 !important}
+body.msr .actions-card .push-btn.push-on::after{background:#22c55e !important}
+body.msr .actions-card .push-btn::before{background:#fff !important;width:22px !important;height:22px !important;border-radius:50% !important}
+/* physical positions (the old rules set left/right, so logical insets lose) */
+body.msr:not(.ar) .actions-card .push-btn::after{right:14px !important}
+body.msr:not(.ar) .actions-card .push-btn::before{right:34px !important;transition:right .2s}
+body.msr:not(.ar) .actions-card .push-btn.push-on::before{right:17px !important}
+body.msr.ar .actions-card .push-btn::after{left:14px !important}
+body.msr.ar .actions-card .push-btn::before{left:34px !important;transition:left .2s}
+body.msr.ar .actions-card .push-btn.push-on::before{left:17px !important}
+
+/* While the page captures #exportArea for Image / PDF */
+body.msr.msr-capturing .msr-mnav-btn{display:none !important}
+body.msr.msr-capturing .cal-body .day.is-past{opacity:1 !important}
+body.msr .month-picker-btn{font-family:inherit !important;letter-spacing:0 !important}
