@@ -41,3 +41,6 @@ debug_sharepoint_response.png
 debug_sharepoint_response.html
 tmp-*.bin
 
+
+# Local scratch scripts (old ones are in archive/scratch-2026-12/)
+/_tmp_*
