@@ -3075,37 +3075,38 @@
 
     /* ICS */
     function dlICS(){
-      const sched=data.schedules[month]||[];
-      const [yr,mo]=month.split('-').map(Number);
-      const pad=n=>String(n).padStart(2,'0');
-      const now=new Date();
-      const stamp=
-        now.getUTCFullYear()+
-        pad(now.getUTCMonth()+1)+
-        pad(now.getUTCDate())+'T'+
-        pad(now.getUTCHours())+
-        pad(now.getUTCMinutes())+
-        pad(now.getUTCSeconds())+'Z';
-      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MySchedule//EN','CALSCALE:GREGORIAN'];
-      sched.forEach(d=>{
-        const dt=`${yr}${pad(mo)}${pad(d.day)}`;
-        const dtNext=new Date(yr,mo-1,d.day+1);
-        const dtE=`${dtNext.getFullYear()}${pad(dtNext.getMonth()+1)}${pad(dtNext.getDate())}`;
-        const sum=d.shift_code||d.shift_group;
-        lines.push(
-          'BEGIN:VEVENT',
-          `DTSTAMP:${stamp}`,
-          `DTSTART;VALUE=DATE:${dt}`,
-          `DTEND;VALUE=DATE:${dtE}`,
-          `SUMMARY:${sum}`,
-          `UID:${dt}-${data.id}-${d.day}@myschedule`,
-          'END:VEVENT'
-        );
+      /* Timed events with a reminder 1 hour before. The start hour is the last two
+       * digits of the shift code (MN06 = 06:00, NE22 = 22:00); shifts last 9 hours.
+       * Times are Oman time (UTC+4). Off days and leave stay all-day, without a reminder. */
+      var sched=data.schedules[month]||[];var parts=month.split('-');var yr=parseInt(parts[0],10),mo=parseInt(parts[1],10);
+      var pad=function(n){return String(n).padStart(2,'0');};
+      var utc=function(d){return d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+'T'+pad(d.getUTCHours())+pad(d.getUTCMinutes())+'00Z';};
+      var esc=function(s){return String(s).replace(/[\;,]/g,function(c){return '\\'+c;});};
+      var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MySchedule//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:My Schedule'];
+      var stamp=utc(new Date());
+      sched.forEach(function(d){
+        var dt=yr+''+pad(mo)+''+pad(d.day);
+        var code=String(d.shift_code||'').trim().toUpperCase();
+        var sum=d.shift_code||d.shift_group;
+        var grp=String(d.shift_group||'');
+        var m=code.match(/(\d{2})$/);var h=m?parseInt(m[1],10):-1;
+        var timed=h>=0&&h<=23&&/^(Morning|Afternoon|Night|Standby)$/i.test(grp);
+        lines.push('BEGIN:VEVENT','DTSTAMP:'+stamp,'UID:'+dt+'-'+data.id+'@myschedule');
+        if(timed){
+          var start=new Date(Date.UTC(yr,mo-1,d.day,h-4,0));
+          var end=new Date(start.getTime()+9*3600000);
+          lines.push('DTSTART:'+utc(start),'DTEND:'+utc(end),'SUMMARY:'+esc(sum),
+            'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc((lang==='ar'?'مناوبتك بعد ساعة: ':'Your shift starts in 1 hour: ')+sum),'TRIGGER:-PT1H','END:VALARM');
+        }else{
+          var dn=new Date(yr,mo-1,d.day+1);var dtE=dn.getFullYear()+''+pad(dn.getMonth()+1)+''+pad(dn.getDate());
+          lines.push('DTSTART;VALUE=DATE:'+dt,'DTEND;VALUE=DATE:'+dtE,'SUMMARY:'+esc(sum),'TRANSP:TRANSPARENT');
+        }
+        lines.push('END:VEVENT');
       });
       lines.push('END:VCALENDAR');
-      const blob=new Blob([lines.join('\r\n')],{type:'text/calendar'});
-      const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-      a.download=`schedule-${data.id}-${month}.ics`;a.click();
+      var blob=new Blob([lines.join('\r\n')],{type:'text/calendar'});
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+      a.download='schedule-'+data.id+'-'+month+'.ics';a.click();
       URL.revokeObjectURL(a.href);
     }
 

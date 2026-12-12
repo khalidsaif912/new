@@ -951,7 +951,7 @@ HTML_TEMPLATE = """<!doctype html>
     addScript(root + '/banner-store.js?v=20261031a');
     addScript(root + '/banner-changer.js?v=20261031a');
     addScript(root + '/bg-texture-shuffle.js?v=20261031a');
-    addScript(root + '/site-audio.js?v=20261207m');
+    addScript(root + '/site-audio.js?v=20261212a');
     addScript(root + '/ios-tap-fix.js?v=20261207m');
   })();
 })();

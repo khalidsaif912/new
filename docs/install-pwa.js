@@ -1,7 +1,7 @@
 (function () {
   let deferredPrompt = null;
 
-  const PWA_VER = '17';
+  const PWA_VER = '18';
 
   function pwaSiteRoot() {
     if (location.protocol === 'file:') return '';
@@ -334,6 +334,29 @@
       }
     } catch (_) {}
   }
+
+  // No connection: the service worker shows the last saved copy; say so.
+  (function offlineNote() {
+    var el = null;
+    function show() {
+      if (navigator.onLine !== false || el || !document.body) return;
+      var ar = (function () { try { return localStorage.getItem('rosterLang') === 'ar'; } catch (e) { return false; } })() ||
+        document.documentElement.getAttribute('lang') === 'ar' || document.body.classList.contains('ar');
+      el = document.createElement('div');
+      el.setAttribute('role', 'status');
+      el.style.cssText = 'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:2147483000;' +
+        'max-width:calc(100% - 24px);padding:9px 14px;border-radius:999px;background:rgba(17,24,39,.92);color:#fff;' +
+        'font:600 13px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);text-align:center';
+      el.dir = ar ? 'rtl' : 'ltr';
+      el.textContent = ar ? 'بدون إنترنت · هذه آخر نسخة محفوظة من الروستر' : 'Offline · showing the last saved roster';
+      document.body.appendChild(el);
+    }
+    function hide() { if (el) { el.remove(); el = null; } }
+    window.addEventListener('offline', show);
+    window.addEventListener('online', hide);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show);
+    else show();
+  })();
 
   if ('serviceWorker' in navigator) {
     if (isIOS) {

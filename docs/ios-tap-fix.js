@@ -11,7 +11,7 @@
     var add = function () {
       if (window.CupAudio || document.querySelector('script[data-ca-audio]')) return;
       var s = document.createElement('script');
-      s.src = new URL('site-audio.js?v=20261207m', me).href;
+      s.src = new URL('site-audio.js?v=20261212a', me).href;
       s.async = true;
       s.setAttribute('data-ca-audio', '1');
       document.body.appendChild(s);
