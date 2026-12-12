@@ -1,0 +1,79 @@
+name: Phone notifications
+
+# Sends Web Push notifications to people who turned them on in My Schedule
+# (docs/push-notify.js): roster changes and a reminder ~1 hour before each shift.
+# Needs the repository secret VAPID_PRIVATE_KEY (its public half is docs/push-config.json).
+# State lives on the push-state branch so it never conflicts with main.
+
+on:
+  workflow_dispatch: {}
+  # Right after a roster workflow finishes, check for changes.
+  workflow_run:
+    workflows:
+      - "Roster Site + Email"
+      - "Import Roster Site (WO/Export)"
+      - "Roster Inbox (several months at once)"
+    types: [completed]
+  # Reminders (and a backup change check). GitHub may delay this; a reminder
+  # that would arrive after the shift has started is skipped.
+  schedule:
+    - cron: "*/15 * * * *"
+
+concurrency:
+  group: push-notify
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pywebpush
+        run: python -m pip install --quiet "pywebpush>=2,<3"
+
+      - name: Load state
+        run: |
+          if git fetch --quiet --depth=1 origin push-state 2>/dev/null; then
+            git show FETCH_HEAD:state.json > "$RUNNER_TEMP/push-state.json" 2>/dev/null || echo '{}' > "$RUNNER_TEMP/push-state.json"
+            echo "PUSH_STATE_PARENT=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
+          else
+            echo '{}' > "$RUNNER_TEMP/push-state.json"
+          fi
+
+      - name: Send notifications
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+        run: |
+          JOBS="--changes"
+          if [ "${{ github.event_name }}" != "workflow_run" ]; then JOBS="--changes --reminders"; fi
+          python scripts/push_notify.py --state "$RUNNER_TEMP/push-state.json" $JOBS
+
+      - name: Save state
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          blob=$(git hash-object -w "$RUNNER_TEMP/push-state.json")
+          if [ -n "${PUSH_STATE_PARENT:-}" ] && [ "$(git rev-parse "$PUSH_STATE_PARENT:state.json" 2>/dev/null)" = "$blob" ]; then
+            echo "State unchanged"; exit 0
+          fi
+          tree=$(printf '100644 blob %s\tstate.json\n' "$blob" | git mktree)
+          if [ -n "${PUSH_STATE_PARENT:-}" ]; then
+            commit=$(git commit-tree "$tree" -p "$PUSH_STATE_PARENT" -m "push state")
+          else
+            commit=$(git commit-tree "$tree" -m "push state")
+          fi
+          git push --quiet origin "$commit:refs/heads/push-state"

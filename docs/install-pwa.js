@@ -49,6 +49,11 @@
     window.matchMedia('(display-mode: standalone)').matches ||
     window.navigator.standalone === true;
 
+  // Phone notifications need the service worker: keep it while they are on (push-notify.js).
+  function pushOn() {
+    try { return localStorage.getItem('rosterPushOn') === '1'; } catch (e) { return false; }
+  }
+
   function disableServiceWorkerOnIOS() {
     if (!isIOS || !('serviceWorker' in navigator)) return Promise.resolve();
     return navigator.serviceWorker
@@ -359,7 +364,7 @@
   })();
 
   if ('serviceWorker' in navigator) {
-    if (isIOS) {
+    if (isIOS && !pushOn()) {
       disableServiceWorkerOnIOS().then(function () {
         warmSavedBannerCache();
       });

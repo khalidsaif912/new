@@ -149,3 +149,35 @@ self.addEventListener('fetch', function (e) {
     })
   );
 });
+
+/* Phone notifications (see docs/push-notify.js and scripts/push_notify.py).
+ * Payload: { title, body, url, tag }. */
+self.addEventListener('push', function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
+  var title = d.title || 'Duty Roster';
+  e.waitUntil(self.registration.showNotification(title, {
+    body: d.body || '',
+    tag: d.tag || undefined,
+    renotify: !!d.tag,
+    icon: new URL('assets/icons/icon-192.png', SCOPE).href,
+    badge: new URL('assets/icons/icon-192.png', SCOPE).href,
+    data: { url: d.url ? new URL(d.url, SCOPE).href : SCOPE },
+    lang: d.lang || undefined,
+    dir: d.lang === 'ar' ? 'rtl' : 'auto'
+  }));
+});
+
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var target = (e.notification.data && e.notification.data.url) || SCOPE;
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i];
+        if (c.url.split('#')[0] === target && 'focus' in c) return c.focus();
+      }
+      return self.clients.openWindow(target);
+    })
+  );
+});
