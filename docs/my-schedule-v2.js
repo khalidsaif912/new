@@ -14,6 +14,20 @@
 
   var SHIFT_HOURS = 9;
 
+  function svg(path) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+  }
+  var ICON = {
+    plane: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.6a1.6 1.6 0 0 0-3.2 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.6-1 3.6 1v-1.5l-2-1.5v-5z" transform="rotate(90 12 12)"/></svg>',
+    calendar: svg('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13.5v4M10 15.5h4"/>'),
+    pdf: svg('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'),
+    image: svg('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m20.5 16-4.5-4.5L6 19.5"/>'),
+    stats: svg('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+    share: svg('<path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>'),
+    print: svg('<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/>'),
+    help: svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 1c0 1.8-2.5 2.2-2.5 3.9M12 17.3v.2"/>')
+  };
+
   function G(name) {
     try {
       // eslint-disable-next-line no-new-func
@@ -78,7 +92,7 @@
     var mins = Math.max(0, Math.round(ms / 60000));
     var d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
     if (isAr()) {
-      if (d >= 1) return d === 1 ? 'يوم' : d === 2 ? 'يومين' : d + ' أيام';
+      if (d >= 1) return d === 1 ? 'يوم' : d === 2 ? 'يومين' : d <= 10 ? d + ' أيام' : d + ' يومًا';
       if (h >= 1) return h + ' س ' + (m ? m + ' د' : '');
       return m + ' د';
     }
@@ -89,11 +103,11 @@
   function dayWord(date, today) {
     var diff = Math.round((new Date(date.getFullYear(), date.getMonth(), date.getDate()) -
       new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000);
-    if (diff === 0) return tx('اليوم', 'Today');
-    if (diff === 1) return tx('غدًا', 'Tomorrow');
     var wd = date.toLocaleDateString(isAr() ? 'ar' : 'en-GB', { weekday: 'long' });
-    var dm = date.toLocaleDateString(isAr() ? 'ar-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short' });
-    return wd + ' · ' + dm;
+    var dm = date.toLocaleDateString(isAr() ? 'ar-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long' });
+    if (diff === 0) return tx('اليوم، ', 'Today, ') + wd;
+    if (diff === 1) return tx('غدًا، ', 'Tomorrow, ') + wd;
+    return wd + (isAr() ? '، ' : ', ') + dm;
   }
 
   /* Current shift (running now) or the next timed shift within 45 days. */
@@ -123,30 +137,38 @@
       var g = groupOf(nx.entry);
       var end = new Date(nx.start.getTime() + SHIFT_HOURS * 3600000);
       tone = gKey(g);
-      var badge, eyebrow, pct = 0;
+      var label, left, pct = 0;
       if (nx.live) {
-        eyebrow = tx('مناوبتك الآن', 'On shift now');
-        badge = tx('تنتهي بعد ', 'Ends in ') + fmtLeft(end - now);
+        label = tx('أنت في المناوبة الآن', 'On shift now');
+        left = tx('تنتهي بعد ', 'Ends in ') + fmtLeft(end - now);
         pct = Math.min(100, Math.max(0, (now - nx.start) / (end - nx.start) * 100));
       } else {
-        eyebrow = tx('مناوبتك القادمة', 'Next shift');
-        badge = tx('بعد ', 'In ') + fmtLeft(nx.start - now);
+        label = tx('مناوبتك القادمة', 'Your next shift');
+        left = tx('تبدأ بعد ', 'Starts in ') + fmtLeft(nx.start - now);
       }
-      var when = dayWord(nx.start, now);
       html =
-        '<div class="msr-hero-top"><span class="msr-eyebrow"><i class="msr-live"></i>' + esc(eyebrow) + ' · ' + esc(groupLabel(g)) + '</span>' +
-        '<span class="msr-countdown">' + esc(badge) + '</span></div>' +
-        '<div class="msr-hero-main"><div><div class="msr-when">' + esc(when) + '</div>' +
-        '<div class="msr-time">' + fmtClock(nx.start) + '<small>–</small>' + fmtClock(end) + '</div></div>' +
-        '<div class="msr-code">' + esc(codeOf(nx.entry)) + '</div></div>' +
-        (nx.live ? '<div class="msr-progress"><i style="width:' + pct.toFixed(1) + '%"></i></div>' : '');
+        '<div class="slip-main">' +
+          '<div class="slip-head"><span class="slip-label">' + esc(label) + '</span>' +
+          '<span class="slip-when">' + esc(dayWord(nx.start, now)) + '</span></div>' +
+          '<div class="slip-route">' +
+            '<div class="slip-t"><b>' + fmtClock(nx.start) + '</b><small>' + esc(tx('البداية', 'Start')) + '</small></div>' +
+            '<div class="slip-line" aria-hidden="true"><i></i>' + ICON.plane + '<i></i></div>' +
+            '<div class="slip-t"><b>' + fmtClock(end) + '</b><small>' + esc(tx('النهاية', 'End')) + '</small></div>' +
+          '</div>' +
+          '<div class="slip-meta"><span class="slip-code">' + esc(codeOf(nx.entry)) + '</span>' +
+          '<span class="slip-kind">' + esc(groupLabel(g)) + '</span>' +
+          '<span class="slip-left' + (nx.live ? ' is-live' : '') + '">' + esc(left) + '</span></div>' +
+          (nx.live ? '<div class="slip-progress"><i style="width:' + pct.toFixed(1) + '%"></i></div>' : '') +
+        '</div>';
     } else if (today) {
       tone = gKey(tg);
       html =
-        '<div class="msr-hero-top"><span class="msr-eyebrow"><i class="msr-live"></i>' + esc(tx('اليوم', 'Today')) + '</span></div>' +
-        '<div class="msr-hero-main"><div><div class="msr-when">' + esc(dayWord(now, now)) + '</div>' +
-        '<div class="msr-time is-text">' + esc(groupLabel(tg)) + '</div></div>' +
-        '<div class="msr-code">' + esc(codeOf(today)) + '</div></div>';
+        '<div class="slip-main">' +
+          '<div class="slip-head"><span class="slip-label">' + esc(tx('اليوم', 'Today')) + '</span>' +
+          '<span class="slip-when">' + esc(dayWord(now, now)) + '</span></div>' +
+          '<div class="slip-big">' + esc(groupLabel(tg)) + '</div>' +
+          '<div class="slip-meta"><span class="slip-code">' + esc(codeOf(today)) + '</span></div>' +
+        '</div>';
     } else {
       return null;
     }
@@ -161,7 +183,7 @@
         '<b>' + esc(d.toLocaleDateString(isAr() ? 'ar' : 'en-GB', { weekday: 'short' })) + '</b>' +
         '<span>' + d.getDate() + '</span><em>' + esc(e ? codeOf(e) : '—') + '</em></div>';
     }
-    return { tone: tone, html: html + '<div class="msr-week" aria-label="' + esc(tx('الأيام السبعة القادمة', 'Next 7 days')) + '">' + strip + '</div>' };
+    return { tone: tone, html: html + '<div class="slip-perf" aria-hidden="true"></div><div class="msr-week" aria-label="' + esc(tx('الأيام السبعة القادمة', 'Next 7 days')) + '">' + strip + '</div>' };
   }
 
   function summaryHTML(data, mkey) {
@@ -181,7 +203,7 @@
       [c.leave, tx('إجازات', 'Leave'), 'var(--sh-leave)']
     ];
     return items.map(function (it) {
-      return '<button type="button" onclick="openStatsModal()" style="--c:' + it[2] + '"><i></i><b>' + it[0] + '</b><span>' + esc(it[1]) + '</span></button>';
+      return '<div><b>' + it[0] + '</b><span>' + esc(it[1]) + '</span></div>';
     }).join('');
   }
 
@@ -200,10 +222,10 @@
       var cal = document.createElement('button');
       cal.type = 'button';
       cal.className = 'msr-cal-btn';
-      cal.innerHTML = '<span class="msr-ico">📆</span><span class="msr-t"><b>' +
-        esc(tx('إضافة الجدول إلى التقويم', 'Add to my calendar')) + '</b><small>' +
-        esc(tx('تذكير قبل كل مناوبة بساعة', 'Reminder 1 hour before each shift')) +
-        '</small></span><span class="msr-chev">' + (isAr() ? '‹' : '›') + '</span>';
+      cal.innerHTML = ICON.calendar + '<span class="msr-t"><b>' +
+        esc(tx('أضف الشهر إلى تقويم الجوال', 'Add this month to my calendar')) + '</b><small>' +
+        esc(tx('مع تذكير قبل كل مناوبة بساعة', 'With a reminder 1 hour before each shift')) +
+        '</small></span>';
       cal.addEventListener('click', function () { ics.click(); });
       ics.style.display = 'none';
       frag.appendChild(cal);
@@ -211,7 +233,13 @@
     }
     var row = document.createElement('div');
     row.className = 'actions-grid msr-tools';
-    tools.forEach(function (b) { row.appendChild(b); });
+    tools.forEach(function (b) {
+      var oc = b.getAttribute('onclick') || '';
+      var key = /dlPDF/.test(oc) ? 'pdf' : /dlIMG/.test(oc) ? 'image' : /Stats/.test(oc) ? 'stats' : /share/i.test(oc) ? 'share' : /print/.test(oc) ? 'print' : '';
+      var ico = b.querySelector('.action-ico');
+      if (ico && key) ico.innerHTML = ICON[key];
+      row.appendChild(b);
+    });
     frag.appendChild(row);
     oldGrids.forEach(function (g) { g.remove(); });
     card.insertBefore(frag, card.firstChild);
@@ -274,6 +302,7 @@
       enhance();
     }
     mountHelp();
+    plainSearchLabel();
   }
 
   /* Employee name and job under the "My Schedule" title. */
@@ -287,6 +316,10 @@
     sub.innerHTML = '<span class="msr-sub-name">' + esc(name || data.id || '') + '</span>' +
       (dept ? '<span class="msr-sub-job">' + esc(dept) + '</span>' : '');
     syncTopbar();
+  }
+  function plainSearchLabel() {
+    var b = document.getElementById('sbtn');
+    if (b) b.textContent = tx('عرض', 'View');
   }
   function syncTopbar() {
     var tb = document.querySelector('.topbar');
@@ -310,7 +343,7 @@
     box.className = 'msr-help';
     box.innerHTML =
       '<button type="button" class="msr-help-btn">' +
-        '<span class="msr-help-ico">💡</span>' +
+        '<span class="msr-help-ico">' + ICON.help + '</span>' +
         '<span class="msr-help-t"><b>' + esc(tx('التعليمات والمساعدة', 'Help & tips')) +
           (isNew ? ' <em>' + esc(tx('جديد', 'NEW')) + '</em>' : '') + '</b>' +
           '<small>' + esc(tx('حفظ الرقم، التصدير، التقويم وملاحظات الأيام', 'Saving your ID, export, calendar and day notes')) + '</small></span>' +
