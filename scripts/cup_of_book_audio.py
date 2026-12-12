@@ -528,7 +528,7 @@ def main():
     ap.add_argument("--max", type=int, default=3, help="max new articles per run")
     ap.add_argument("--manifest-only", action="store_true")
     ap.add_argument("--retime", action="store_true", help="re-time existing sync files against the real MP3 pauses (no API calls)")
-    ap.add_argument("--sync-max", type=int, default=1,
+    ap.add_argument("--sync-max", type=int, default=100,
                     help="max articles per run that get line positions for the reading lens")
     ap.add_argument("--sync-only", default="", help="only build lens data for this article key, e.g. cup_of_book_22")
     args = ap.parse_args()
@@ -609,14 +609,22 @@ def main():
         limit = 1 if args.sync_only else args.sync_max
         for img in cands[:limit]:
             print(f"-> lens data {img.name}")
-            try:
-                n = make_sync(img, audio, vis_models, key)
-                print(f"   ok ({n} lines)")
-            except QuotaExceeded as e:
-                print(f"Quota reached during lens data: {e}")
+            stop = False
+            for attempt in (1, 2, 3):  # Gemini often answers 503 "overloaded" for a short while
+                try:
+                    n = make_sync(img, audio, vis_models, key)
+                    print(f"   ok ({n} lines)")
+                    break
+                except QuotaExceeded as e:
+                    print(f"Quota reached during lens data: {e}")
+                    stop = True
+                    break
+                except Exception as e:
+                    print(f"   lens data failed, attempt {attempt}/3 (audio unaffected): {e}", file=sys.stderr)
+                    if attempt < 3:
+                        time.sleep(30 * attempt)
+            if stop:
                 break
-            except Exception as e:
-                print(f"   lens data failed (audio unaffected): {e}", file=sys.stderr)
     except Exception as e:
         print(f"lens data skipped: {e}", file=sys.stderr)
     print(f"generated {done}, failed {failed}")

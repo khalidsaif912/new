@@ -1,9 +1,22 @@
 name: A Cup of Book Audio
 
-# Creates an MP3 narration (Gemini vision + Gemini TTS) for every article image
-# that has none yet. Runs every 6 hours so a new image gets its audio soon after
-# it is published, and so a run stopped by the free daily quota resumes later.
+# Creates an MP3 narration (Gemini vision + Gemini TTS) and the reading-lens line
+# data for every article image that has none yet.
+# Triggers:
+#   - right after "Download A Cup of Book Image" finishes (a new image was just added;
+#     pushes made with GITHUB_TOKEN do not fire `push`, but workflow_run does),
+#   - on a push that adds an image by hand,
+#   - every 2 hours as a safety net, so anything stopped by the free daily quota or a
+#     Gemini 503 is picked up again without waiting on the (often skipped) schedule.
+# Each run builds lens data for ALL articles missing it; the quota check stops it cleanly.
 on:
+  workflow_run:
+    workflows: ["Download A Cup of Book Image"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - "docs/a-cup-of-book/images/**"
   workflow_dispatch:
     inputs:
       max:
@@ -13,7 +26,7 @@ on:
         description: "Reading lens: build line positions for this article only (e.g. cup_of_book_22)"
         default: ""
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "17 */2 * * *"
 
 concurrency:
   group: docs-main
@@ -34,17 +47,35 @@ jobs:
           # it was triggered and redo audio another run already pushed -> add/add conflicts.
           ref: main
 
+      - name: Anything missing?
+        id: check
+        run: |
+          missing=0
+          for img in docs/a-cup-of-book/images/*.jpg docs/a-cup-of-book/images/*.jpeg docs/a-cup-of-book/images/*.png; do
+            [ -e "$img" ] || continue
+            stem=$(basename "${img%.*}")
+            if [ ! -e "docs/a-cup-of-book/audio/$stem.mp3" ] || [ ! -e "docs/a-cup-of-book/audio/$stem.sync.json" ]; then
+              echo "missing: $stem"; missing=$((missing+1))
+            fi
+          done
+          if [ -n "${{ github.event.inputs.sync_only }}" ]; then missing=1; fi
+          echo "missing=$missing" >> "$GITHUB_OUTPUT"
+          echo "$missing article(s) need audio or lens data"
+
       - name: Install ffmpeg
+        if: steps.check.outputs.missing != '0'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
 
-      - name: Generate missing audio
+      - name: Generate missing audio and lens data
+        if: steps.check.outputs.missing != '0'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
-        run: python3 scripts/cup_of_book_audio.py --max "${{ github.event.inputs.max || '3' }}" --sync-max 4 --sync-only "${{ github.event.inputs.sync_only || '' }}"
+        run: python3 scripts/cup_of_book_audio.py --max "${{ github.event.inputs.max || '3' }}" --sync-max 100 --sync-only "${{ github.event.inputs.sync_only || '' }}"
 
       - name: Commit and push audio
+        if: steps.check.outputs.missing != '0'
         run: |
           git add docs/a-cup-of-book/audio
           bash scripts/ci_commit_and_push.sh "A Cup of Book: add generated article audio"
