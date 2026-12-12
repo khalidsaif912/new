@@ -895,6 +895,7 @@
     .popupToggleBtn.off { background: #e9e4d6; color: var(--text-2); }
 
     .panelCard { margin-bottom: 0; }
+    .guestPanel { margin-top: 20px; }
     .is-search-hidden { display: none !important; }
 
     /* mobile */
@@ -1110,10 +1111,18 @@
 
         <div class="card panelCard" id="visitsPanel">
           <div class="listHead">
-            <h2>سجل الزيارات</h2>
+            <h2>المسجّلون بالاسم</h2>
             <span class="countPill" id="listCountPill">0</span>
           </div>
           <div class="list" id="list"></div>
+        </div>
+
+        <div class="card panelCard guestPanel" id="guestPanel">
+          <div class="listHead">
+            <h2>زوار بدون تسجيل (ضيوف)</h2>
+            <span class="countPill" id="guestCountPill">0</span>
+          </div>
+          <div class="list" id="guestList"></div>
         </div>
 
         <section class="statsPanel" id="devicesPanel" hidden>
@@ -1728,6 +1737,7 @@
         const chrome = document.getElementById('visitsChrome');
         if (chrome) chrome.hidden = !visitRelated;
         document.getElementById('visitsPanel').hidden = view !== 'visits';
+        document.getElementById('guestPanel').hidden = view !== 'visits';
         document.getElementById('devicesPanel').hidden = view !== 'devices';
         document.getElementById('pagesPanel').hidden = view !== 'pages';
         document.getElementById('phonesPanel').hidden = view !== 'phones';
@@ -2607,6 +2617,8 @@
       async function loadLog() {
         const list = document.getElementById('list');
         list.innerHTML = '<div class="empty">جاري التحميل…</div>';
+        const gl = document.getElementById('guestList');
+        if (gl) gl.innerHTML = '<div class="empty">جاري التحميل…</div>';
         loadCounters();
         try {
           const res = await fetch(MANTLE_URL + '?ts=' + Date.now(), {
@@ -2624,6 +2636,7 @@
           render();
         } catch (e) {
           list.innerHTML = '<div class="error">تعذر تحميل السجل</div>';
+          if (gl) gl.innerHTML = '';
         }
       }
 
@@ -2649,14 +2662,23 @@
           c.classList.toggle('active', c.getAttribute('data-filter') === filter);
         });
         const rows = filtered();
+        const namedRows = rows.filter((r) => !isGuestRow(r));
+        const guestRows = rows.filter((r) => isGuestRow(r));
         const listPill = document.getElementById('listCountPill');
-        if (listPill) listPill.textContent = rows.length + ' سجل';
+        if (listPill) listPill.textContent = namedRows.length + ' سجل';
+        const guestPill = document.getElementById('guestCountPill');
+        if (guestPill) guestPill.textContent = guestRows.length + ' سجل';
         renderDeviceStats(rows);
         renderPageStats(rows);
         renderScheduleViewStats(rows);
-        const list = document.getElementById('list');
+        fillVisitList(document.getElementById('list'), namedRows, 'لا توجد زيارات مسجّلة بالاسم في هذا النطاق بعد.');
+        fillVisitList(document.getElementById('guestList'), guestRows, 'لا توجد زيارات ضيوف في هذا النطاق.');
+      }
+
+      function fillVisitList(list, rows, emptyMsg) {
+        if (!list) return;
         if (!rows.length) {
-          list.innerHTML = '<div class="empty">لا توجد زيارات مسجّلة في هذا النطاق بعد.</div>';
+          list.innerHTML = '<div class="empty">' + emptyMsg + '</div>';
           return;
         }
         list.innerHTML = rows.map((r) => {
@@ -2841,6 +2863,7 @@
         const query = String(q || '').trim().toLowerCase();
         const sels = [
           '#list .row',
+          '#guestList .row',
           '#phonesList .row',
           '#gapsList .row',
           '#deviceTypeList .deviceTypeRow',
