@@ -35,13 +35,20 @@
 <body>
 <main>
   <div class="icon">🔒</div>
-  <h1>نعتذر، تم إغلاق الموقع</h1>
-  <p>الموقع متوقف حالياً. نعتذر عن أي إزعاج، وسنُعلمكم عند عودته.</p>
+  <h1>نعتذر عن إغلاق الموقع</h1>
+  <p>نعتذر إليكم بصدق، فقد توقّف الموقع بقرارٍ خارجٍ عن إرادتي، ولم يكن لي فيه خيار.</p>
+  <p style="margin-top:12px">أقدّر ثقتكم وتفهّمكم، وأعتذر عن أي إزعاج سبّبه ذلك.</p>
   <hr>
   <div class="en">
-    <h2>We apologize, the site has been closed</h2>
-    <p>This site is currently unavailable. Sorry for the inconvenience; we will let you know when it is back.</p>
+    <h2>We apologize for closing the site</h2>
+    <p>The site has been shut down by a decision beyond my control. I sincerely apologize for the inconvenience, and I appreciate your understanding.</p>
   </div>
 </main>
+<script>
+  if (navigator.serviceWorker) {
+    navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); });
+  }
+  if (window.caches) { caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }); }
+</script>
 </body>
 </html>
